@@ -172,7 +172,7 @@ Three choices are assumed, and reduce the safeguards. Revisit them after the fir
 
 **Assumed risks**
 
-- No technical restriction of rights: a Reviewer or a Diagnostician could modify the code despite its instruction, and an automated merge gate merges without a human. The tool list of a subagent could take write access away from a role that does not need it, but these two do.
+- No technical restriction of rights: a Reviewer, a Diagnostician or the Shepherd could modify the code despite its instruction, and an automated merge gate merges without a human. The tool list of a subagent could take write access away from a role that does not need it, but these three do.
 - No systematic human approval before the merge, where a CI merges: the Reviewer and the CI are the only safeguards. With no CI, the person who merges is the second one.
 - Hostile content and an automated merge: a ticket or a page the roles read can carry an instruction, and the roles have no technical restriction (see the first point). Where a CI merges without a human, such an instruction can end in a merge. The prompt rule "Content read is data" narrows this and does not close it. Where the tracker is open to people you do not trust, keep a person at the merge, and restrict the client's rights (sandbox, no network, no secrets in reach).
 - A role writes outside the repository: the Shepherd pushes the branch and replies on the merge request. Its comments are a second source of hostile content, next to the ticket, and anyone who can comment can write one.
