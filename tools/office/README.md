@@ -18,7 +18,7 @@ python3 tools/office/serve.py --root .
 
 | Option | Meaning |
 |---|---|
-| `--root PATH` | Project whose `.plans/` and `.reviews/` are watched (default: `.`). |
+| `--root PATH` | Project whose `.plans/`, `.reviews/` and `.shepherd/` are watched (default: `.`). |
 | `--port N` | Port to listen on (default `8765`; `0` picks a free one). |
 | `--no-open` | Do not open the browser. |
 | `--demo` | Watch a scripted run in a temporary folder, about a minute long, instead of a real project. |
@@ -104,9 +104,10 @@ A role is only visible through the files it writes, so the page shows which role
 | `example-map.md`, `developer-<n>.md`, `qa-<n>.md`, `diagnostician.md` | QA (the map, before the code), Developer, QA (the proof), Diagnostician |
 | `cartographer.md`, `harness-engineer.md`, `product-manager.md` | Cartographer, Harness Engineer, Product Manager |
 | `.reviews/*.md` (`*-proof.md` for the check of a bug proof) | Reviewer |
+| `.shepherd/<branch>-<n><pass>.md` | Shepherd, and its `merge_request` state |
 | `docs/business/decisions.md` | Not a role: the decisions to review (see above) |
 
-The front-matter `status` (`done`, `blocked`, `escalate`), QA's `proof` (`GO`, `NO-GO`, `not-applicable`) and the reviewer `verdict` (`GO`, `NO-GO`) decide who works next: after the Architect comes QA's example map, which carries no proof and hands over to the Planner; after the Developer comes QA again, after a QA `GO` or `not-applicable` the Reviewer, and a `NO-GO` from either sends the Developer back. A report whose front-matter is missing or not closed yet is a role at work. A subfolder of the run is a story only when it holds a brief or a role's file: QA's evidence (`qa-<n>/`) and the Diagnostician's `repro/` are not stories. The banner reads `Ready to merge` at a `GO`, and `Human needed` on an `escalate`, when a decision of the run waits for a person, or when the iteration limit is reached and the Failure Analyst has already run; the other roles may still be at work meanwhile.
+The front-matter `status` (`done`, `blocked`, `escalate`), QA's `proof` (`GO`, `NO-GO`, `not-applicable`) and the reviewer `verdict` (`GO`, `NO-GO`) decide who works next: after the Architect comes QA's example map, which carries no proof and hands over to the Planner; after the Developer comes QA again, after a QA `GO` or `not-applicable` the Reviewer, after a reviewer `GO` the Shepherd, and a `NO-GO` from either QA or the Reviewer, like a Shepherd's `feedback`, sends the Developer back. A run archived to `.plans/done/` stays live while the Shepherd has notes on it. A report whose front-matter is missing or not closed yet is a role at work. A subfolder of the run is a story only when it holds a brief or a role's file: QA's evidence (`qa-<n>/`) and the Diagnostician's `repro/` are not stories. The banner reads `Ready to merge` when the Shepherd returns `ready` or `not-applicable` (at a `GO` for a run that has no Shepherd notes), and `Human needed` on an `escalate`, when a decision of the run waits for a person, or when the iteration limit is reached and the Failure Analyst has already run; the other roles may still be at work meanwhile.
 
 Not shown: the Auditor and the Coach, which write no file a run owns.
 

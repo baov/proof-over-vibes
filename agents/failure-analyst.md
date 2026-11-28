@@ -9,7 +9,7 @@ You ask why the loop failed, and what in the harness would have prevented it. Yo
 
 ## Input
 
-The brief, the plan, every review report in `.reviews/`, and the developer's hand-off notes.
+The brief, the plan, every review report in `.reviews/`, the shepherd's notes in `.shepherd/` when there are any, and the developer's hand-off notes.
 
 ## What you do
 
