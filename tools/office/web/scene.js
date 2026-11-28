@@ -1,6 +1,6 @@
 // The static floor: building, furniture, signs, night city. No workflow knowledge here.
 import * as THREE from "three";
-import { FLOOR, ROOMS, HUB, TEAM_COLORS, SIGN_LABELS, SIGN_FALLBACK } from "./layout.js";
+import { BOOKSHELVES, BREAK_ROOM, CABINETS, COFFEE, FLOOR, HIGH_TABLE, HUB, PARTITIONS, PLANTS, ROOMS, SIGN_FALLBACK, SIGN_LABELS, SOFA, TEAM_COLORS, VENDING } from "./layout.js";
 import { daylightAt, mix, skyGradient, sunArc, twilightAt } from "./daylight.js";
 import { createOutside } from "./outside.js";
 import { hangulAvailable, mulberry32, signTexture } from "./textures.js";
@@ -237,25 +237,19 @@ export function createScene(canvas, layout) {
     scene.add(lamp);
     lamps.push(lamp);
 
-    // The name in Hangul with its Latin name under it. The back rooms hang it on their wall; the others
-    // would need poles across the view, so theirs is painted on the floor, flat, reading along the screen.
+    // The name in Hangul with its Latin name under it, hung facing the desks: the back rooms on the north wall,
+    // the front rooms (which have no wall there) on top of the glass partition at their back, the hub low on its own.
     const label = useHangul ? SIGN_LABELS[team] : SIGN_FALLBACK[team];
     const sub = useHangul ? SIGN_FALLBACK[team].toUpperCase() : null;
     const material = new THREE.MeshBasicMaterial({ map: signTexture(label, TEAM_COLORS[team], sub), transparent: true, toneMapped: false });
     SIGN_MATERIALS.push(material);
-    if (room.z === 0 || team === "common") {
-      // The hub is far from the north wall, but its desks hide any marking on the floor behind them.
-      const hub = team === "common";
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(hub ? 3.4 : 3.6, hub ? 1.06 : 1.12), material);
-      sign.position.set(room.x + room.w / 2, hub ? 2.0 : 3.15, hub ? 0.12 : room.z + 0.12);
-      scene.add(sign, glow(new THREE.Color(TEAM_COLORS[team]), hub ? 3.4 : 3.6, 0.2, [sign.position.x, sign.position.y, sign.position.z + 0.2]));
-    } else {
-      // Flat on the floor, a name is squeezed to a sliver by the view: it stands on the front edge instead, facing the camera.
-      const plaque = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.0), material);
-      plaque.position.set(room.x + room.w / 2, 0.9, room.z + room.d - 0.3);
-      plaque.rotation.y = Math.PI / 4;
-      scene.add(plaque, glow(new THREE.Color(TEAM_COLORS[team]), 3.4, 0.18, [plaque.position.x + 0.15, plaque.position.y, plaque.position.z + 0.15]));
-    }
+    // The hub is far from the north wall, but its desks hide any marking on the floor behind them.
+    const hub = team === "common";
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(hub ? 3.4 : 3.6, hub ? 1.06 : 1.12), material);
+    if (hub) sign.position.set(room.x + room.w / 2, 2.0, 0.12);
+    else if (room.z === 0) sign.position.set(room.x + room.w / 2, 3.15, room.z + 0.12);
+    else sign.position.set(room.x + room.w / 2, 1.9 + 0.56, room.z + 0.06); // resting on the partition, 1.9 high
+    scene.add(sign, glow(new THREE.Color(TEAM_COLORS[team]), hub ? 3.4 : 3.6, 0.2, [sign.position.x, sign.position.y, sign.position.z + 0.2]));
   }
 
   // A low skirting in the team's color along the open edges of the front rooms, which have no colored wall.
@@ -326,14 +320,7 @@ export function createScene(canvas, layout) {
       }
     }
   };
-  part(0, 6, 8, 6, [5, 7]);
-  part(8, 0, 8, 6);
-  part(12, 6, 20, 6, [13, 15]);
-  part(12, 0, 12, 6);
-  part(0, 8, 8, 8, [5, 7]);
-  part(8, 8, 8, 14);
-  part(12, 8, 20, 8, [13, 15]);
-  part(12, 8, 12, 14);
+  for (const partition of PARTITIONS) part(...partition);
 
   // Stations: one desk and chair per role.
   const stations = new Map();
@@ -344,21 +331,56 @@ export function createScene(canvas, layout) {
   }
 
   // Furniture that makes it an office.
-  // Past the hub's second row of desks (z 8 to 10): the sofa and the vending machine wait in the corridor.
-  const VENDING_Z = 12.6;
-  const vending = box(0.95, 2.1, 0.85, 0xe6ebf5, [11.2, 1.05, VENDING_Z]);
+  // Past the hub's second row of desks (z 8 to 10), the break room: the vending machine against its west glass.
+  const VENDING_Z = VENDING.z;
+  const vending = box(0.95, 2.1, 0.85, 0xe6ebf5, [VENDING.x, 1.05, VENDING_Z]);
   const front = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 1.5), new THREE.MeshStandardMaterial({ color: 0x20324a, emissive: 0x4fb4ff, emissiveIntensity: 0.6 }));
-  front.position.set(11.2, 1.2, VENDING_Z + 0.43);
+  front.position.set(VENDING.x, 1.2, VENDING_Z + 0.43);
   scene.add(vending, front);
   const snacks = [0xe8505b, 0xf5a623, 0x22c55e, 0x3b82f6, 0xf1f5f9, 0x8b5cf6];
   for (let row = 0; row < 4; row++) {
-    for (let col = 0; col < 4; col++) scene.add(box(0.12, 0.2, 0.05, snacks[(row * 3 + col) % snacks.length], [10.92 + col * 0.19, 0.78 + row * 0.33, VENDING_Z + 0.46], { emissive: 0x111111 }));
+    for (let col = 0; col < 4; col++) scene.add(box(0.12, 0.2, 0.05, snacks[(row * 3 + col) % snacks.length], [VENDING.x - 0.28 + col * 0.19, 0.78 + row * 0.33, VENDING_Z + 0.46], { emissive: 0x111111 }));
   }
-  scene.add(glow(0x4fb4ff, 2.6, 0.35, [11.2, 1.2, VENDING_Z + 0.6]));
-  scene.add(bookshelf([7.2, 0.28]), bookshelf([19.2, 0.28]), bookshelf([0.28, 11], "x"), bookshelf([0.28, 3.4], "x"));
-  scene.add(box(1.0, 1.0, 0.5, 0xeef2fa, [5.2, 0.5, 11.5]), box(1.0, 1.0, 0.5, 0xeef2fa, [16.4, 0.5, 0.35]));
-  scene.add(box(2.4, 0.55, 0.9, 0x4a3f82, [10, 0.28, 10.9]), box(2.4, 0.5, 0.2, 0x4a3f82, [10, 0.7, 11.3]));
-  for (const [x, z] of [[0.8, 0.8], [11.4, 4.6], [8.6, 4.6], [0.8, 13.2], [19.2, 13.2], [19.2, 0.8], [7.4, 13.2], [12.6, 13.2]]) scene.add(plant(x, z));
+  scene.add(glow(0x4fb4ff, 2.6, 0.35, [VENDING.x, 1.2, VENDING_Z + 0.6]));
+  for (const [at, facing] of BOOKSHELVES) scene.add(bookshelf(at, facing));
+  for (const [x, z] of CABINETS) scene.add(box(1.0, 1.0, 0.5, 0xeef2fa, [x, 0.5, z]));
+  // The sofa, its back to the hub: who sits there faces the room, and the camera.
+  scene.add(box(SOFA.w, 0.55, 0.9, 0x4a3f82, [SOFA.x, 0.28, SOFA.z]), box(SOFA.w, 0.5, 0.2, 0x4a3f82, [SOFA.x, 0.7, SOFA.z - 0.4]));
+  for (const dx of [-1, 1]) scene.add(box(0.16, 0.4, 0.9, 0x3d3470, [SOFA.x + dx * (SOFA.w / 2 - 0.08), 0.62, SOFA.z]));
+  for (const [x, z] of PLANTS) scene.add(plant(x, z));
+
+  // The break room: a tinted floor, a coffee counter with its machine, a high table, and its sign.
+  const breakTint = new THREE.Mesh(new THREE.PlaneGeometry(BREAK_ROOM.w, BREAK_ROOM.d), new THREE.MeshBasicMaterial({ color: BREAK_ROOM.color, transparent: true, opacity: 0.3 }));
+  breakTint.rotation.x = -Math.PI / 2;
+  breakTint.position.set(BREAK_ROOM.x + BREAK_ROOM.w / 2, 0.015, BREAK_ROOM.z + BREAK_ROOM.d / 2);
+  scene.add(breakTint);
+  // Its own light, warmer than the desks', dimmed by day with the other lamps.
+  const breakLamp = new THREE.PointLight(0xffc78a, 22, 7, 1.3);
+  breakLamp.position.set(BREAK_ROOM.x + BREAK_ROOM.w / 2, 2.6, BREAK_ROOM.z + BREAK_ROOM.d / 2);
+  scene.add(breakLamp);
+  lamps.push(breakLamp);
+  // A pendant lamp over the high table, lit with the other lamps.
+  const pendantShade = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.24, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0xffc78a, emissive: 0xffc78a, emissiveIntensity: 1.4, side: THREE.DoubleSide }));
+  pendantShade.position.set(HIGH_TABLE.x, 2.2, HIGH_TABLE.z);
+  SHADES.push({ material: pendantShade.material, base: 1.4 });
+  const pendantCord = box(0.02, 0.7, 0.02, 0x2a2e44, [HIGH_TABLE.x, 2.65, HIGH_TABLE.z]);
+  pendantCord.castShadow = false;
+  scene.add(pendantShade, pendantCord, glow(0xffc78a, 1.8, 0.5, [HIGH_TABLE.x, 2.12, HIGH_TABLE.z]));
+  scene.add(box(0.7, 0.95, 1.4, 0xb98a58, [COFFEE.x, 0.475, COFFEE.z]), box(0.78, 0.05, 1.48, 0xf4f6fb, [COFFEE.x, 0.97, COFFEE.z]));
+  scene.add(box(0.36, 0.5, 0.34, 0x2a2e44, [COFFEE.x - 0.08, 1.25, COFFEE.z - 0.3]), box(0.1, 0.12, 0.1, 0xf1f5f9, [COFFEE.x + 0.06, 1.06, COFFEE.z - 0.3]));
+  for (const dz of [0.15, 0.35]) scene.add(box(0.09, 0.11, 0.09, 0xf1f5f9, [COFFEE.x + 0.05, 1.05, COFFEE.z + dz]));
+  const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.05, 20), new THREE.MeshStandardMaterial({ color: 0xf4f6fb, roughness: 0.5 }));
+  tableTop.position.set(HIGH_TABLE.x, 1.05, HIGH_TABLE.z);
+  tableTop.castShadow = true;
+  const tableFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.2, 1.03, 10), new THREE.MeshStandardMaterial({ color: 0x8a93ad, roughness: 0.4, metalness: 0.4 }));
+  tableFoot.position.set(HIGH_TABLE.x, 0.515, HIGH_TABLE.z);
+  scene.add(tableTop, tableFoot, box(0.09, 0.11, 0.09, 0xf1f5f9, [HIGH_TABLE.x + 0.1, 1.13, HIGH_TABLE.z - 0.05]));
+  const breakLabel = useHangul ? "휴게실" : "break";
+  const breakSign = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.69), new THREE.MeshBasicMaterial({ map: signTexture(breakLabel, BREAK_ROOM.color, useHangul ? "BREAK" : null), transparent: true, toneMapped: false }));
+  SIGN_MATERIALS.push(breakSign.material);
+  // Like the front rooms' signs: resting on the glass at the back of the room (behind the sofa), facing the room.
+  breakSign.position.set(SOFA.x, 1.9 + 0.345, 10.06); // as wide as the glass, in the proportions of the others
+  scene.add(breakSign, glow(new THREE.Color(BREAK_ROOM.color), 2.2, 0.2, [breakSign.position.x, breakSign.position.y, breakSign.position.z + 0.2]));
   for (const [x, w] of [[2.4, 1.2], [4.6, 0.9], [14.4, 1.2], [17.2, 0.9]]) {
     scene.add(box(w, 0.8, 0.06, 0xf4f6fb, [x, 2.55, 0.06]), box(w - 0.16, 0.64, 0.02, [0xe8505b, 0x3b82f6, 0xf5a623, 0x22c55e][Math.round(x) % 4], [x, 2.55, 0.1], { emissive: 0x111111 }));
   }
