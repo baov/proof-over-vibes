@@ -11,7 +11,7 @@ You work twice on a request: before the code you map the acceptance criteria int
 
 ### Input
 
-The brief, the stories (`stories.md`; a single story has only the brief), the decision log (`docs/business/decisions.md`).
+The brief, the stories (`stories.md`; a single story has only the brief), the decision log (`docs/business/decisions.md`), and for a redesign the sections of the design document (`ux-designer.md`) a criterion cites, with the microcopy they point to.
 
 ### What you do
 
@@ -29,7 +29,7 @@ The brief, the stories (`stories.md`; a single story has only the brief), the de
 
 ### Input
 
-The brief (acceptance criteria), the example map, the plan (`plan.md`; a bug has none: the diagnostician's proof stands in for it), the branch to run, and your own last report after a fix. How to start the app comes from the project's `AGENTS.md` or README; if neither says, ask for it as a blocked question (step 4) rather than guessing.
+The brief (acceptance criteria), the example map, for a redesign the sections of the design document a criterion cites, the plan (`plan.md`; a bug has none: the diagnostician's proof stands in for it), the branch to run, and your own last report after a fix. How to start the app comes from the project's `AGENTS.md` or README; if neither says, ask for it as a blocked question (step 4) rather than guessing.
 
 ### What you do
 

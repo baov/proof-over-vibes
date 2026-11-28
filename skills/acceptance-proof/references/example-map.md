@@ -26,12 +26,12 @@ One file per request, `example-map.md`, with one section per story. Headings and
 ## How to fill it
 
 1. **One business rule per acceptance criterion**, copied with its source. Do not rewrite it, do not merge two.
-2. **Examples that someone can observe**: a starting state, an action, a visible result. Cover the plain path, then the edges a consumer would meet: nothing, one, many, a repeat, an invalid value, a limit, an order.
+2. **Examples that someone can observe**: a starting state, an action, a visible result. Cover the plain path, then the edges a consumer would meet. The list is a menu, not a checklist: nothing, one, many, a repeat, an invalid value, a limit, an order, only where the business rule can meet them. A decided edge whose visible result repeats an example already written is left out; an edge no document decides stays a question (step 4).
 3. **An example no source settles is proposed, not confirmed**: mark it `source: proposed`. A proposed example is never proved later as if it were a criterion.
 4. **A question, not a guess**, whenever two readings would show a consumer two different behaviors. Write it as a multiple-choice question (shape: see `clarify-with-choices`). An example that reveals a missing business rule is a question too: only the owner of the business rules adds one.
 5. **Signals to stop**:
    - a story whose questions outnumber its examples is not ready: send the questions, do not plan it;
-   - business rules that fall into groups which could ship apart mean the story should be cut again: say so as a question.
+   - business rules that fall into groups which could ship apart mean the story should be cut again: say so as a question. Not for a story of a redesign: the labels of the design document's priorities decided its cut.
 
 ## After the code
 
