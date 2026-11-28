@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .decisions import decision_counts
-from .reports import parse_brief, parse_front_matter, reason_kinds, split_front_matter
+from .reports import parse_brief, parse_direction, parse_front_matter, reason_kinds, split_front_matter
 from .roles import ROLE_TEAM
 
 STAGES = ("in-progress", "done", "aborted")
@@ -193,6 +193,39 @@ def _route(kind: str, reports: list[Report]) -> list[str]:
     return route
 
 
+def _settle_direction(reports: list[Report], chosen: str | None) -> None:
+    """The recommended direction, once a brief records it, overrides the designer's `blocked`.
+
+    Nothing is rewritten then, so the file keeps its old status for the rest of the run.
+    """
+    for report in reports:
+        if report.role != "ux-designer" or report.status != "blocked" or not chosen:
+            continue
+        recommended = report.front.get("recommended_direction", "").strip("\"' ")
+        if chosen.strip("\"' ").casefold() == recommended.casefold():
+            report.front = {**report.front, "status": "done"}
+
+
+def _redesign_step(reports: list[Report], chosen: str | None, last: Report) -> str | None:
+    """Who a redesign waits for around the choice of direction.
+
+    "human", a role, or None when the usual rules hold.
+    """
+    designer = next((r for r in reports if r.role == "ux-designer"), None)
+    if designer is None or designer.status != "blocked" or not (last is designer or last.is_design_review):
+        return None
+    if chosen:
+        return "ux-designer"  # not the recommended one: the document is rewritten for it
+    if not designer.waits_for_human:
+        return None
+    review = next((r for r in reports if r.is_design_review), None)
+    if review is None:
+        return "product-owner"  # the person is never asked before the review
+    if review.status == "done" or designer.mtime > review.mtime:
+        return "human"
+    return None
+
+
 def _decide(kind: str, last: Report, iteration: int, limit: int, improvement: bool, mapped: bool = False):
     """Return (active_role, human_needed, ready_to_merge) from the newest report.
 
@@ -364,6 +397,8 @@ def _run_view(root: Path, stage: str, run_dir: Path, reviews: list[Report]) -> t
     if not reports and not has_brief:
         return None
     iteration, limit = parse_brief(brief_text or "")
+    chosen = parse_direction(brief_text or "") or parse_direction(_read(run_dir / "brief.md") or "")
+    _settle_direction(reports, chosen)
     kind = _kind(reports, sub is not None)
     slug = run_dir.name
     improvement = any((root / ".plans" / s / f"{slug}{HARNESS_SUFFIX}").is_dir() for s in STAGES)
@@ -389,6 +424,13 @@ def _run_view(root: Path, stage: str, run_dir: Path, reviews: list[Report]) -> t
         decision = _decide(kind, last, iteration, limit, improvement, mapped=any(r.is_map for r in reports))
         if stage == "in-progress":
             active, human, ready = decision
+            step = _redesign_step(reports, chosen, last)
+            if step == "human":
+                active, human = None, True
+            elif step:
+                active = step
+                if step == "ux-designer":
+                    roles[step]["state"] = "working"
         elif stage == "done":
             ready = decision[2]
     elif stage == "in-progress":
@@ -400,11 +442,7 @@ def _run_view(root: Path, stage: str, run_dir: Path, reviews: list[Report]) -> t
     if active and roles[active]["state"] not in ("blocked", "escalate"):
         roles[active]["state"] = "working"
     decisions = decision_counts(root, slug)
-    designer = latest_by_role.get("ux-designer")
-    human = (
-        human or any(v["state"] == "escalate" for v in roles.values()) or decisions["pending"] > 0
-        or (stage == "in-progress" and designer is not None and designer.waits_for_human)
-    )
+    human = human or any(v["state"] == "escalate" for v in roles.values()) or decisions["pending"] > 0
     if stage != "in-progress":
         # The Orchestrator never archives a run that waits for the human: a run that left
         # in-progress was accepted, and its escalations are history, not an open question.

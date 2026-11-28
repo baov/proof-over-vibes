@@ -43,6 +43,15 @@ def parse_brief(text: str) -> tuple[int, int]:
     )
 
 
+_DIRECTION = re.compile(r"^direction:[ \t]*(\S.*?)[ \t]*\((?:human|delegate)\)[ \t]*$", re.MULTILINE)
+
+
+def parse_direction(text: str) -> str | None:
+    """The art direction a brief records, from its `direction: <name> (human | delegate)` line."""
+    found = _DIRECTION.search(text)
+    return found.group(1) if found else None
+
+
 def reason_kinds(text: str) -> tuple[str, ...]:
     """The kind of each entry of `reasons` (`direction`, `rule`, `change`...), in the order written.
 
