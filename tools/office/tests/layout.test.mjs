@@ -7,7 +7,7 @@ import { createLayout } from "../web/layout.js";
 const ROLE_TEAMS = {
   orchestrator: "product", "product-owner": "product", "product-manager": "product",
   architect: "design", planner: "design",
-  developer: "build", diagnostician: "build",
+  developer: "build", diagnostician: "build", shepherd: "build",
   qa: "quality", reviewer: "quality", auditor: "quality", "failure-analyst": "quality",
   cartographer: "common", "harness-engineer": "common", coach: "common",
 };

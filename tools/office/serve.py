@@ -20,7 +20,7 @@ from floor.server import make_server
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--root", default=".", help="project whose .plans/ and .reviews/ are watched (default: .)")
+    parser.add_argument("--root", default=".", help="project whose .plans/, .reviews/ and .shepherd/ are watched (default: .)")
     parser.add_argument("--port", type=int, default=8765, help="port to listen on, 0 picks a free one (default: 8765)")
     parser.add_argument("--no-open", action="store_true", help="do not open the browser")
     parser.add_argument("--demo", action="store_true", help="watch a scripted run in a temporary folder instead of --root")

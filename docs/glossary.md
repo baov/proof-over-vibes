@@ -65,8 +65,9 @@ used once, in one file, does not need an entry.
 | carried over | inherited, leftover, backlog | The major findings a `GO` leaves open, copied by the Orchestrator into the next brief |
 | hand-off | handover, relay, transfer | A role passing its result to the next through a file |
 | merge gate | CI merge, merge check, release gate | The last step before the merge, outside the agents: a CI, or a person where there is none |
+| merge request | pull request, PR | The change open on the platform that hosts the repository; MR once it is spelled out. "pull request" appears only in parentheses, for a reader who knows only that word |
 | escalation | handover to a human, bubble-up | A run stopping to call a person |
-| iteration | cycle, round, loop turn | One Developer round ended by a NO-GO from the QA role or the Reviewer, counted toward the one limit of 5 |
+| iteration | cycle, round, loop turn | One Developer round started by a NO-GO from the QA role or the Reviewer, or by a fix the Shepherd found on the merge request, counted toward the one limit of 5 |
 | TL;DR | abstract, executive summary, digest | The two-to-four-line block that opens a long generated document. A report whose template already opens with a `Summary` section keeps it: that section is its TL;DR |
 | diagram | schema, chart, figure | A Mermaid drawing in a generated document, kept for structure, flow or dependencies |
 
@@ -96,6 +97,7 @@ status: done               # done | blocked | escalate
 verdict: GO                # the Reviewer only: GO | NO-GO
 proof: GO                  # the QA role only: GO | NO-GO | not-applicable
 structure: decided         # the Architect only: unchanged | decided | escalated
+merge_request: ready       # the Shepherd only: ready | waiting | feedback | merged | closed | not-applicable
 reasons: []
 severity: major            # blocking | major | minor
 ```

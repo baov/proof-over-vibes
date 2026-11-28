@@ -6,7 +6,7 @@ export const STATE_GLYPHS = { working: "…", done: "✓", blocked: "?", escalat
 
 const SHORT = {
   orchestrator: "Orch", "product-owner": "PO", "product-manager": "PM", architect: "Arch", planner: "Plan",
-  developer: "Dev", qa: "QA", diagnostician: "Diag", reviewer: "Review", auditor: "Audit", "failure-analyst": "Fail",
+  developer: "Dev", shepherd: "Shep", qa: "QA", diagnostician: "Diag", reviewer: "Review", auditor: "Audit", "failure-analyst": "Fail",
   cartographer: "Map", "harness-engineer": "Harness", coach: "Coach",
 };
 
