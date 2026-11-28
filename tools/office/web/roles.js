@@ -11,7 +11,7 @@ const SHORT = {
 };
 
 // An acronym is not title-cased: "qa" reads "QA", not "Qa".
-const TITLE = { qa: "QA" };
+const TITLE = { qa: "QA", "ux-designer": "UX Designer" };
 
 export const roleTitle = (role) => TITLE[role] ?? role.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 export const roleShort = (role) => SHORT[role] ?? roleTitle(role);
