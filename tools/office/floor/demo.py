@@ -119,6 +119,7 @@ DEMO_STEPS: list[dict[str, str]] = [
     {f"{STORY}/developer-2.md": _report("developer")},
     {f"{STORY}/qa-2.md": _qa("GO")},
     {".reviews/demo-2.md": _report("reviewer", verdict="GO", body="## Findings\n\nNone blocking. The major point of round 1 is fixed.\n")},
+    {".shepherd/demo-2a.md": "---\nrole: shepherd\nstatus: done\nmerge_request: ready\nreasons: []\n---\n## Merge request\n\nChecks green, merges cleanly, no comment left to sort.\n"},
 ]
 
 

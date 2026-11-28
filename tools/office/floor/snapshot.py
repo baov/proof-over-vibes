@@ -20,6 +20,7 @@ HARNESS_SUFFIX = "-harness-improvement"
 MAX_REPORT_CHARS = 100_000
 AGENTS_DIR = Path(__file__).resolve().parents[3] / "agents"
 STATES = ("done", "blocked", "escalate")
+MERGE_REQUEST_STATES = ("ready", "waiting", "feedback", "merged", "closed", "not-applicable")
 
 REPORT_FILES = {
     "stories.md": "product-owner",
@@ -49,9 +50,9 @@ JUDGES = ["qa", "reviewer"]  # decided apart, in this order after the developer
 
 # The roles a run goes through, in order, for the page's pipeline strip.
 ROUTES = {
-    "feature": ["orchestrator", "product-owner", "architect", "planner", "developer", "qa", "reviewer"],
-    "story": ["orchestrator", "planner", "developer", "qa", "reviewer"],
-    "bug": ["orchestrator", "diagnostician", "reviewer", "developer", "qa"],
+    "feature": ["orchestrator", "product-owner", "architect", "planner", "developer", "qa", "reviewer", "shepherd"],
+    "story": ["orchestrator", "planner", "developer", "qa", "reviewer", "shepherd"],
+    "bug": ["orchestrator", "diagnostician", "reviewer", "developer", "qa", "shepherd"],
 }
 
 # The file each role writes, as shown to the reader. None: this page does not read it.
@@ -64,6 +65,7 @@ EXPECTS = {
     "qa": "example-map.md, then qa-<n>.md",
     "diagnostician": "diagnostician.md",
     "reviewer": ".reviews/<branch>-<date>-<n>.md",
+    "shepherd": ".shepherd/<branch>-<n><pass>.md",
     "cartographer": "cartographer.md",
     "harness-engineer": "harness-engineer.md",
     "product-manager": "product-manager.md",
@@ -96,6 +98,12 @@ class Report:
             return proof if proof in ("GO", "NO-GO", "not-applicable") else None
         verdict = self.front.get("verdict")
         return verdict if verdict in ("GO", "NO-GO") else None
+
+    @property
+    def merge_request(self) -> str | None:
+        """The shepherd's `merge_request`: where the open merge request stands."""
+        state = self.front.get("merge_request")
+        return state if self.role == "shepherd" and state in MERGE_REQUEST_STATES else None
 
 
 def _mtime(path: Path) -> float | None:
@@ -186,9 +194,15 @@ def _decide(kind: str, last: Report, iteration: int, limit: int, improvement: bo
         if last.verdict in ("GO", "not-applicable"):
             return "reviewer", False, False
         return _back_to_developer(iteration, limit, improvement)
+    if last.role == "shepherd":
+        if last.merge_request in ("ready", "not-applicable"):
+            return None, False, True
+        if last.merge_request == "feedback":
+            return _back_to_developer(iteration, limit, improvement)
+        return None, False, False  # waiting, merged, closed: nobody works until the run resumes
     if last.role == "reviewer":
         if last.verdict == "GO":
-            return ("developer", False, False) if last.checks_cause else (None, False, True)
+            return ("developer", False, False) if last.checks_cause else ("shepherd", False, False)
         if last.checks_cause:
             return "diagnostician", False, False
         return _back_to_developer(iteration, limit, improvement)
@@ -222,6 +236,15 @@ def _review_reports(root: Path) -> list[Report]:
     return out
 
 
+def _shepherd_reports(root: Path) -> list[Report]:
+    """The shepherd's notes, `.shepherd/*.md`: one per pass on the open merge request."""
+    try:
+        files = sorted((root / ".shepherd").glob("*.md"))
+    except OSError:
+        return []
+    return [r for r in (_make_report("shepherd", path) for path in files) if r]
+
+
 def _start(run_dir: Path) -> float:
     """When the run began: the oldest file of its work folder.
 
@@ -243,23 +266,23 @@ def _brief_report(run_dir: Path, sub: Path | None) -> Report | None:
 # The order of a run, read from its files rather than their dates: a run checked out from git has
 # the dates of the checkout. Before the loop, the steps in route order; in the loop, round by round.
 BEFORE_LOOP = {"orchestrator": 0, "product-owner": 1, "architect": 2, "diagnostician": 3, "planner": 6}
-IN_LOOP = {"developer": 0, "qa": 1, "reviewer": 2}
-ROUND = re.compile(r"-(\d+)$")
+IN_LOOP = {"developer": 0, "qa": 1, "reviewer": 2, "shepherd": 3}
+ROUND = re.compile(r"-(\d+)([a-z]?)$")  # a shepherd's pass adds a letter: <branch>-2a
 
 
 def _logical_key(report: Report) -> tuple | None:
     """Where a report stands in its run, or None when its file does not say."""
     if report.role == "orchestrator":
-        return (0, 0, 0)
+        return (0, 0, 0, "")
     if report.is_map:
-        return (0, 0, 5)
+        return (0, 0, 5, "")
     if report.role == "reviewer" and report.checks_cause:
-        return (0, 0, 4)
+        return (0, 0, 4, "")
     if report.role in IN_LOOP:
         found = ROUND.search(report.path.stem) if report.path else None
-        return (1, int(found.group(1)), IN_LOOP[report.role]) if found else None
+        return (1, int(found.group(1)), IN_LOOP[report.role], found.group(2)) if found else None
     step = BEFORE_LOOP.get(report.role)
-    return None if step is None else (0, 0, step)
+    return None if step is None else (0, 0, step, "")
 
 
 def _in_order(reports: list[Report]) -> list[Report]:
@@ -331,6 +354,10 @@ def _summary(report: Report, took: dict[int, float], links: dict[int, tuple]) ->
 def _run_view(root: Path, stage: str, run_dir: Path, reviews: list[Report]) -> tuple[dict, list[Report]] | None:
     sub = _latest_subfolder(run_dir)
     reports = _reports_in(run_dir) + (_reports_in(sub) if sub else []) + reviews
+    shepherd = [r for r in reports if r.role == "shepherd"]
+    # The Orchestrator archives a change before its merge request opens: once the shepherd has
+    # written, an archived run is still live, until the merge request is merged or closed.
+    live = stage == "in-progress" or (stage == "done" and bool(shepherd))
     brief_text = _read((sub / "brief.md") if sub and (sub / "brief.md").exists() else run_dir / "brief.md")
     has_brief = (run_dir / "brief.md").exists() or (sub is not None and (sub / "brief.md").exists())
     if not reports and not has_brief:
@@ -356,13 +383,15 @@ def _run_view(root: Path, stage: str, run_dir: Path, reviews: list[Report]) -> t
 
     active, human, ready = None, False, False
     if reports:
-        route_order = list(FOLLOW[kind]) + JUDGES
+        route_order = list(FOLLOW[kind]) + JUDGES + ["shepherd"]
         last = max(reports, key=lambda r: (r.mtime, route_order.index(r.role) if r.role in route_order else -1))
         decision = _decide(kind, last, iteration, limit, improvement, mapped=any(r.is_map for r in reports))
-        if stage == "in-progress":
+        if live:
             active, human, ready = decision
         elif stage == "done":
             ready = decision[2]
+            active = None if decision[0] == "shepherd" else active  # archived before the shepherd's first pass
+            ready = ready or decision[0] == "shepherd"
     elif stage == "in-progress":
         active = "orchestrator"
     links = _neighbours(shown, active)
@@ -373,7 +402,7 @@ def _run_view(root: Path, stage: str, run_dir: Path, reviews: list[Report]) -> t
         roles[active]["state"] = "working"
     decisions = decision_counts(root, slug)
     human = human or any(v["state"] == "escalate" for v in roles.values()) or decisions["pending"] > 0
-    if stage != "in-progress":
+    if not live:
         # The Orchestrator never archives a run that waits for the human: a run that left
         # in-progress was accepted, and its escalations are history, not an open question.
         human = False
@@ -386,6 +415,7 @@ def _run_view(root: Path, stage: str, run_dir: Path, reviews: list[Report]) -> t
         "slug": slug, "stage": stage, "kind": kind,
         "iteration": iteration, "limit": limit,
         "active_role": active, "human_needed": human, "ready_to_merge": ready,
+        "merge_request": max(shepherd, key=lambda r: r.mtime).merge_request if shepherd else None,
         "updated": updated, "route": list(ROUTES[kind]), "decisions": decisions, "roles": roles,
     }
     return view, shown
@@ -415,7 +445,7 @@ def _cached_about() -> dict[str, str]:
 def _collect(root: Path) -> list[tuple[dict, list[Report]]]:
     """Every run as (view, its reports), newest first."""
     root = Path(root)
-    reviews = _review_reports(root)
+    reviews = _review_reports(root) + _shepherd_reports(root)
     run_dirs = []
     for stage in STAGES:
         folder = root / ".plans" / stage

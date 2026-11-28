@@ -9,7 +9,7 @@ from floor.snapshot import build_snapshot
 
 EXPECTED_ACTIVE = [
     "orchestrator", "product-owner", "architect", "qa", "planner",
-    "developer", "qa", "developer", "qa", "reviewer", "developer", "qa", "reviewer", None,
+    "developer", "qa", "developer", "qa", "reviewer", "developer", "qa", "reviewer", "shepherd", None,
 ]
 
 

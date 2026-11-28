@@ -18,8 +18,11 @@ def put(root: Path, rel: str, text: str, mtime: float) -> None:
     os.utime(path, (mtime, mtime))
 
 
-def report(role: str, status: str = "done", verdict: str | None = None, proof: str | None = None) -> str:
+def report(role: str, status: str = "done", verdict: str | None = None, proof: str | None = None,
+           merge_request: str | None = None) -> str:
     lines = ["---", f"role: {role}", f"status: {status}"]
+    if merge_request:
+        lines.append(f"merge_request: {merge_request}")
     if verdict:
         lines.append(f"verdict: {verdict}")
     if proof:
@@ -176,14 +179,16 @@ class SnapshotTest(unittest.TestCase):
         put(self.root, ".reviews/b-d-0.md", report("reviewer", verdict="GO"), 150)
         self.assertEqual(self.neighbours("reviewer", "b-proof.md"),
                          ({"role": "diagnostician", "index": 0}, {"role": "developer", "index": 0}))
-        self.assertEqual(self.neighbours("reviewer", "b-d-0.md"), ({"role": "qa", "index": 0}, None))
+        self.assertEqual(self.neighbours("reviewer", "b-d-0.md"),
+                         ({"role": "qa", "index": 0}, {"role": "shepherd", "index": None}))
 
     def test_a_review_without_a_round_number_falls_back_to_the_dates(self):
         put(self.root, f"{RUN}/brief.md", brief(), 100)
         put(self.root, f"{RUN}/developer-0.md", report("developer"), 110)
         put(self.root, f"{RUN}/qa-0.md", report("qa", proof="GO"), 120)
         put(self.root, ".reviews/final-review.md", report("reviewer", verdict="GO"), 130)
-        self.assertEqual(self.neighbours("reviewer", "final-review.md"), ({"role": "qa", "index": 0}, None))
+        self.assertEqual(self.neighbours("reviewer", "final-review.md"),
+                         ({"role": "qa", "index": 0}, {"role": "shepherd", "index": None}))
 
     def test_qa_works_after_the_developer(self):
         put(self.root, f"{RUN}/brief.md", brief(), 100)
@@ -242,14 +247,69 @@ class SnapshotTest(unittest.TestCase):
         self.assertEqual(run["iteration"], 1)
         self.assertEqual(run["roles"]["reviewer"]["verdict"], "NO-GO")
 
-    def test_reviewer_go_is_ready_to_merge(self):
+    def test_reviewer_go_hands_over_to_the_shepherd(self):
         put(self.root, f"{RUN}/brief.md", brief(), 100)
         put(self.root, f"{RUN}/developer-1.md", report("developer"), 200)
         put(self.root, ".reviews/b-d-1.md", report("reviewer", verdict="GO"), 300)
         run = self.run0()
-        self.assertIsNone(run["active_role"])
-        self.assertTrue(run["ready_to_merge"])
+        self.assertEqual(run["active_role"], "shepherd")
+        self.assertFalse(run["ready_to_merge"])
         self.assertEqual(run["roles"]["reviewer"]["verdict"], "GO")
+
+    def shepherd_after_go(self, merge_request: str, stage: str = "done", n: int = 1, status: str = "done"):
+        run = f".plans/{stage}/feat"
+        put(self.root, f"{run}/brief.md", brief(n), 100)
+        put(self.root, f"{run}/developer-{n}.md", report("developer"), 200)
+        put(self.root, f".reviews/b-d-{n}.md", report("reviewer", verdict="GO"), 300)
+        put(self.root, f".shepherd/b-{n}a.md", report("shepherd", status=status, merge_request=merge_request), 400)
+        return self.run0()
+
+    def test_shepherd_ready_is_ready_to_merge(self):
+        for merge_request in ("ready", "not-applicable"):
+            with self.subTest(merge_request=merge_request):
+                run = self.shepherd_after_go(merge_request)
+                self.assertTrue(run["ready_to_merge"])
+                self.assertIsNone(run["active_role"])
+                self.assertEqual(run["merge_request"], merge_request)
+
+    def test_shepherd_waiting_is_neither_active_nor_ready(self):
+        run = self.shepherd_after_go("waiting")
+        self.assertIsNone(run["active_role"])
+        self.assertFalse(run["ready_to_merge"])
+        self.assertEqual(run["merge_request"], "waiting")
+        self.assertEqual(run["roles"]["shepherd"]["state"], "done")
+
+    def test_shepherd_feedback_sends_developer_back_in_the_archived_run(self):
+        run = self.shepherd_after_go("feedback")
+        self.assertEqual(run["stage"], "done")
+        self.assertEqual(run["active_role"], "developer")
+        self.assertFalse(run["ready_to_merge"])
+
+    def test_shepherd_feedback_at_the_limit_activates_failure_analyst(self):
+        self.assertEqual(self.shepherd_after_go("feedback", n=5)["active_role"], "failure-analyst")
+
+    def test_a_round_after_the_merge_request_goes_on_in_the_archived_run(self):
+        self.shepherd_after_go("feedback")
+        put(self.root, ".plans/done/feat/developer-2.md", report("developer"), 500)
+        run = self.run0()
+        self.assertEqual(run["active_role"], "qa")
+        self.assertEqual([r["name"] for r in run["roles"]["shepherd"]["reports"]], ["b-1a.md"])
+
+    def test_shepherd_merged_or_closed_ends_the_run(self):
+        for merge_request in ("merged", "closed"):
+            with self.subTest(merge_request=merge_request):
+                run = self.shepherd_after_go(merge_request)
+                self.assertIsNone(run["active_role"])
+                self.assertFalse(run["ready_to_merge"])
+
+    def test_shepherd_escalation_needs_a_human_in_the_archived_run(self):
+        run = self.shepherd_after_go("feedback", status="escalate")
+        self.assertEqual(run["active_role"], "shepherd")
+        self.assertTrue(run["human_needed"])
+
+    def test_shepherd_notes_are_not_review_reports(self):
+        run = self.shepherd_after_go("ready")
+        self.assertEqual([r["name"] for r in run["roles"]["reviewer"]["reports"]], ["b-d-1.md"])
 
     def test_blocked_report_stays_active_and_blocked(self):
         put(self.root, f"{RUN}/brief.md", brief(), 100)
@@ -352,8 +412,8 @@ class SnapshotTest(unittest.TestCase):
         put(self.root, ".plans/in-progress/a/brief.md", brief(1), 300)
         put(self.root, ".reviews/b-d-1.md", report("reviewer", verdict="GO"), 350)
         runs = {r["slug"]: r for r in build_snapshot(self.root)["runs"]}
-        self.assertTrue(runs["b"]["ready_to_merge"])
-        self.assertFalse(runs["a"]["ready_to_merge"])
+        self.assertEqual(runs["b"]["active_role"], "shepherd")
+        self.assertEqual(runs["a"]["active_role"], "developer")
 
     def test_harness_improvement_folder_is_not_a_run(self):
         put(self.root, f"{RUN}/brief.md", brief(5), 100)
@@ -422,6 +482,7 @@ class SnapshotTest(unittest.TestCase):
         self.assertEqual(roles["planner"]["expects"], "plan.md")
         self.assertEqual(roles["developer"]["expects"], "developer-<n>.md")
         self.assertEqual(roles["qa"]["expects"], "example-map.md, then qa-<n>.md")
+        self.assertEqual(roles["shepherd"]["expects"], ".shepherd/<branch>-<n><pass>.md")
         self.assertIsNone(roles["auditor"]["expects"])
 
     def runs_with_brief(self):
@@ -430,13 +491,13 @@ class SnapshotTest(unittest.TestCase):
 
     def test_run_route_follows_the_kind(self):
         put(self.root, f"{RUN}/brief.md", brief(), 100)
-        self.assertEqual(self.run0()["route"], ["orchestrator", "planner", "developer", "qa", "reviewer"])
+        self.assertEqual(self.run0()["route"], ["orchestrator", "planner", "developer", "qa", "reviewer", "shepherd"])
         put(self.root, f"{RUN}/stories.md", report("product-owner"), 110)
-        self.assertEqual(self.run0()["route"], ["orchestrator", "product-owner", "architect", "planner", "developer", "qa", "reviewer"])
+        self.assertEqual(self.run0()["route"], ["orchestrator", "product-owner", "architect", "planner", "developer", "qa", "reviewer", "shepherd"])
 
     def test_bug_route_starts_with_the_diagnostician(self):
         put(self.root, f"{RUN}/diagnostician.md", report("diagnostician"), 110)
-        self.assertEqual(self.run0()["route"], ["orchestrator", "diagnostician", "reviewer", "developer", "qa"])
+        self.assertEqual(self.run0()["route"], ["orchestrator", "diagnostician", "reviewer", "developer", "qa", "shepherd"])
 
     def test_snapshot_names_the_project(self):
         self.assertEqual(build_snapshot(self.root)["project"], self.root.name)
@@ -475,7 +536,7 @@ class SnapshotTest(unittest.TestCase):
         runs = build_snapshot(self.root)["runs"]
         self.assertEqual([r["slug"] for r in runs], ["feat"])
         self.assertEqual(runs[0]["stage"], "in-progress")
-        self.assertTrue(runs[0]["ready_to_merge"])
+        self.assertEqual(runs[0]["active_role"], "shepherd")
 
     def test_a_visible_reviews_folder_is_read_when_the_file_says_it_is_a_reviewer_report(self):
         put(self.root, ".plans/in-progress/feat/brief.md", brief(), 100)
@@ -483,15 +544,15 @@ class SnapshotTest(unittest.TestCase):
         self.assertFalse(self.run0()["ready_to_merge"])
         self.assertEqual(self.run0()["roles"]["reviewer"]["reports"], [])
         put(self.root, "reviews/01-s1.md", report("reviewer", verdict="GO"), 400)
-        self.assertTrue(self.run0()["ready_to_merge"])
+        self.assertEqual(self.run0()["active_role"], "shepherd")
 
     def test_review_attaches_to_the_latest_started_run(self):
         put(self.root, ".plans/in-progress/old/brief.md", brief(), 100)
         put(self.root, ".plans/in-progress/new/brief.md", brief(), 200)
         put(self.root, ".reviews/b-d-1.md", report("reviewer", verdict="GO"), 300)
         runs = {r["slug"]: r for r in build_snapshot(self.root)["runs"]}
-        self.assertTrue(runs["new"]["ready_to_merge"])
-        self.assertFalse(runs["old"]["ready_to_merge"])
+        self.assertEqual(runs["new"]["active_role"], "shepherd")
+        self.assertEqual(runs["old"]["active_role"], "orchestrator")
 
 
 if __name__ == "__main__":
