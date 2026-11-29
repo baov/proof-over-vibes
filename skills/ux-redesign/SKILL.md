@@ -7,7 +7,7 @@ description: Use when asked to redesign a product's experience end to end, rethi
 
 Design a complete redesign, not a refresh of colors and components: rethink the experience, the navigation, the hierarchy of content and how the core interaction is staged. The result must read as a singular, finished product, not a demo of visual effects.
 
-The skill is product-agnostic. `references/example-palia.md` is one worked request, for a self-assessment site: read it to calibrate the expected depth and tone, never as a model of the product, its stages or its constraints.
+The skill is product-agnostic. `references/example-palia.md` is one worked request, for a self-assessment site: read it to calibrate the expected rigor and tone, not the length, and never as a model of the product, its steps or its constraints.
 
 ## Initial announcement
 
@@ -19,6 +19,7 @@ Like `plan-driven-dev`, this skill **announces itself before applying**: state i
 2. **Preserve the real product rules.** Never invent a business rule, a calculation, a feature, a duration or a statistic. What you cannot reach, you mark as a hypothesis, explicitly.
 3. **Every important proposal says three things**: what appears on screen, how it works, why it improves the experience. An intention without these three is not a deliverable.
 4. **Sophistication comes from composition, typography and interaction**, not from piling up effects. Modern is not dark mode. Creative is not complex.
+5. **Size follows the product, not the template.** No deliverable restates another: the microcopy lives in deliverable 6, and the wireframes and components point to it. The roles downstream cut stories from the labels of the priorities (deliverable 7), so a longer document buys nothing.
 
 ## Doctrine
 
@@ -37,7 +38,7 @@ Like `plan-driven-dev`, this skill **announces itself before applying**: state i
 
 ## Phase 2 — Map the journey
 
-Map the stages the product actually has, from the inspection, not from a template. Most interactive products have some of these; keep only the ones that exist, and add the ones that are specific to the product:
+Map the steps of the journey the product actually has, from the inspection, not from a template. Most interactive products have some of these; keep only the ones that exist, and add a step specific to the product only when it is a distinct goal of the user. A screen is not a step: the journey diagram shows the steps, the screen architecture is drawn apart. These steps are what the Product Owner counts when it cuts the stories:
 
 - **Discovery**: in a few seconds, what the product does, who it is for, what the user will have to do, what they will get. Make the first real action central; no long marketing page before trying. Never show a duration or a figure that is not known or measured.
 - **Personalization or setup** (a profile, a goal, a context): a real step rather than an administrative form, understandable without overload, easy to confirm or change later.
@@ -53,7 +54,7 @@ Propose three genuinely different directions, by default:
 - **Measuring instrument**: precision, landmarks, visualization, restraint.
 - **Experimental**: a singular identity and original interactions, without sacrificing usability.
 
-For each: concept and intended emotion; palette and color roles (with contrast ratios); type families and their use; screen composition; treatment of inputs, choices and progress; one signature interaction; trade-offs and UX risks. Then recommend one, argued against the product's goals, and say what you would borrow from the other two.
+For each, the same fields, one line per field, so that the three get equal treatment: concept and intended emotion; palette and color roles (with contrast ratios); type families and their use; screen composition; treatment of inputs, choices and progress; one signature interaction; trade-offs and UX risks. The deliverables that follow are written for the recommended direction only. Then recommend one, argued against the product's goals, and say what you would borrow from the other two.
 
 ## Guardrails
 
@@ -76,7 +77,7 @@ The design document holds, in this order:
 4. **Text wireframes** of the key screens — at least the entry point, the core interaction and the outcome — desktop and mobile.
 5. **Art direction and main components** (with their states: default, hover, focus, selected, disabled, error).
 6. **Titles, CTAs and microcopy**, in every language of the product.
-7. **Priorities**: essential, improvement, experimentation.
+7. **Priorities**: essential, improvement, experimentation. Essential is what the chosen direction (the recommended one until a person chooses) cannot ship without, plus every accessibility fix the diagnosis lists: accessibility is never deferred. Every essential priority carries one label: `path` when, without it, a user can no longer go from the entry point to the outcome (on an existing product, whose journey already runs, only what the redesign must change to keep the journey whole), the step of the journey it serves when it can ship on that step alone, or `every step` when it spans the product.
 8. **Validation plan**: comprehension, completion, drop-off and interpretation of the outcome — what to measure, how, and the threshold that would change the design.
 
 ## Common mistakes
@@ -84,7 +85,9 @@ The design document holds, in this order:
 | Mistake | Instead |
 |---|---|
 | Designing from screenshots or memory | Walk the live journey, then design |
-| Reusing the stages of a past example | Stages come from this product's inspection |
+| Reusing the steps of a past example | Steps come from this product's inspection |
+| Restating the microcopy in every wireframe | One place for the microcopy, pointers elsewhere |
+| Calling every essential priority `path` | `path` only for what the journey cannot run without; the rest takes its step |
 | A duration or a "x % of users" figure | Only what is measured; otherwise say it is unknown |
 | Three directions that differ only by palette | Differ by concept, composition and signature interaction |
 | The expected chart by reflex | Choose the representation that compares best |
