@@ -73,18 +73,21 @@ used once, in one file, does not need an entry.
 
 ## Front-matter contract
 
-These keys are written by `codebase-cartographer` and read by `codebase-harness`
-and `premerge-review`. They are a contract between skills, so they are spelled
-one way only — and changing one is a breaking change for every project already
-decorated.
+`codebase-harness` (block B) adds these keys to the test cases
+`codebase-cartographer` writes; `codebase-harness` and `premerge-review` read
+them. They are a contract between skills, so they are spelled one way only — and
+changing one is a breaking change for every project already decorated.
 
 ```yaml
 feature: cart
 type: nominal              # nominal | error | edge-case
 priority: critical         # critical | important | nice-to-have
 automated_test: tests/test_cart.py::test_add_product   # or null
-status: covered_ok         # covered_ok | covered_broken
+status: covered            # covered | pending | manual
 ```
+
+`covered_ok` and `covered_broken` are not values of `status`: they are how the
+coverage script sorts the test cases it reads.
 
 The hand-off front-matter is the other contract: it is written by every role and
 read by the Orchestrator, which decides from it alone. Its keys are spelled one

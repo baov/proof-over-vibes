@@ -35,6 +35,6 @@ severity: blocking | major | minor
 ---
 ```
 
-`severity` is the highest severity among the symptoms.
+`severity` is the highest among your findings. The skill classifies them in three levels of its own, which translate as: Critical is `blocking`, Structural is `major`, Cosmetic is `minor`.
 
 Write in the language of the project, not of these instructions.

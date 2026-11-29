@@ -70,6 +70,8 @@ jobs:
           : > report.md
           for script in tools/harness/*; do
             [ -x "$script" ] || continue
+            # run_all.sh runs the others: calling it too would report them twice.
+            [ "$(basename "$script")" != run_all.sh ] || continue
             output=$("$script" --root . 2>&1) || true
             [ -n "$output" ] && printf '## %s\n\n```\n%s\n```\n\n' "$(basename "$script")" "$output" >> report.md
           done

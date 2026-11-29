@@ -8,6 +8,14 @@ compatibility: Requires git and a shell. Block C additionally assumes a schedule
 
 Sets up a deterministic enforcement layer so a codebase stays coherent while AI agents (or humans in a hurry) contribute to it. Documentation alone is not enough: it takes mechanical checks that stop drift before it lands on main.
 
+## Initial announcement
+
+Before applying this skill, announce it to the user:
+
+> I suggest applying the `codebase-harness` skill: up to four blocks of mechanical checks in `tools/harness/`, of your choosing, with nothing wired into pre-commit or CI without your approval. OK?
+
+Phrase that message in the target project's language, as with every question this skill puts to the user. Do not invoke it silently. If the user declines, follow their instructions. When the skill runs as a role or inside a pipeline, with nobody to answer, state the announcement and carry on: the brief stands in for the answer.
+
 ## Doctrine
 
 **The harness does not exist to compensate for how fast agents go. It exists to frame it.** When a machine writes the code, the control loop gets stricter, not looser — it is precisely because throughput rises that the guardrails have to be mechanical rather than declarative. A harness treated as just another lint tool misses its point.
