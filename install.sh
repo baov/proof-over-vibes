@@ -7,6 +7,7 @@
 #   ./install.sh --scope project --into ~/projects/my-app
 #   ./install.sh --client claude --copy
 #   ./install.sh --client claude --with-agents
+#   ./install.sh --client claude --with-agents --lean
 #
 # Symlinks by default: repository updates are picked up without reinstalling.
 # `--copy` produces independent copies.
@@ -20,6 +21,12 @@ CLIENT="auto"
 TARGET=""
 MODE="symlink"
 WITH_AGENTS="no"
+LEAN="no"
+JUDGE_MODEL=""
+JUDGE_EFFORT=""
+OTHER_MODEL=""
+OTHER_EFFORT=""
+ROLE_TOOLS=()
 
 # First line of every file this script generates. It is how the script tells its
 # own output from someone else's file: only the former is ever overwritten.
@@ -38,6 +45,19 @@ Usage: ./install.sh [options]
                          Off by default: a role runs on its own, unasked, so it
                          is never installed unasked.
   --copy                 Copy instead of creating symlinks.
+
+Claude Code roles only, with --with-agents:
+
+  --lean                 Each role starts with the file and shell tools and its
+                         own skills preloaded, nothing else of your session's
+                         tools, MCP servers or skill list. It costs less.
+  --role-tools <role>=<tool>[,<tool>...]
+                         With --lean, adds tools to one role: what drives your
+                         app for qa, what comments on your tracker. Repeatable.
+  --judge-model <name>   Model and reasoning effort (low, medium, high, xhigh,
+  --judge-effort <level> max) of the roles that judge, and of the others. What
+  --other-model <name>   you leave out is inherited from your session.
+  --other-effort <level> See docs/agent-organization.md, "Models and cost".
   -h, --help             This help.
 
 Skill directories:
@@ -58,7 +78,9 @@ Agent role directories (with --with-agents):
                                          so a link cannot work. Run the script
                                          again to pick up repository updates.
 
-Roles carry no model and no reasoning effort: each one inherits your session's.
+Roles carry no model and no reasoning effort: each one inherits your session's,
+unless you pass the options above. With any of them, the claude roles are
+generated: run the script again to pick up repository updates.
 
 `auto` installs for the clients whose directory (.agents, .claude, .codex,
 .gemini) already exists, and falls back to `agents` if none is detected.
@@ -72,6 +94,12 @@ while [ $# -gt 0 ]; do
     --client)      CLIENT="${2:?--client expects a value}"; shift 2 ;;
     --with-agents) WITH_AGENTS="yes"; shift ;;
     --copy)        MODE="copy"; shift ;;
+    --lean)        LEAN="yes"; shift ;;
+    --role-tools)  ROLE_TOOLS+=("${2:?--role-tools expects <role>=<tools>}"); shift 2 ;;
+    --judge-model)  JUDGE_MODEL="${2:?--judge-model expects a value}"; shift 2 ;;
+    --judge-effort) JUDGE_EFFORT="${2:?--judge-effort expects a value}"; shift 2 ;;
+    --other-model)  OTHER_MODEL="${2:?--other-model expects a value}"; shift 2 ;;
+    --other-effort) OTHER_EFFORT="${2:?--other-effort expects a value}"; shift 2 ;;
     -h|--help)     usage; exit 0 ;;
     *) echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
   esac
@@ -90,6 +118,42 @@ case "$SCOPE" in
     ROOT="$(cd "$TARGET" && pwd)" ;;
   *) echo "--scope expects 'user' or 'project'." >&2; exit 1 ;;
 esac
+
+# --- role options ------------------------------------------------------------
+# Checked before anything is written.
+fail() { echo "$1" >&2; exit 1; }
+
+GENERATE_CLAUDE="no"
+if [ "$LEAN$JUDGE_MODEL$JUDGE_EFFORT$OTHER_MODEL$OTHER_EFFORT" != "no" ] || [ ${#ROLE_TOOLS[@]} -gt 0 ]; then
+  GENERATE_CLAUDE="yes"
+  [ "$WITH_AGENTS" = "yes" ] || fail "The role options require --with-agents."
+fi
+
+# Each value becomes one frontmatter line: nothing in it may start another.
+single_value() {  # single_value <option> <value>
+  case "$2" in
+    *[!][A-Za-z0-9._:/,@[-]*) fail "$1: unexpected character in the value." ;;
+  esac
+}
+single_value --judge-model "$JUDGE_MODEL"
+single_value --other-model "$OTHER_MODEL"
+for effort in "$JUDGE_EFFORT" "$OTHER_EFFORT"; do
+  case "$effort" in
+    ""|low|medium|high|xhigh|max) ;;
+    *) fail "Unknown effort: $effort (low, medium, high, xhigh, max)." ;;
+  esac
+done
+if [ ${#ROLE_TOOLS[@]} -gt 0 ]; then
+  [ "$LEAN" = "yes" ] || fail "--role-tools requires --lean: without it a role already has every tool."
+  for entry in "${ROLE_TOOLS[@]}"; do
+    case "$entry" in
+      ?*=?*) ;;
+      *) fail "--role-tools expects <role>=<tool>[,<tool>...], got: $entry" ;;
+    esac
+    [ -f "$AGENTS_SOURCE/${entry%%=*}.md" ] || fail "--role-tools: no role named ${entry%%=*}."
+    single_value --role-tools "${entry#*=}"
+  done
+fi
 
 # --- which clients -----------------------------------------------------------
 # Detection: we never create a client directory the user does not use.
@@ -133,6 +197,10 @@ for client in "${CLIENTS[@]}"; do
     codex)  CODEX_AGENTS="$ROOT/.codex/agents" ;;
   esac
 done
+
+if [ "$GENERATE_CLAUDE" = "yes" ] && [ -z "$CLAUDE_AGENTS" ]; then
+  fail "The role options apply to the claude client only: add --client claude."
+fi
 
 echo "Source      : $SOURCE"
 echo "Mode        : $MODE"
@@ -183,6 +251,27 @@ for destination in "${SKILL_DESTINATIONS[@]}"; do
 done
 
 # --- agent roles -------------------------------------------------------------
+is_generated_markdown() {  # is_generated_markdown <file>
+  [ -f "$1" ] && [ ! -L "$1" ] && [ "$(sed -n '2p' "$1")" = "$GENERATED_MARKER" ]
+}
+
+# Removes our own links and generated files whose role no longer exists.
+clear_stale_agents() {  # clear_stale_agents <destination>
+  local target source
+  for target in "$1"/*.md; do
+    if [ -L "$target" ] && [ ! -e "$target" ]; then
+      case "$(readlink "$target")" in
+        "$AGENTS_SOURCE"/*) rm -f "$target"; echo "  - $(basename "$target") (dangling link removed)" ;;
+      esac
+    elif is_generated_markdown "$target"; then
+      source="$(sed -n '3s/^# Source: \([^ ]*\).*/\1/p' "$target")"
+      if [ -n "$source" ] && [ ! -f "$AGENTS_SOURCE/$source" ]; then
+        rm -f "$target"; echo "  - $(basename "$target") (role removed)"
+      fi
+    fi
+  done
+}
+
 # Claude Code and Gemini CLI read the same shape: markdown, a frontmatter with
 # `name` and `description`, the prompt as the body. The source file is already
 # in that shape, so it is linked or copied as is.
@@ -190,19 +279,13 @@ install_markdown_agents() {  # install_markdown_agents <destination>
   local destination="$1" link file name
   mkdir -p "$destination"
 
-  for link in "$destination"/*.md; do
-    [ -L "$link" ] || continue
-    [ -e "$link" ] && continue
-    case "$(readlink "$link")" in
-      "$AGENTS_SOURCE"/*) rm -f "$link"; echo "  - $(basename "$link") (dangling link removed)" ;;
-    esac
-  done
+  clear_stale_agents "$destination"
 
   for file in "$AGENTS_SOURCE"/*.md; do
     name="$(basename "$file")"
     link="$destination/$name"
 
-    if [ -e "$link" ] && [ ! -L "$link" ]; then
+    if [ -e "$link" ] && [ ! -L "$link" ] && ! is_generated_markdown "$link"; then
       echo "  ~ $name already in $destination (a copy, not a link) — skipped"
       continue
     fi
@@ -214,6 +297,97 @@ install_markdown_agents() {  # install_markdown_agents <destination>
       cp "$file" "$link"
     fi
     echo "  + $name"
+  done
+}
+
+# --- generated Claude Code roles ---------------------------------------------
+# A role file carries a name and a description only. What is specific to this
+# client (tools, preloaded skills, model, effort) is added here, in a generated
+# copy. The tables mirror the one in docs/agent-organization.md; the tests of
+# tools/tests/ compare them.
+role_judges() {  # role_judges <role>
+  case "$1" in
+    product-owner|product-manager|architect|diagnostician|reviewer|shepherd) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+# `clarify-with-choices` comes with the skills that defer to it for their questions.
+role_skills() {  # role_skills <role>
+  case "$1" in
+    cartographer)     echo "codebase-cartographer clarify-with-choices" ;;
+    harness-engineer) echo "codebase-harness clarify-with-choices" ;;
+    product-manager)  echo "product-strategy clarify-with-choices" ;;
+    architect)        echo "ddd-advisor clarify-with-choices" ;;
+    ux-designer)      echo "ux-redesign clarify-with-choices" ;;
+    planner)         echo "plan-driven-dev" ;;
+    developer)        echo "plan-driven-dev behavior-driven-testing" ;;
+    qa)               echo "acceptance-proof clarify-with-choices" ;;
+    diagnostician)    echo "systematic-debugging" ;;
+    reviewer)         echo "premerge-review" ;;
+    auditor)          echo "ai-code-remediation" ;;
+    coach)            echo "code-assimilation-quiz" ;;
+  esac
+}
+
+lean_tools() {  # lean_tools <role>
+  local tools="Read, Write, Edit, Bash, Grep, Glob" entry
+  case "$1" in
+    orchestrator)    tools="$tools, Agent, SendMessage, AskUserQuestion" ;;
+    product-manager) tools="$tools, AskUserQuestion, WebSearch, WebFetch" ;;
+    coach)           tools="$tools, AskUserQuestion" ;;
+  esac
+  if [ ${#ROLE_TOOLS[@]} -gt 0 ]; then
+    for entry in "${ROLE_TOOLS[@]}"; do
+      [ "${entry%%=*}" = "$1" ] && tools="$tools, $(echo "${entry#*=}" | sed 's/,/, /g')"
+    done
+  fi
+  echo "$tools"
+}
+
+generate_claude_agents() {  # generate_claude_agents <destination>
+  local destination="$1" file name role target model effort skills skill
+  mkdir -p "$destination"
+
+  clear_stale_agents "$destination"
+
+  for file in "$AGENTS_SOURCE"/*.md; do
+    name="$(basename "$file")"
+    role="${name%.md}"
+    target="$destination/$name"
+
+    if [ -e "$target" ] && [ ! -L "$target" ] && ! is_generated_markdown "$target"; then
+      echo "  ~ $name already in $destination (not generated by this script) — skipped"
+      continue
+    fi
+
+    if role_judges "$role"; then
+      model="$JUDGE_MODEL" effort="$JUDGE_EFFORT"
+    else
+      model="$OTHER_MODEL" effort="$OTHER_EFFORT"
+    fi
+
+    # A link has to go first: writing through it would rewrite the repository.
+    rm -f "$target"
+    {
+      echo "---"
+      echo "$GENERATED_MARKER"
+      echo "# Source: $name — edit the role in the repository, then run the script again."
+      awk '/^---$/ { count++; next } count == 1' "$file"
+      if [ "$LEAN" = "yes" ]; then
+        echo "tools: $(lean_tools "$role")"
+        skills="$(role_skills "$role")"
+        if [ -n "$skills" ]; then
+          echo "skills:"
+          for skill in $skills; do echo "  - $skill"; done
+        fi
+      fi
+      [ -n "$model" ] && echo "model: $model"
+      [ -n "$effort" ] && echo "effort: $effort"
+      echo "---"
+      role_body "$file"
+    } > "$target"
+    echo "  + $name (generated)"
   done
 }
 
@@ -274,9 +448,19 @@ install_codex_agents() {  # install_codex_agents <destination>
 
 if [ "$WITH_AGENTS" = "yes" ]; then
   echo
-  [ -n "$CLAUDE_AGENTS" ] && install_markdown_agents "$CLAUDE_AGENTS"
+  if [ "$GENERATE_CLAUDE" = "yes" ]; then
+    generate_claude_agents "$CLAUDE_AGENTS"
+  elif [ -n "$CLAUDE_AGENTS" ]; then
+    install_markdown_agents "$CLAUDE_AGENTS"
+  fi
   [ -n "$GEMINI_AGENTS" ] && install_markdown_agents "$GEMINI_AGENTS"
   [ -n "$CODEX_AGENTS" ]  && install_codex_agents "$CODEX_AGENTS"
+fi
+
+if [ "$LEAN" = "yes" ]; then
+  echo
+  echo "Lean roles have no MCP tool of yours: without --role-tools, qa cannot drive"
+  echo "an app through one, and no role can read or comment on a ticket through one."
 fi
 
 echo
