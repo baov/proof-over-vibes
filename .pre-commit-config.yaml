@@ -18,6 +18,12 @@ repos:
         entry: tools/check-glossary.sh
         language: system
         pass_filenames: false
+      - id: install-tests
+        name: install.sh tests
+        entry: python3 -m unittest discover -s tools/tests -t tools/tests
+        language: system
+        pass_filenames: false
+        files: ^(install\.sh|tools/tests/|agents/|skills/|docs/agent-organization\.md)
       - id: office-tests
         name: office floor visualizer tests
         entry: python3 -m unittest discover -s tools/office/tests -t tools/office

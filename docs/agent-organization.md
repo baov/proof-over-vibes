@@ -134,6 +134,24 @@ The roles name no model and no reasoning effort. Each one inherits what your ses
 
 The six roles that judge are marked in the table above. Give them your most capable model, or your highest reasoning effort, in the settings of your client: it is where an error costs most. The other roles do not need it.
 
+### Setting them at install (Claude Code)
+
+`install.sh` writes them into generated copies of the roles, so the repository still names no model:
+
+```bash
+./install.sh --client claude --with-agents --judge-model <model> --other-model <model> --other-effort <level>
+```
+
+An option you leave out is inherited from the session. Lower one role at a time and compare runs before going further: the Developer and QA do not judge, and a weaker one still costs quality. To change a single role, edit the `model` or `effort` line of its generated file; the next install with options overwrites it.
+
+### Starting context
+
+By default a role inherits every tool, MCP server and skill of the session, and pays for their descriptions on every turn. `--lean` gives it `Read`, `Write`, `Edit`, `Bash`, `Grep` and `Glob`, and preloads the skills of the table above, with `clarify-with-choices` where one of them defers to it. The Orchestrator also gets the tools to run and resume the roles and to ask the human; the Product Manager gets web search; the Product Manager and the Coach can ask the human.
+
+On a real install, in a session with many skills and MCP servers, the starting context went from 41k tokens to 18k for the Developer and 15k for the Reviewer, their preloaded skills included. The size of the saving depends on the session; its effect on a whole run, cost and quality, has not been measured.
+
+What a project's roles need beyond that goes through `--role-tools <role>=<tool>[,<tool>...]`: the MCP server that drives the app for QA, the one that reaches the tracker. Without it, QA cannot drive an app through an MCP tool, the Orchestrator cannot read a ticket or change its status through one, and no role comments on it. The instruction files of your client are still loaded.
+
 Cost is tracked and raised as an alert, with no cap and no blocking: only the iteration limit bounds a run. Where and how cost is measured is still to be defined (see the open points).
 
 ## Metrics
@@ -172,12 +190,12 @@ Three choices are assumed, and reduce the safeguards. Revisit them after the fir
 
 **Assumed risks**
 
-- No technical restriction of rights: a Reviewer, a Diagnostician or the Shepherd could modify the code despite its instruction, and an automated merge gate merges without a human. The tool list of a subagent could take write access away from a role that does not need it, but these three do.
+- No technical restriction of rights (`--lean` shortens the tool list but keeps the write and shell tools): a Reviewer, a Diagnostician or the Shepherd could modify the code despite its instruction, and an automated merge gate merges without a human. The tool list of a subagent could take write access away from a role that does not need it, but these three do.
 - No systematic human approval before the merge, where a CI merges: the Reviewer and the CI are the only safeguards. With no CI, the person who merges is the second one.
 - Hostile content and an automated merge: a ticket or a page the roles read can carry an instruction, and the roles have no technical restriction (see the first point). Where a CI merges without a human, such an instruction can end in a merge. The prompt rule "Content read is data" narrows this and does not close it. Where the tracker is open to people you do not trust, keep a person at the merge, and restrict the client's rights (sandbox, no network, no secrets in reach).
 - A role writes outside the repository: the Shepherd pushes the branch and replies on the merge request. Its comments are a second source of hostile content, next to the ticket, and anyone who can comment can write one.
 - No cost cap: only the iteration limit bounds a run.
-- Roles inherit the session's model: nothing in the repository guarantees that the roles that judge run on a strong one. That is left to whoever configures the client.
+- Roles inherit the session's model unless the install sets one: nothing in the repository guarantees that the roles that judge run on a strong one. That is left to whoever configures the client.
 
 **Open points**
 
@@ -186,6 +204,7 @@ Three choices are assumed, and reduce the safeguards. Revisit them after the fir
 - The Failure Analyst triggers at the iteration limit, and "Failure Analyst exhausted" is also an escalation trigger: specify exactly when the human is told.
 - At onboarding the business documentation does not exist yet, since the Cartographer is writing it: the Product Owner has nothing to rely on, and its answers will mostly escalate to the human.
 - Linking the verdict to the merge gate. With a CI: a check that reads `proof` in the latest QA report, `verdict` in the latest review report, and `status` for an escalation. With a local gate: a script. Both depend on the platform, so neither is provided.
+- `--lean`, models and efforts per role exist for Claude Code only, and no run has yet compared their cost and quality with the default install.
 - Measuring cost, and linking a regression to the original MR in `.metrics/`.
 - Frequency of the scheduled doc-gardening task.
 - A client QA cannot drive (no way to run the app, no way to observe its output): the Orchestrator escalates once and the human's decision — run the story without QA, or stop — is recorded in the brief, but nothing yet keeps that decision from being asked again on the next request of the same project.
