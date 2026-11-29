@@ -66,6 +66,15 @@ To install the agent roles as well, add `--with-agents`. They are written for Cl
 ./install.sh --scope project --into ~/projects/my-app --with-agents
 ```
 
+For Claude Code, two options change what a run costs. `--lean` starts each role with the file and shell tools and its own skills only, instead of every tool, MCP server and skill of your session. A role then has no MCP tool unless you name it:
+
+```bash
+./install.sh --client claude --scope project --into ~/projects/my-app --with-agents --lean \
+  --role-tools qa=mcp__<your-browser-server>
+```
+
+`--judge-model`, `--judge-effort`, `--other-model` and `--other-effort` give the roles that judge and the others their own model and reasoning effort; see [Models and cost](docs/agent-organization.md#models-and-cost). Roles installed with any of these options are generated files: run the script again to pick up repository updates.
+
 Off by default, because a role acts on its own. The Codex and Gemini CLI adapters are written from their documentation and have not been run end to end: report what you find.
 
 By hand, if you prefer: skills are folders, so just put them where the client looks for them.
