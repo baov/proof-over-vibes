@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .decisions import decision_counts
-from .reports import parse_brief, parse_front_matter, split_front_matter
+from .reports import parse_brief, parse_direction, parse_front_matter, reason_kinds, split_front_matter
 from .roles import ROLE_TEAM
 
 STAGES = ("in-progress", "done", "aborted")
@@ -23,6 +23,8 @@ STATES = ("done", "blocked", "escalate")
 MERGE_REQUEST_STATES = ("ready", "waiting", "feedback", "merged", "closed", "not-applicable")
 
 REPORT_FILES = {
+    "ux-designer.md": "ux-designer",
+    "design-review.md": "product-owner",
     "stories.md": "product-owner",
     "architect.md": "architect",
     "plan.md": "planner",
@@ -37,6 +39,7 @@ NUMBERED_NOTES = {"developer": re.compile(r"^developer-\d+\.md$"), "qa": re.comp
 # role -> role that works after it, per kind of run. QA and the reviewer are decided apart.
 FOLLOW = {
     "feature": {
+        "ux-designer": "product-owner",
         "product-owner": "architect",
         "architect": "qa",  # the example map, before any story is planned
         "planner": "developer",
@@ -59,6 +62,7 @@ ROUTES = {
 EXPECTS = {
     "orchestrator": "brief.md",
     "product-owner": "stories.md",
+    "ux-designer": "ux-designer.md",
     "architect": "architect.md",
     "planner": "plan.md",
     "developer": "developer-<n>.md",
@@ -79,6 +83,7 @@ class Report:
     front: dict
     checks_cause: bool = False  # a review of the diagnostician's proof, not of a diff
     path: Path | None = None
+    kinds: tuple[str, ...] = ()  # the kind of each entry of `reasons`
 
     @property
     def status(self) -> str:
@@ -89,6 +94,16 @@ class Report:
     def is_map(self) -> bool:
         """QA's example map, written before the code: it carries no proof."""
         return self.path is not None and self.path.name == "example-map.md"
+
+    @property
+    def is_design_review(self) -> bool:
+        """The Product Owner's one pass over a design document, written before the stories."""
+        return self.path is not None and self.path.name == "design-review.md"
+
+    @property
+    def waits_for_human(self) -> bool:
+        """A design document blocked on the direction or a rule change: only a person answers those."""
+        return self.status == "blocked" and bool(self.kinds) and set(self.kinds) <= {"direction", "change"}
 
     @property
     def verdict(self) -> str | None:
@@ -124,7 +139,7 @@ def _make_report(role: str, path: Path, checks_cause: bool = False) -> Report | 
     mtime, text = _mtime(path), _read(path)
     if mtime is None or text is None:
         return None
-    return Report(role, mtime, parse_front_matter(text), checks_cause, path)
+    return Report(role, mtime, parse_front_matter(text), checks_cause, path, reason_kinds(text))
 
 
 def _role_of(name: str) -> str | None:
@@ -171,11 +186,52 @@ def _latest_subfolder(run_dir: Path) -> Path | None:
 
 def _kind(reports: list[Report], has_subfolders: bool) -> str:
     roles = {r.role for r in reports}
-    if "product-owner" in roles or has_subfolders:
+    if roles & {"product-owner", "ux-designer"} or has_subfolders:
         return "feature"
     if "diagnostician" in roles:
         return "bug"
     return "story"
+
+
+def _route(kind: str, reports: list[Report]) -> list[str]:
+    """The strip of a run: a redesign has the UX Designer between the Orchestrator and the Product Owner."""
+    route = list(ROUTES[kind])
+    if any(r.role == "ux-designer" for r in reports):
+        route.insert(1, "ux-designer")
+    return route
+
+
+def _settle_direction(reports: list[Report], chosen: str | None) -> None:
+    """The recommended direction, once a brief records it, overrides the designer's `blocked`.
+
+    Nothing is rewritten then, so the file keeps its old status for the rest of the run.
+    """
+    for report in reports:
+        if report.role != "ux-designer" or report.status != "blocked" or not chosen:
+            continue
+        recommended = report.front.get("recommended_direction", "").strip("\"' ")
+        if chosen.strip("\"' ").casefold() == recommended.casefold():
+            report.front = {**report.front, "status": "done"}
+
+
+def _redesign_step(reports: list[Report], chosen: str | None, last: Report) -> str | None:
+    """Who a redesign waits for around the choice of direction.
+
+    "human", a role, or None when the usual rules hold.
+    """
+    designer = next((r for r in reports if r.role == "ux-designer"), None)
+    if designer is None or designer.status != "blocked" or not (last is designer or last.is_design_review):
+        return None
+    if chosen:
+        return "ux-designer"  # not the recommended one: the document is rewritten for it
+    if not designer.waits_for_human:
+        return None
+    review = next((r for r in reports if r.is_design_review), None)
+    if review is None:
+        return "product-owner"  # the person is never asked before the review
+    if review.status == "done" or designer.mtime > review.mtime:
+        return "human"
+    return None
 
 
 def _decide(kind: str, last: Report, iteration: int, limit: int, improvement: bool, mapped: bool = False):
@@ -184,6 +240,9 @@ def _decide(kind: str, last: Report, iteration: int, limit: int, improvement: bo
     `mapped`: the run already has its example map, so an architect that runs again for a story
     hands back to the planner instead of asking for a second map.
     """
+    if last.is_design_review and last.status in ("done", "blocked"):
+        # Gaps go back to the designer; a clean review waits for the direction, then the story cut.
+        return ("ux-designer" if last.status == "blocked" else "product-owner"), False, False
     if last.status != "done":
         return last.role, False, False
     if last.is_map:
@@ -265,7 +324,7 @@ def _brief_report(run_dir: Path, sub: Path | None) -> Report | None:
 
 # The order of a run, read from its files rather than their dates: a run checked out from git has
 # the dates of the checkout. Before the loop, the steps in route order; in the loop, round by round.
-BEFORE_LOOP = {"orchestrator": 0, "product-owner": 1, "architect": 2, "diagnostician": 3, "planner": 6}
+BEFORE_LOOP = {"orchestrator": 0, "ux-designer": 0.5, "product-owner": 1, "architect": 2, "diagnostician": 3, "planner": 6}
 IN_LOOP = {"developer": 0, "qa": 1, "reviewer": 2, "shepherd": 3}
 ROUND = re.compile(r"-(\d+)([a-z]?)$")  # a shepherd's pass adds a letter: <branch>-2a
 
@@ -276,6 +335,8 @@ def _logical_key(report: Report) -> tuple | None:
         return (0, 0, 0, "")
     if report.is_map:
         return (0, 0, 5, "")
+    if report.is_design_review:
+        return (0, 0, 0.75, "")
     if report.role == "reviewer" and report.checks_cause:
         return (0, 0, 4, "")
     if report.role in IN_LOOP:
@@ -363,6 +424,8 @@ def _run_view(root: Path, stage: str, run_dir: Path, reviews: list[Report]) -> t
     if not reports and not has_brief:
         return None
     iteration, limit = parse_brief(brief_text or "")
+    chosen = parse_direction(brief_text or "") or parse_direction(_read(run_dir / "brief.md") or "")
+    _settle_direction(reports, chosen)
     kind = _kind(reports, sub is not None)
     slug = run_dir.name
     improvement = any((root / ".plans" / s / f"{slug}{HARNESS_SUFFIX}").is_dir() for s in STAGES)
@@ -388,6 +451,13 @@ def _run_view(root: Path, stage: str, run_dir: Path, reviews: list[Report]) -> t
         decision = _decide(kind, last, iteration, limit, improvement, mapped=any(r.is_map for r in reports))
         if live:
             active, human, ready = decision
+            step = _redesign_step(reports, chosen, last)
+            if step == "human":
+                active, human = None, True
+            elif step:
+                active = step
+                if step == "ux-designer":
+                    roles[step]["state"] = "working"
         elif stage == "done":
             ready = decision[2]
             active = None if decision[0] == "shepherd" else active  # archived before the shepherd's first pass
@@ -416,7 +486,7 @@ def _run_view(root: Path, stage: str, run_dir: Path, reviews: list[Report]) -> t
         "iteration": iteration, "limit": limit,
         "active_role": active, "human_needed": human, "ready_to_merge": ready,
         "merge_request": max(shepherd, key=lambda r: r.mtime).merge_request if shepherd else None,
-        "updated": updated, "route": list(ROUTES[kind]), "decisions": decisions, "roles": roles,
+        "updated": updated, "route": _route(kind, reports), "decisions": decisions, "roles": roles,
     }
     return view, shown
 

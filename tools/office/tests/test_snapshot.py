@@ -238,6 +238,70 @@ class SnapshotTest(unittest.TestCase):
         self.assertEqual(run["kind"], "bug")
         self.assertEqual(run["active_role"], "reviewer")
 
+    def test_redesign_waits_on_the_direction_then_follows_the_feature_route(self):
+        put(self.root, f"{RUN}/brief.md", brief(), 100)
+        put(self.root, f"{RUN}/ux-designer.md", report("ux-designer", "blocked"), 200)
+        run = self.run0()
+        self.assertEqual(run["kind"], "feature")
+        self.assertEqual(run["active_role"], "ux-designer")
+        self.assertEqual(run["roles"]["ux-designer"]["state"], "blocked")
+        self.assertEqual(run["route"][:3], ["orchestrator", "ux-designer", "product-owner"])
+        put(self.root, f"{RUN}/stories.md", report("product-owner"), 300)
+        self.assertEqual(self.run0()["active_role"], "architect")
+
+    def test_the_design_review_is_the_product_owners_report(self):
+        put(self.root, f"{RUN}/brief.md", brief(), 100)
+        put(self.root, f"{RUN}/ux-designer.md", report("ux-designer", "blocked"), 200)
+        put(self.root, f"{RUN}/design-review.md", report("product-owner", "blocked"), 300)
+        self.assertEqual(self.run0()["active_role"], "ux-designer")
+        put(self.root, f"{RUN}/design-review.md", report("product-owner"), 300)
+        run = self.run0()
+        self.assertEqual(run["roles"]["product-owner"]["reports"][0]["name"], "design-review.md")
+
+    def asks(self, *kinds, mtime=200):
+        text = "---\nrole: ux-designer\nstatus: blocked\nrecommended_direction: Ledger\nreasons:\n" + "".join(
+            f'  - "{k}: a question — 9"\n' for k in kinds) + "---\nbody\n"
+        put(self.root, f"{RUN}/ux-designer.md", text, mtime)
+
+    def test_redesign_waits_for_a_person_only_after_the_review_and_without_a_rule(self):
+        put(self.root, f"{RUN}/brief.md", brief(), 100)
+        self.asks("direction", "rule")
+        self.assertFalse(self.run0()["human_needed"])
+        self.asks("direction", "change", mtime=210)
+        run = self.run0()
+        self.assertEqual((run["active_role"], run["human_needed"]), ("product-owner", False))
+        put(self.root, f"{RUN}/design-review.md", report("product-owner"), 300)
+        run = self.run0()
+        self.assertEqual((run["active_role"], run["human_needed"]), (None, True))
+
+    def test_redesign_corrected_after_a_blocked_review_goes_to_the_person(self):
+        put(self.root, f"{RUN}/brief.md", brief(), 100)
+        self.asks("direction")
+        put(self.root, f"{RUN}/design-review.md", report("product-owner", "blocked"), 300)
+        self.assertEqual(self.run0()["active_role"], "ux-designer")
+        self.asks("direction", mtime=400)
+        run = self.run0()
+        self.assertEqual((run["active_role"], run["human_needed"]), (None, True))
+
+    def test_the_recommended_direction_in_the_brief_ends_the_wait(self):
+        put(self.root, f"{RUN}/brief.md", brief() + "- asks the `direction:` entry\n\ndirection: Ledger (human)\n", 100)
+        self.asks("direction", "change")
+        put(self.root, f"{RUN}/design-review.md", report("product-owner"), 300)
+        run = self.run0()
+        self.assertEqual((run["active_role"], run["human_needed"]), ("product-owner", False))
+        self.assertEqual(run["roles"]["ux-designer"]["state"], "done")
+        put(self.root, f"{RUN}/stories.md", report("product-owner"), 400)
+        run = self.run0()
+        self.assertEqual((run["active_role"], run["human_needed"]), ("architect", False))
+
+    def test_another_direction_sends_the_designer_back(self):
+        put(self.root, f"{RUN}/brief.md", brief() + "direction: Stall (delegate)\n", 100)
+        self.asks("direction")
+        put(self.root, f"{RUN}/design-review.md", report("product-owner"), 300)
+        run = self.run0()
+        self.assertEqual((run["active_role"], run["human_needed"]), ("ux-designer", False))
+        self.assertEqual(run["roles"]["ux-designer"]["state"], "working")
+
     def test_reviewer_no_go_sends_developer_back(self):
         put(self.root, f"{RUN}/brief.md", brief(1), 100)
         put(self.root, f"{RUN}/developer-1.md", report("developer"), 200)

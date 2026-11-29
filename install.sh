@@ -319,7 +319,8 @@ role_skills() {  # role_skills <role>
     harness-engineer) echo "codebase-harness clarify-with-choices" ;;
     product-manager)  echo "product-strategy clarify-with-choices" ;;
     architect)        echo "ddd-advisor clarify-with-choices" ;;
-    planner)          echo "plan-driven-dev" ;;
+    ux-designer)      echo "ux-redesign clarify-with-choices" ;;
+    planner)         echo "plan-driven-dev" ;;
     developer)        echo "plan-driven-dev behavior-driven-testing" ;;
     qa)               echo "acceptance-proof clarify-with-choices" ;;
     diagnostician)    echo "systematic-debugging" ;;

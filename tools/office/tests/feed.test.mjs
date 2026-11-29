@@ -8,6 +8,7 @@ const run = (qa) => ({ slug: "s", iteration: 0, limit: 5, roles: { qa } });
 
 test("qa reads as an acronym", () => {
   assert.equal(roleTitle("qa"), "QA");
+  assert.equal(roleTitle("ux-designer"), "UX Designer");
   assert.equal(roleShort("qa"), "QA");
   assert.equal(roleTitle("failure-analyst"), "Failure Analyst");
 });

@@ -5,13 +5,13 @@ export const STATE_COLORS = { working: "#3b82f6", done: "#16a34a", blocked: "#d9
 export const STATE_GLYPHS = { working: "…", done: "✓", blocked: "?", escalate: "!", idle: "" };
 
 const SHORT = {
-  orchestrator: "Orch", "product-owner": "PO", "product-manager": "PM", architect: "Arch", planner: "Plan",
+  orchestrator: "Orch", "product-owner": "PO", "product-manager": "PM", architect: "Arch", planner: "Plan", "ux-designer": "UX",
   developer: "Dev", shepherd: "Shep", qa: "QA", diagnostician: "Diag", reviewer: "Review", auditor: "Audit", "failure-analyst": "Fail",
   cartographer: "Map", "harness-engineer": "Harness", coach: "Coach",
 };
 
 // An acronym is not title-cased: "qa" reads "QA", not "Qa".
-const TITLE = { qa: "QA" };
+const TITLE = { qa: "QA", "ux-designer": "UX Designer" };
 
 export const roleTitle = (role) => TITLE[role] ?? role.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 export const roleShort = (role) => SHORT[role] ?? roleTitle(role);
