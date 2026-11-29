@@ -9,6 +9,14 @@ Cold audit of a codebase produced largely by AI agents, then a disciplined remed
 
 **Cardinal rule: the audit is read-only.** Never fix anything while auditing, not even a trivial defect — fixing as you go destroys the overall picture and blends diagnosis into treatment. Remediation comes afterwards, plan in hand, and its execution is delegated to `plan-driven-dev`.
 
+## Initial announcement
+
+Before applying this skill, announce it to the user:
+
+> I suggest applying the `ai-code-remediation` skill: a read-only audit across eight families of symptoms, a report in `.audit/`, then a remediation plan once you have validated the findings. OK?
+
+Phrase that message in the target project's language, as with every question this skill puts to the user. Do not invoke it silently. If the user declines, follow their instructions. When the skill runs as a role or inside a pipeline, with nobody to answer, state the announcement and carry on: the brief stands in for the answer.
+
 ## The remediation doctrine
 
 All remediation obeys three disciplines, none of them negotiable:

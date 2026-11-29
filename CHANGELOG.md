@@ -26,6 +26,7 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ### Fixed
 
+- **Contradictions found by a review of the documents:** the glossary gives the `status` values the coverage script accepts (`covered`, `pending`, `manual`) and says which skill writes the test-case front-matter; `plan-driven-dev` keeps `.plans/aborted/` local, like the Orchestrator; the Auditor translates the audit's three classes into its `severity`; block A of `codebase-harness` now creates `tools/harness/run_all.sh`, which block C's job skips; the Orchestrator writes the ticket rule in each brief, the only place the other roles can read it; `codebase-cartographer`, `codebase-harness`, `premerge-review` and `ai-code-remediation` announce themselves; `examples/README.md` warns that the examples' test cases use values outside the contract.
 - **Floor, decisions:** a pending decision raises `Human needed`, and a slug counts as one run across its stages.
 - **Floor, reports:** the reviewer's reports are also read from a visible `reviews/` folder.
 - **Floor, archived runs:** a run that was archived no longer waits for a human.

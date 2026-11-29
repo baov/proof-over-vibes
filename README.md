@@ -75,6 +75,15 @@ For Claude Code, two options change what a run costs. `--lean` starts each role 
 
 `--judge-model`, `--judge-effort`, `--other-model` and `--other-effort` give the roles that judge and the others their own model and reasoning effort; see [Models and cost](docs/agent-organization.md#models-and-cost). Roles installed with any of these options are generated files: run the script again to pick up repository updates.
 
+Everything together, with your own values in place of the `<...>`. An effort is `low`, `medium`, `high`, `xhigh` or `max`; leave out `--role-tools` if no role needs an MCP tool:
+
+```bash
+./install.sh --client claude --scope project --into ~/projects/my-app --with-agents --lean \
+  --role-tools qa=mcp__<your-browser-server> \
+  --judge-model <strong-model> --judge-effort <level> \
+  --other-model <lighter-model> --other-effort <level>
+```
+
 Off by default, because a role acts on its own. The Codex and Gemini CLI adapters are written from their documentation and have not been run end to end: report what you find.
 
 By hand, if you prefer: skills are folders, so just put them where the client looks for them.
@@ -102,7 +111,7 @@ cd skills && for d in */; do zip -r "../${d%/}.zip" "$d"; done
 
 Every skill follows the same rules:
 
-- **Announcement** — the skill announces itself before applying, never silently
+- **Announcement** — the skill announces itself before applying, never silently; a supporting skill loaded by another is covered by that skill's announcement
 - **Validation by multiple-choice question** — structural decisions go through the user, nothing is applied unasked
 - **File-backed persistence** — plans, reports and invariants live in the repository, not in the context window
 - **Explicit degraded mode** — a skill works without its reference material, but says so

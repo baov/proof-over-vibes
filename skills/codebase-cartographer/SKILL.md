@@ -7,6 +7,14 @@ description: Maps an existing or brand-new codebase to produce structured busine
 
 Generates complete, structured project documentation, validated step by step with the user.
 
+## Initial announcement
+
+Before applying this skill, announce it to the user:
+
+> I suggest applying the `codebase-cartographer` skill: business and technical documentation under `docs/`, each file validated with you before it is written. OK?
+
+Phrase that message in the target project's language, as with every question this skill puts to the user. Do not invoke it silently. If the user declines, follow their instructions. When the skill runs as a role or inside a pipeline, with nobody to answer, state the announcement and carry on: the brief stands in for the answer.
+
 ## Workflow at a glance
 
 ```

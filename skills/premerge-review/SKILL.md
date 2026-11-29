@@ -11,6 +11,14 @@ Defect-oriented code review on a branch diff, before merge. The goal is to play 
 
 **Second cardinal principle: attention is spent after the machine, not before.** Anything a mechanical check can settle must be settled before the review starts. Hand-reading a diff the harness already rejects wastes time twice over: the fix will change the diff, and everything will have to be read again. Hence the imposed order — gauntlet, then review. The review exists for what no machine can see: an intent that does not match the need, a broken implicit contract, a complexity that will cost dearly in six months.
 
+## Initial announcement
+
+Before applying this skill, announce it to the user:
+
+> I suggest applying the `premerge-review` skill: the mechanical checks first, then the diff read from four angles, and a GO/NO-GO report in `.reviews/`. OK?
+
+Phrase that message in the target project's language, as with every question this skill puts to the user. Do not invoke it silently. If the user declines, follow their instructions. When the skill runs as a role or inside a pipeline, with nobody to answer, state the announcement and carry on: the brief stands in for the answer.
+
 ## Phase 0 — Establish the diff
 
 Before any analysis, pin down exactly what is under review:

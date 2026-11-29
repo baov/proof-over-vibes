@@ -86,7 +86,13 @@ This file is documentation of the target project: it is written in that project'
 - Exit codes: 0 OK, 1 `error` violation, 2 `warn` violations
 - See `references/harness-starters/README.md` for the contract every script has to honor, and `references/templates.md` § 6 for message conventions
 
-**c) A feedback loop into the ADRs concerned**: if the rule comes from an ADR, the agent offers to add an "Associated executable invariants: INV-NNN" field to that ADR. Always through a multiple-choice question before any change.
+**c) The single entry point, `tools/harness/run_all.sh`**: created with the first invariant, and the command the other skills and `invariants.md` call. It:
+- runs every executable `check_*` script of `tools/harness/`, so a new one needs no change to it (mutation testing stays apart, in its own wrapper)
+- passes `--root` and `--explain` on to each of them
+- runs them all even after a failure, and prints their output as it is
+- exits `1` if any script exits with a code other than `0` or `2`, else `2` if any exits `2`, else `0`
+
+**d) A feedback loop into the ADRs concerned**: if the rule comes from an ADR, the agent offers to add an "Associated executable invariants: INV-NNN" field to that ADR. Always through a multiple-choice question before any change.
 
 ## 3.4 — Integration proposal
 

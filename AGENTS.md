@@ -49,7 +49,7 @@ Writing the repository in English must never push English onto the projects thes
 
 These rules live inside the skills themselves; restating them here keeps a contribution from contradicting them.
 
-- **Announcement** — a skill announces itself before applying, never silently.
+- **Announcement** — a skill announces itself before applying, never silently. A supporting skill loaded by another is covered by that skill's announcement.
 - **Validation by multiple-choice question** — structural decisions go through the user.
 - **File-backed persistence** — plans, reports and invariants live in the repository, not in the context window.
 - **Explicit degraded mode** — a skill works without its reference material, but says so.
