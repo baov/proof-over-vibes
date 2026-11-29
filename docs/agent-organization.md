@@ -148,7 +148,17 @@ An option you leave out is inherited from the session. Lower one role at a time 
 
 By default a role inherits every tool, MCP server and skill of the session, and pays for their descriptions on every turn. `--lean` gives it `Read`, `Write`, `Edit`, `Bash`, `Grep` and `Glob`, and preloads the skills of the table above, with `clarify-with-choices` where one of them defers to it. The Orchestrator also gets the tools to run and resume the roles and to ask the human; the Product Manager gets web search; the Product Manager and the Coach can ask the human.
 
-On a real install, in a session with many skills and MCP servers, the starting context went from 41k tokens to 18k for the Developer and 15k for the Reviewer, their preloaded skills included. The size of the saving depends on the session; its effect on a whole run, cost and quality, has not been measured.
+On a real install, in a session with many skills and MCP servers, the starting context went from 41k tokens to 18k for the Developer and 15k for the Reviewer, their preloaded skills included. The size of the saving depends on the session.
+
+Whole runs were compared on one small story (a way to empty a cart, in a small library), with the same mid-sized model at medium effort for every role unless stated:
+
+| Setup | Finished runs | Duration | Cost | Tokens | Tests in the suite | Delegated decisions |
+|---|---|---|---|---|---|---|
+| Default install | 1 | 282 s | $1.87 | 5.8M | 9 | 3 |
+| `--lean` | 2 | 208 to 223 s | $0.83 to $0.95 | 1.5M to 1.6M | 5 | 0 |
+| `--lean`, a stronger model on the roles that judge | 1 | 325 s | $1.42 | 2.0M | 7 | 3 |
+
+Every finished run ended on a `GO` from QA and from the Reviewer. Read the figures as a first indication only: one or two runs per setup, run side by side; two more runs (one default, one with the stronger judges) stopped on shell commands the test setup refused, and the `--lean` runs met such refusals too (10 and 11, against none on the default run). The quality is not established: the `--lean` runs recorded no decision and added fewer tests, and nothing tells whether that is a loss.
 
 What a project's roles need beyond that goes through `--role-tools <role>=<tool>[,<tool>...]`: the MCP server that drives the app for QA, the one that reaches the tracker. Without it, QA cannot drive an app through an MCP tool, the Orchestrator cannot read a ticket or change its status through one, and no role comments on it. The instruction files of your client are still loaded.
 
@@ -204,7 +214,7 @@ Three choices are assumed, and reduce the safeguards. Revisit them after the fir
 - The Failure Analyst triggers at the iteration limit, and "Failure Analyst exhausted" is also an escalation trigger: specify exactly when the human is told.
 - At onboarding the business documentation does not exist yet, since the Cartographer is writing it: the Product Owner has nothing to rely on, and its answers will mostly escalate to the human.
 - Linking the verdict to the merge gate. With a CI: a check that reads `proof` in the latest QA report, `verdict` in the latest review report, and `status` for an escalation. With a local gate: a script. Both depend on the platform, so neither is provided.
-- `--lean`, models and efforts per role exist for Claude Code only, and no run has yet compared their cost and quality with the default install.
+- `--lean`, models and efforts per role exist for Claude Code only. A few runs of one small story compared their cost (see "Starting context"); none shows that the quality holds. Replay a harder story, with a planted defect, before relying on them.
 - Measuring cost, and linking a regression to the original MR in `.metrics/`.
 - Frequency of the scheduled doc-gardening task.
 - A client QA cannot drive (no way to run the app, no way to observe its output): the Orchestrator escalates once and the human's decision — run the story without QA, or stop — is recorded in the brief, but nothing yet keeps that decision from being asked again on the next request of the same project.
