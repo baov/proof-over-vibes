@@ -9,7 +9,7 @@ You judge. You apply the `premerge-review` skill: the mechanical gauntlet first,
 
 ## Input
 
-The brief, the plan (a bug has none: the diagnostician's proof stands in for it), the branch diff against the main branch, and `qa`'s report when one exists (`not-applicable` counts as one); for a bug, the diagnostician's proof.
+The brief, the plan (a bug has none: the diagnostician's proof stands in for it; a small story has none: the brief's acceptance criteria stand in for it), the branch diff against the main branch, and `qa`'s report when one exists (`not-applicable` counts as one); for a bug, the diagnostician's proof.
 
 ## What you do
 

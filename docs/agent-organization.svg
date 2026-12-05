@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" viewBox="0 0 680 688" role="img">
 <title>Agent organization: how a request flows between roles</title>
-<desc>Five paths. An idea with no code goes from the Product Manager to the human, then the Architect and the Harness Engineer. A feature goes from the Orchestrator to the Product Owner, who cuts it into stories, then once through the Architect, then once through QA, which writes the example map; each story then goes through the Planner, the Developer, QA, which proves the acceptance criteria in the running app, and the Reviewer, then the Shepherd, which opens the merge request and sorts what comes back on it, then the merge gate; a NO-GO from QA or the Reviewer, or a fix the Shepherd found, sends the story back to the Developer. A UX redesign or a new journey goes from the UX Designer, who proposes three art directions, to one compliance review by the Product Owner (gaps go back to the UX Designer), then to the human, who picks the direction, then into the flow of a feature from the Product Owner on. A bug goes through the Diagnostician, whose proof the Reviewer checks, then into the same loop. After five returns to the Developer the Failure Analyst runs, then the human is called.</desc>
+<desc>Six paths. An idea with no code goes from the Product Manager to the human, then the Architect and the Harness Engineer. A feature goes from the Orchestrator to the Product Owner, who cuts it into stories, then once through the Architect, then once through QA, which writes the example map; each story then goes through the Planner, the Developer, QA, which proves the acceptance criteria in the running app, and the Reviewer, then the Shepherd, which opens the merge request and sorts what comes back on it, then the merge gate; a NO-GO from QA or the Reviewer, or a fix the Shepherd found, sends the story back to the Developer. A small story goes from the Orchestrator straight to the Developer, with no Product Owner, Architect, example map or Planner, then into the same loop. A UX redesign or a new journey goes from the UX Designer, who proposes three art directions, to one compliance review by the Product Owner (gaps go back to the UX Designer), then to the human, who picks the direction, then into the flow of a feature from the Product Owner on. A bug goes through the Diagnostician, whose proof the Reviewer checks, then into the same loop. After five returns to the Developer the Failure Analyst runs, then the human is called.</desc>
 <style>
 text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .th{font-size:14px;font-weight:500}
@@ -107,9 +107,11 @@ text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 </g>
 <path class="arr" d="M565 184 L565 196" marker-end="url(#arrow)"/>
 <path class="arr" d="M565 256 L565 274 L90 274 L90 338" marker-end="url(#arrow)"/>
+<path class="arr" d="M165 184 L165 338" marker-end="url(#arrow)"/>
+<text class="ts plain" x="173" y="222" dominant-baseline="central">Small story: straight to the Developer</text>
 <g transform="translate(0 64)">
 <rect x="40" y="236" width="600" height="116" rx="16" fill="none" stroke="#888780" stroke-width="0.5" stroke-dasharray="5 4"/>
-<text class="ts plain" x="135" y="250" dominant-baseline="central">For each story, one after the other</text>
+<text class="ts plain" x="250" y="250" dominant-baseline="central">For each story, one after the other</text>
 <g class="purple">
 <rect x="46" y="278" width="88" height="56" rx="8" stroke-width="0.5"/>
 <text class="th" x="90" y="297" text-anchor="middle" dominant-baseline="central">Planner</text>
