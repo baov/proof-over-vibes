@@ -1,6 +1,6 @@
 ---
 name: ux-redesign
-description: Use when asked to redesign a product's experience end to end, rethink a journey or a key screen, or propose an art direction for any interactive product (web app, site, tool, onboarding, checkout, form-based flow). Produces a design document: diagnosis, three distinct creative directions with a recommendation, journey and screen architecture, text wireframes, components, microcopy, priorities and a validation plan. Not for implementing the UI (that is planning then implementation, as in plan-driven-dev) nor for a visual polish of one component.
+description: Use when asked to redesign a product's experience end to end, rethink a journey or a key screen, or propose an art direction for any interactive product (web app, site, tool, onboarding, checkout, form-based flow). Produces a design document: diagnosis, three distinct creative directions with a recommendation, journey and screen architecture, text wireframes, components, microcopy and priorities. Not for implementing the UI (that is planning then implementation, as in plan-driven-dev) nor for a visual polish of one component.
 ---
 
 # UX redesign
@@ -78,7 +78,6 @@ The design document holds, in this order:
 5. **Art direction and main components** (with their states: default, hover, focus, selected, disabled, error).
 6. **Titles, CTAs and microcopy**, in every language of the product.
 7. **Priorities**: essential, improvement, experimentation. Essential is what the chosen direction (the recommended one until a person chooses) cannot ship without, plus every accessibility fix the diagnosis lists: accessibility is never deferred. Every essential priority carries one label: `path` when, without it, a user can no longer go from the entry point to the outcome (on an existing product, whose journey already runs, only what the redesign must change to keep the journey whole), the step of the journey it serves when it can ship on that step alone, or `every step` when it spans the product.
-8. **Validation plan**: comprehension, completion, drop-off and interpretation of the outcome — what to measure, how, and the threshold that would change the design.
 
 ## Common mistakes
 
