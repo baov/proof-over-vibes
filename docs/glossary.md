@@ -59,6 +59,7 @@ used once, in one file, does not need an entry.
 | request | job, task, work item | What starts a run: a prompt, or a ticket |
 | sensitive zone | critical area, danger zone, risk area | A part of the project where a diff goes to a person: declared in the `Sensitive zones` section of `invariants.md` |
 | tracker | ticketing tool, issue system | Where tickets live. Never named: any tracker works |
+| small story | quick story, trivial story, fast track | A single story the Orchestrator sends straight to the Developer, with no Architect, example map or Planner; the brief says why it qualifies |
 | brief | task file, ticket summary, spec | The file the Orchestrator writes first; every role reads it |
 | work folder | task folder, workspace, run directory | `.plans/in-progress/<slug>/`: every file the roles write for one request. The Orchestrator moves it to `.plans/done/` or `.plans/aborted/` when the run ends; a feature's stories move one by one |
 | decision log | decision register, answers file, ADR log | `docs/business/decisions.md`: every business decision with its status (`answered`, `answered-by-delegate`, `human-needed`) and its source, kept by the Product Owner. Not an ADR, which records a technical choice |
