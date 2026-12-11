@@ -1,6 +1,6 @@
 ---
 name: plan-driven-dev
-description: Disciplined workflow for implementing a new feature OR fixing a bug in an existing code project. Forces a context-gathering phase before anything is written, produces a persistent plan validated step by step, applies behavior-driven TDD, and captures lessons learned. Use this skill whenever a user prompt looks like a code task in an existing project (keywords such as "implement", "add", "fix", "bug", "feature", "refactor", "change", "it should", or any multi-file code change request). The skill starts with an announcement and asks for validation before it applies — never invoke it silently. It loads the project's harness invariants at the context step and checks them inside the TDD loop, so that no violation is discovered at review time.
+description: Disciplined workflow for implementing a new feature OR fixing a bug in an existing code project. Forces a context-gathering phase before anything is written, produces a persistent plan validated step by step, applies behavior-driven TDD, and captures lessons learned. Use this skill whenever a user prompt looks like a code task in an existing project (keywords such as "implement", "add", "fix", "bug", "feature", "refactor", "change", "it should", or any multi-file code change request). The skill starts with an announcement and asks for validation before it applies — never invoke it silently. It loads the project's harness invariants at the context step and checks them inside the TDD loop, so that no violation is discovered at review time. Each behavior names the business rule it comes from; the plan states no assertion and invents no business rule.
 ---
 
 # plan-driven-dev
@@ -64,6 +64,8 @@ Example: *"If I understand correctly: you want X because Y, and the expected out
 
 If the user corrects you → restate again until validated.
 
+The restatement adds no business rule, and it picks no reading the request leaves open. That question belongs to step 3.
+
 ---
 
 ## Step 3 — Plan → VALIDATION
@@ -87,14 +89,13 @@ Create the file `.plans/in-progress/<slug>/plan.md` (slug = short kebab-case ide
 <summary of what step 1 uncovered: key files, conventions, constraints>
 
 ## 4. Expected behaviors
-<bullet list of the behaviors to test, one per business rule — the backbone of the TDD loop>
-<format per rule: given <context>, when <action>, then <observable outcome> — **test boundary**: <use case / port / module API the test goes through> — **examples**: <inputs → outcome, one per distinct outcome, edge cases included>>
-- Nominal: ...
-- Rule 1: ... — examples: ...
-- Rule 2: ... — examples: ...
+<the behaviors the TDD loop implements, simplest case first>
+<an example map exists: the confirmed business-rule ids, in loop order, and the test boundary of each. Do not copy the map>
+<no example map: one behavior per business rule, numbered `AC<n>` after the brief's acceptance criteria>
+- <id>: given <context>, when <action>, then <observable outcome> — **test boundary**: <use case / port / module API> — **source**: <brief, acceptance criterion, decision id, `answered`, or `answered-by-delegate`>
 
 ## 5. Steps
-<ordered checklist of the coding actions>
+<the direction of the solution. Each step names the files or symbols it touches and a concrete verb. No function body, no assertion, no test>
 - [ ] Step 1: ...
 - [ ] Step 2: ...
 
@@ -116,7 +117,15 @@ Create the file `.plans/in-progress/<slug>/plan.md` (slug = short kebab-case ide
 
 The section titles above are the skeleton; the plan's prose is written in the language of the target project.
 
-Once the file is written, present it to the user and **wait for validation**. If they ask for changes, update the file and ask for validation again.
+Section 4 names behaviors in business language (given / when / then), each with its test boundary and its source. The tests are written later, in the loop. The plan holds no assertion, no test code, and no implementation body. A literal expected value appears only as a quote of the source that states it. The plan computes no new expected value; the test asserts the outcome at the red step, from the quoted business rule. A detail a consumer could tell apart across two readings — which item is named, a tie-break, an order, a bound — is a question, not a line of section 4.
+
+A behavior with no source is a question. Ask it as a multiple-choice question before the plan is validated (shape, cap of three per round, degraded mode: `clarify-with-choices`). It enters section 4 only once confirmed, and the source cites that confirmation: `answered` when the user stated the reading, `answered-by-delegate` when the user delegated it. Silence is not a confirmation. Do not create an example map here; that file belongs to `acceptance-proof`. When `example-map.md` is already in the work folder, it is the list of behaviors: section 4 points at each confirmed business rule by its id, in loop order, and states the test boundary. It does not copy the examples. An example marked `proposed` stays in the map and is not implemented. Do not ask again about a question the map already asks.
+
+Section 5 says where the solution goes. Every step names the files or symbols it touches and uses a concrete verb; step 4.5 checks both. A step holds no function body, no assertion, and no test. The symbol to create is named. Its body is not written. The order of the steps is the order of the work. The TDD loop follows the behaviors, not the steps.
+
+Before presenting the plan, reread sections 4 and 5 against the rules above and remove anything they forbid.
+
+Once the file is written, present it to the user and **wait for validation**. When questions are open, lead with them. If they ask for changes, update the file and ask for validation again.
 
 ---
 
@@ -126,7 +135,7 @@ You have already filled in section 6 of the plan. At this step, **take a dedicat
 
 > *"Here are the risks and edge cases I identified [...]. Anything you would add or drop?"*
 
-If the user adds items → update section 6 AND possibly section 4 (expected behaviors) of the plan.
+If the user adds items → update section 6 AND possibly section 4 (expected behaviors) of the plan. A risk that implies a behavior nobody stated is a question, not a new line of section 4.
 
 Wait for explicit validation before moving on to writing code.
 
@@ -134,14 +143,16 @@ Wait for explicit validation before moving on to writing code.
 
 ## Step 4.5 — "Plan ready to run" check → model decision
 
-The plan has just been validated (steps 3 and 4). Before switching to execution mode, **assess objectively whether the plan is explicit enough to be run mechanically**, with no further judgment calls on substance.
+The plan has just been validated (steps 3 and 4). Before switching to execution mode, **assess objectively whether the plan is explicit enough to be run mechanically**.
+
+Explicit means each step names its files or symbols and a concrete verb, and each behavior names an observable outcome and its source, in section 4 or on the example-map business rule it cites. It does not mean writing the function body or the assertion. An unsettled business rule is a question to go back to: if one is still open, or a behavior is still `proposed`, return to that question. Do not treat it as a vague step, and do not fill it with code. The options at the end of this step are only for a plan whose substance is settled and whose steps are still vague.
 
 Run section 5 (Steps) and section 4 (Expected behaviors) through these deterministic criteria:
 
 - [ ] Every step names the files or symbols it touches (no "adapt the relevant service" without saying which one)
 - [ ] Every step has a concrete action verb ("create", "rename", "add field X"), not a vague one ("handle", "process", "depending")
-- [ ] Every expected behavior has an observable acceptance criterion (a test you could write, not "it should work fine")
-- [ ] Every expected behavior states its test boundary (use case, port, module API — not "to be decided", and not an internal class by default)
+- [ ] Every expected behavior has an observable acceptance criterion in business language (enough to write a test from: the words in section 4, or the example-map id it cites; not the test itself, and not "it should work fine")
+- [ ] Every expected behavior states its test boundary (once for the list when they share one — use case, port, module API — not "to be decided", and not an internal class by default)
 - [ ] No step contains a TODO, "to be defined", "to be decided", "case by case"
 - [ ] Dependencies between steps are clear (explicit ordering, no "in parallel or not, we will see")
 
@@ -167,24 +178,17 @@ A **behavior-driven TDD** approach (tests exercise what the code does, not how �
 
 **Before writing the first test, read the `behavior-driven-testing` skill and apply its doctrine** (test boundary, naming, assertions, use of mocks). The test boundaries are already fixed per behavior in section 4 of the plan — write each test at the stated boundary, not class by class.
 
+The behaviors are section 4 of the plan. When there is no plan, they are the acceptance criteria of the brief, or the diagnostician's proof for a bug. Take them from the simplest case toward the ones that generalize it, whatever order the list was written in. The order of the steps in section 5 is not the order of the tests. An example marked `proposed` is not a behavior to implement.
+
 How it goes:
 
-1. **The expected behaviors are already listed** in section 4 of the plan (done at step 3).
+1. **Write one failing test.** One test per business rule, its examples as cases of that test (`behavior-driven-testing`). Do not open a new test per example. The test's name cites the business rule: its id in the example map when there is one, otherwise `AC<n>`, the number of the acceptance criterion in the brief (for a bug, the diagnostician's proof). Write the first example only, for the simplest behavior the current code does not already satisfy. Do not write a later behavior's test before this one is green.
 
-2. **Nominal behavior first**:
-   - Write the test (it must fail — *red*)
-   - Check that it does fail (`npm test`, `pytest`, etc.)
-   - Implement the minimum needed to make it pass (*green*)
-   - Check that the test passes
-   - Refactor if needed, keeping the test green
+2. **See it fail** for the reason the behavior states (`npm test`, `pytest`, etc.). A failure for any other reason means the test is wrong: fix the test before any implementation. A test that already passes is not the red step. Keep it when it cites a sourced behavior, once you have seen it fail: break the behavior under test for one run, then restore it. A test never seen red proves nothing; the final mutation run is the net, not this check. If another listed behavior still fails, return to 1 for it; when none does, the loop is done. When the one you take is not the one the list had next, note the reorder in section 8 if the plan has one. The note does not stop the work: which test comes next changes, and what a consumer sees does not.
 
-3. **Then each remaining rule, one at a time**:
-   - One test per rule, its examples (edge cases included) as the cases of that test: subtests or a table
-   - Test (red) → implementation (green) → refactor
-   - An edge case that is one more example of a rule already tested joins that test; one that is a different rule gets a test of its own
-   - Only move to the next one once the previous one is green
+3. **Make it pass** with the minimum change, then refactor with the test still green. Do not special-case the example's inputs — a constant, or a branch on the fixture — when the behavior covers more than those inputs. A constant is the right implementation when the source states that the result is that constant. Then take the other sourced examples of this same business rule. One that fails is not a new behavior: add it as a further case of this test, see it red (back to 2), and generalize the implementation. One that already passes is added as a guard case. It is not the next red step.
 
-4. **On every move to green, run the invariants that cover the files you touched** (the scripts spotted at step 1) before moving to the next behavior.
+4. **On every move to green, run the invariants that cover the files you touched** (the scripts spotted at step 1). Then repeat from 1 for the next behavior the current code fails.
 
 ### A violated invariant is a failing test
 
@@ -198,18 +202,23 @@ At every completed step of the plan (section 5), **tick the `[x]` box** in the f
 
 ### ⚠️ Deviation rule — MANDATORY STOP
 
-**The moment you depart from the plan**, you stop immediately and ask the user for validation. Concrete cases:
+**The moment you depart from the plan**, you stop immediately and ask the user for validation. The one exception is a reorder of the TDD loop, which is noted in section 8 and does not stop the work.
 
-- An unforeseen expected behavior emerges (e.g. "ah, we also need to handle the logged-out case")
+Concrete cases:
+
+- An unforeseen behavior, or a test the plan does not list (e.g. "ah, we also need to handle the logged-out case"). Propose it in business language, with the source if a document states it. With no source it is a question, not a test. Do not write the test, and do not extend section 4, as part of the finding. It is not a follow-up to park in section 10.
+- A business rule with two readings a consumer could tell apart. The same question as at step 3: do not choose, do not implement either reading, stop.
 - A step of the plan turns out to be unworkable as written
 - You have to touch a file that was not identified during the context phase
 - You change the planned technical approach
 - Any other visible departure from the plan
 
-For each deviation:
-1. Document it in section 8 (Deviations) of the plan: *"[date/step] — Deviation: ... Reason: ... Decision taken: ..."*
+Silence is not an answer. In a run of the roles, do not take a delegation yourself: the role that asks stops, and the decision comes back with its status. When the user explicitly delegates ("your call") in a direct session, state the reading you take and cite it on the behavior as `answered-by-delegate`, never as `answered`: nobody stated it as the business rule.
+
+For each deviation except a reorder of the loop:
+1. Document it in section 8 (Deviations) of the plan: *"[date/step] — Deviation: ... Reason: ... Decision taken: ..."*. A proposal leaves the decision pending. The entry holds the behavior and its source, not the test code.
 2. Present the deviation to the user and ask for validation
-3. Update the plan if needed (sections 5, 6, or others)
+3. Update the plan if needed (sections 4, 5, 6, or others). A confirmed behavior enters section 4 with its source; the loop then writes its test.
 4. Do not resume until validated
 
 ---
@@ -244,7 +253,7 @@ Once every step of section 5 is ticked:
      - Deferred refactorings to schedule
      - Tickets to open
      - Docs to update
-     - Additional tests we chose not to write but that would be relevant
+     - Additional tests deliberately left out of this task. A missing test noticed while implementing was a deviation, not a line parked here
    - Present these proposals to the user
 
 5. **Always ask**: *"Any lessons to capture in `.plans/FEEDBACK.md` so we keep improving on this project?"*
@@ -272,11 +281,14 @@ Once every step of section 5 is ticked:
 |---|--------|------|
 | 0 | Applying the skill | **Explicit** validation before continuing |
 | 2 | Restating the goal | **Explicit** validation |
-| 3 | Complete plan | **Explicit** validation |
+| 3 | Complete plan | **Explicit** validation, questions first |
+| 3 | A behavior with no source, or two readings | **Question** before the plan is validated |
 | 4 | Risks & edge cases | **Explicit** validation |
 | 4.5 | "Plan ready to run" check | **Silent if OK, stop + decision if KO** |
 | 5 | Intermediate steps | **No validation**, a short summary is enough |
 | 5 | Harness invariant violated | **Fix before moving forward**; if the remediation does not apply → deviation |
+| 5 | Reorder of the TDD loop | **Noted** in section 8, no validation stop |
+| 5 | Missing test, or two readings of a business rule | **Immediate stop**: propose or ask; the test waits |
 | 5 | Deviation detected | **Immediate stop + validation** |
 | 6 | Closing (review, follow-up, lessons, archiving) | Final **explicit** validation |
 
@@ -284,10 +296,11 @@ Once every step of section 5 is ticked:
 
 ## Notes on using this skill well
 
-- **The plan is sacred**: it is the anchor that prevents drift. If you move away from the plan, either you update it with validation, or you do not do it.
+- **The plan is sacred**: it is the anchor that prevents drift. If you move away from the plan, either you update it with validation, or you do not do it. The one exception is a reorder of the TDD loop, noted in section 8, which does not ask for validation.
 - **The plan is the bridge between models**: it is designed so that an Opus planning session can be picked up by a Sonnet execution session. Step 4.5 is the guardrail that blocks that handover when the plan is not explicit enough.
 - **The harness constrains the design, not just the result**: invariants are loaded at step 1 and checked inside the TDD loop, not discovered at closing. A plan written while ignoring an applicable invariant is a plan to redo.
-- **An acknowledged dependency**: this skill relies on `behavior-driven-testing` for its test doctrine (steps 5 and 6). The test boundaries recorded in section 4 of the plan do, however, let an execution session test in the right place even when that skill is not loaded.
+- **An acknowledged dependency**: this skill relies on `behavior-driven-testing` for its test doctrine (steps 5 and 6) and on `clarify-with-choices` when a business rule is not settled. When an example map exists, section 4 points at it instead of copying it. The test boundaries recorded in section 4 do, however, let an execution session test in the right place even when `behavior-driven-testing` is not loaded.
+- **The plan names behaviors, and the loop writes the assertions.** One failing behavior at a time. A value nobody sourced is a question. The name of a test cites the business rule it comes from.
 - **Tests are specifications**: behavior tests encode the expectations. They must read like documentation.
 - **The self-review is honest**: if you took a shortcut or left debt behind, say so. Section 9 of the plan is there for that.
 - **FEEDBACK.md is cumulative**: it grows over time. If a lesson becomes obsolete, offer to remove it rather than piling on.

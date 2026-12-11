@@ -320,8 +320,8 @@ role_skills() {  # role_skills <role>
     product-manager)  echo "product-strategy clarify-with-choices" ;;
     architect)        echo "ddd-advisor clarify-with-choices" ;;
     ux-designer)      echo "ux-redesign clarify-with-choices" ;;
-    planner)         echo "plan-driven-dev" ;;
-    developer)        echo "plan-driven-dev behavior-driven-testing" ;;
+    planner)          echo "plan-driven-dev clarify-with-choices" ;;
+    developer)        echo "plan-driven-dev behavior-driven-testing clarify-with-choices" ;;
     qa)               echo "acceptance-proof clarify-with-choices" ;;
     diagnostician)    echo "systematic-debugging" ;;
     reviewer)         echo "premerge-review" ;;

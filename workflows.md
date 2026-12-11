@@ -27,7 +27,7 @@ Everything below is the chain run by hand. To run it with a team of agents — a
 |---|---|---|
 | `behavior-driven-testing` | `plan-driven-dev` (steps 5-6), `ai-code-remediation` (S3) | Test doctrine |
 | `ddd-advisor` | `ai-code-remediation` (when S8 dominates) | Design qualification |
-| `clarify-with-choices` | `acceptance-proof`, `codebase-cartographer`, `codebase-harness`, `ddd-advisor`, `product-strategy` | Shapes the validation multiple-choice questions, and the degraded mode when the host agent has no question tool |
+| `clarify-with-choices` | `acceptance-proof`, `codebase-cartographer`, `codebase-harness`, `ddd-advisor`, `plan-driven-dev`, `product-strategy` | Shapes the validation multiple-choice questions, and the degraded mode when the host agent has no question tool |
 
 ---
 
