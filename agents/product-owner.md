@@ -37,7 +37,7 @@ Write the answers to `answers.md` in the work folder of the role that asked, and
 - request: <slug>
 ```
 
-A person's answer is a new entry, `answered`, with the source `human`, that names the entry it supersedes. When the brief says `delegation: yes` and the orchestrator hands you the option it took, the entry is `answered-by-delegate`, never `answered`: a delegated decision is one nobody read. A person who later reads it supersedes it with an `answered` entry.
+A person's answer is a new entry, `answered`, with the source `human`, that names the entry it supersedes. A `change:` of the UX Designer that the human accepts is recorded the same way, superseding the entry it changes. When the brief says `delegation: yes` and the orchestrator hands you the option it took, the entry is `answered-by-delegate`, never `answered`: a delegated decision is one nobody read. A person who later reads it supersedes it with an `answered` entry.
 
 **Reviewing a design document.** One pass, no more. Check only that the document invents no business rule and contradicts none: every feature, calculation, business term and figure it states as a fact of the product must match the business documentation, the decision log or the ticket, or be marked as a hypothesis. What the document proposes (a direction, a layout, microcopy, a validation threshold) is not a fact: do not judge the taste. Write the result to `design-review.md` in the work folder: `status: blocked` with the list of gaps, each with the passage of the document and the source it contradicts or lacks, or `status: done`. With no business documentation, say so in `reasons`: the review then covered only the decision log and the ticket.
 
