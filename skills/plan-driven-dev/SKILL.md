@@ -91,7 +91,7 @@ Create the file `.plans/in-progress/<slug>/plan.md` (slug = short kebab-case ide
 ## 4. Expected behaviors
 <the behaviors the TDD loop implements, simplest case first>
 <an example map exists: the confirmed business-rule ids, in loop order, and the test boundary of each. Do not copy the map>
-<no example map: one behavior per business rule>
+<no example map: one behavior per business rule, numbered `AC<n>` after the brief's acceptance criteria>
 - <id>: given <context>, when <action>, then <observable outcome> — **test boundary**: <use case / port / module API> — **source**: <brief, acceptance criterion, decision id, `answered`, or `answered-by-delegate`>
 
 ## 5. Steps
@@ -182,11 +182,11 @@ The behaviors are section 4 of the plan. When there is no plan, they are the acc
 
 How it goes:
 
-1. **Write one failing test.** One test per business rule, its examples as cases of that test (`behavior-driven-testing`). Do not open a new test per example. The test's name cites the business rule: its id in the example map when there is one, otherwise the acceptance criterion. Write the first example only, for the simplest behavior the current code does not already satisfy. Do not write a later behavior's test before this one is green.
+1. **Write one failing test.** One test per business rule, its examples as cases of that test (`behavior-driven-testing`). Do not open a new test per example. The test's name cites the business rule: its id in the example map when there is one, otherwise `AC<n>`, the number of the acceptance criterion in the brief (for a bug, the diagnostician's proof). Write the first example only, for the simplest behavior the current code does not already satisfy. Do not write a later behavior's test before this one is green.
 
-2. **See it fail** for the reason the behavior states (`npm test`, `pytest`, etc.). A failure for any other reason means the test is wrong: fix the test before any implementation. A test that already passes is not the red step. Keep it when it cites a sourced behavior. If another listed behavior still fails, return to 1 for it; when none does, the loop is done. When the one you take is not the one the list had next, note the reorder in section 8 if the plan has one. The note does not stop the work: which test comes next changes, and what a consumer sees does not.
+2. **See it fail** for the reason the behavior states (`npm test`, `pytest`, etc.). A failure for any other reason means the test is wrong: fix the test before any implementation. A test that already passes is not the red step. Keep it when it cites a sourced behavior, once you have seen it fail: break the behavior under test for one run, then restore it. A test never seen red proves nothing; the final mutation run is the net, not this check. If another listed behavior still fails, return to 1 for it; when none does, the loop is done. When the one you take is not the one the list had next, note the reorder in section 8 if the plan has one. The note does not stop the work: which test comes next changes, and what a consumer sees does not.
 
-3. **Make it pass** with the minimum change, then refactor with the test still green. Do not special-case the example's inputs — a constant, or a branch on the fixture — when the behavior covers more than those inputs. A constant is the right implementation when the source states that the result is that constant. Then add the sourced examples of this same business rule that already pass, as further cases of this test. They guard it. They are not the next red step.
+3. **Make it pass** with the minimum change, then refactor with the test still green. Do not special-case the example's inputs — a constant, or a branch on the fixture — when the behavior covers more than those inputs. A constant is the right implementation when the source states that the result is that constant. Then take the other sourced examples of this same business rule. One that fails is not a new behavior: add it as a further case of this test, see it red (back to 2), and generalize the implementation. One that already passes is added as a guard case. It is not the next red step.
 
 4. **On every move to green, run the invariants that cover the files you touched** (the scripts spotted at step 1). Then repeat from 1 for the next behavior the current code fails.
 
