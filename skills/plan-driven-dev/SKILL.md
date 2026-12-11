@@ -1,6 +1,6 @@
 ---
 name: plan-driven-dev
-description: Disciplined workflow for implementing a new feature OR fixing a bug in an existing code project. Forces a context-gathering phase before anything is written, produces a persistent plan validated step by step, applies behavior-driven TDD, and captures lessons learned. Use this skill whenever a user prompt looks like a code task in an existing project (keywords such as "implement", "add", "fix", "bug", "feature", "refactor", "change", "it should", or any multi-file code change request). The skill starts with an announcement and asks for validation before it applies — never invoke it silently. It loads the project's harness invariants at the context step and checks them inside the TDD loop, so that no violation is discovered at review time. Each behavior names the business rule it comes from; the plan states no assertion and invents no business rule.
+description: Disciplined workflow for implementing a new feature OR fixing a bug in an existing code project. Forces a context-gathering phase before anything is written, produces a persistent plan validated step by step, applies behavior-driven TDD, and captures lessons learned. Use this skill whenever a user prompt looks like a code task in an existing project (keywords such as "implement", "add", "fix", "bug", "feature", "refactor", "change", "it should", or any multi-file code change request). The skill starts with an announcement and asks for validation before it applies — never invoke it silently. It loads the project's harness invariants at the context step and checks them inside the TDD loop, so that no violation is discovered at review time.
 ---
 
 # plan-driven-dev
@@ -184,9 +184,9 @@ How it goes:
 
 1. **Write one failing test.** One test per business rule, its examples as cases of that test (`behavior-driven-testing`). Do not open a new test per example. The test's name cites the business rule: its id in the example map when there is one, otherwise `AC<n>`, the number of the acceptance criterion in the brief (for a bug, the diagnostician's proof). Write the first example only, for the simplest behavior the current code does not already satisfy. Do not write a later behavior's test before this one is green.
 
-2. **See it fail** for the reason the behavior states (`npm test`, `pytest`, etc.). A failure for any other reason means the test is wrong: fix the test before any implementation. A test that already passes is not the red step. Keep it when it cites a sourced behavior, once you have seen it fail: break the behavior under test for one run, then restore it. A test never seen red proves nothing; the final mutation run is the net, not this check. If another listed behavior still fails, return to 1 for it; when none does, the loop is done. When the one you take is not the one the list had next, note the reorder in section 8 if the plan has one. The note does not stop the work: which test comes next changes, and what a consumer sees does not.
+2. **See it fail** for the reason the behavior states (`npm test`, `pytest`, etc.). A failure for any other reason means the test is wrong: fix the test before any implementation. A test that already passes is not the red step. Keep it when it cites a sourced behavior, once you have seen it fail: break the behavior under test for one run, then restore it. A test never seen red proves nothing; the final mutation run is the net, not this check. If another listed behavior still fails, return to 1 for it; when none does, the loop is done. When the one you take is not the one the list had next, note it in section 8 as `reorder: <what moved>`, not as a deviation, if the plan has one. The note does not stop the work: which test comes next changes, and what a consumer sees does not.
 
-3. **Make it pass** with the minimum change, then refactor with the test still green. Do not special-case the example's inputs — a constant, or a branch on the fixture — when the behavior covers more than those inputs. A constant is the right implementation when the source states that the result is that constant. Then take the other sourced examples of this same business rule. One that fails is not a new behavior: add it as a further case of this test, see it red (back to 2), and generalize the implementation. One that already passes is added as a guard case. It is not the next red step.
+3. **Make it pass** with the minimum change, then refactor with the test still green. Do not special-case the example's inputs — a constant, or a branch on the fixture — when the behavior covers more than those inputs. A constant is the right implementation when the source states that the result is that constant. Then take the other sourced examples of this same business rule. One that fails is not a new behavior: add it as a further case of this test, see it red (back to 2), and generalize the implementation. One that already passes is added as a guard case, kept only after the same one-run break as in step 2. It is not the next red step.
 
 4. **On every move to green, run the invariants that cover the files you touched** (the scripts spotted at step 1). Then repeat from 1 for the next behavior the current code fails.
 
@@ -202,7 +202,7 @@ At every completed step of the plan (section 5), **tick the `[x]` box** in the f
 
 ### ⚠️ Deviation rule — MANDATORY STOP
 
-**The moment you depart from the plan**, you stop immediately and ask the user for validation. The one exception is a reorder of the TDD loop, which is noted in section 8 and does not stop the work.
+**The moment you depart from the plan**, you stop immediately and ask the user for validation. The one exception is a reorder of the TDD loop. Note it in section 8 as `reorder: <what moved>`, not as a deviation, and do not stop the work.
 
 Concrete cases:
 
@@ -213,7 +213,7 @@ Concrete cases:
 - You change the planned technical approach
 - Any other visible departure from the plan
 
-Silence is not an answer. In a run of the roles, do not take a delegation yourself: the role that asks stops, and the decision comes back with its status. When the user explicitly delegates ("your call") in a direct session, state the reading you take and cite it on the behavior as `answered-by-delegate`, never as `answered`: nobody stated it as the business rule.
+Silence is not an answer. In a run of the roles, do not take a delegation yourself: the role that asks stops, and the decision comes back with its status. When the user explicitly delegates this question ("your call" on this point) in a direct session, state the reading you take and cite it on the behavior as `answered-by-delegate`, never as `answered`: nobody stated it as the business rule. A standing permission to decide does not settle the question.
 
 For each deviation except a reorder of the loop:
 1. Document it in section 8 (Deviations) of the plan: *"[date/step] — Deviation: ... Reason: ... Decision taken: ..."*. A proposal leaves the decision pending. The entry holds the behavior and its source, not the test code.
@@ -287,7 +287,7 @@ Once every step of section 5 is ticked:
 | 4.5 | "Plan ready to run" check | **Silent if OK, stop + decision if KO** |
 | 5 | Intermediate steps | **No validation**, a short summary is enough |
 | 5 | Harness invariant violated | **Fix before moving forward**; if the remediation does not apply → deviation |
-| 5 | Reorder of the TDD loop | **Noted** in section 8, no validation stop |
+| 5 | Reorder of the TDD loop | **Noted** in section 8 as `reorder:`, no validation stop |
 | 5 | Missing test, or two readings of a business rule | **Immediate stop**: propose or ask; the test waits |
 | 5 | Deviation detected | **Immediate stop + validation** |
 | 6 | Closing (review, follow-up, lessons, archiving) | Final **explicit** validation |
@@ -296,7 +296,7 @@ Once every step of section 5 is ticked:
 
 ## Notes on using this skill well
 
-- **The plan is sacred**: it is the anchor that prevents drift. If you move away from the plan, either you update it with validation, or you do not do it. The one exception is a reorder of the TDD loop, noted in section 8, which does not ask for validation.
+- **The plan is sacred**: it is the anchor that prevents drift. If you move away from the plan, either you update it with validation, or you do not do it. The one exception is a reorder of the TDD loop, noted in section 8 as `reorder:`, which does not ask for validation.
 - **The plan is the bridge between models**: it is designed so that an Opus planning session can be picked up by a Sonnet execution session. Step 4.5 is the guardrail that blocks that handover when the plan is not explicit enough.
 - **The harness constrains the design, not just the result**: invariants are loaded at step 1 and checked inside the TDD loop, not discovered at closing. A plan written while ignoring an applicable invariant is a plan to redo.
 - **An acknowledged dependency**: this skill relies on `behavior-driven-testing` for its test doctrine (steps 5 and 6) and on `clarify-with-choices` when a business rule is not settled. When an example map exists, section 4 points at it instead of copying it. The test boundaries recorded in section 4 do, however, let an execution session test in the right place even when `behavior-driven-testing` is not loaded.
