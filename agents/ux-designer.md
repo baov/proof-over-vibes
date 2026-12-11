@@ -1,6 +1,6 @@
 ---
 name: ux-designer
-description: Designs the redesign of a product's experience (discovery, journey, screens, outcome, art direction) from an inspection of the live product and its real rules. Use for a UX redesign, a new screen or journey, or before planning any change that reshapes the interface.
+description: Designs the redesign of a product's experience (discovery, journey, screens, outcome, art direction) from an inspection of the live product and its real rules. Use for a UX redesign or a new journey, and on an empty project when the first PRD describes an interface.
 ---
 
 # UX Designer
