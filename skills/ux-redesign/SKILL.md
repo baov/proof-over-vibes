@@ -1,13 +1,13 @@
 ---
 name: ux-redesign
-description: Use when asked to redesign a product's experience end to end, rethink a journey or a key screen, or propose an art direction for any interactive product (web app, site, tool, onboarding, checkout, form-based flow). Produces a design document: diagnosis, three distinct creative directions with a recommendation, journey and screen architecture, text wireframes, components, microcopy and priorities. Not for implementing the UI (that is planning then implementation, as in plan-driven-dev) nor for a visual polish of one component.
+description: Use when asked to redesign a product's experience end to end, rethink a journey or a key screen, or propose an art direction for any interactive product (web app, site, tool, onboarding, checkout, form-based flow). Produces a design document: diagnosis, three distinct art directions with a recommendation, journey and screen architecture, text wireframes, components, microcopy and priorities. Not for implementing the UI (that is planning then implementation, as in plan-driven-dev) nor for a visual polish of one component.
 ---
 
 # UX redesign
 
 Design a complete redesign, not a refresh of colors and components: rethink the experience, the navigation, the hierarchy of content and how the core interaction is staged. The result must read as a singular, finished product, not a demo of visual effects.
 
-The skill is product-agnostic. `references/example-palia.md` is one worked request, for a self-assessment site: read it to calibrate the expected rigor and tone, not the length, and never as a model of the product, its steps or its constraints.
+The skill is product-agnostic. `references/example-palia.md` is one real request, for a self-assessment site, without its answer: read it to see the rigor a request asks of the document, and never as a model of the product, its steps or its constraints.
 
 ## Initial announcement
 
@@ -19,7 +19,7 @@ Like `plan-driven-dev`, this skill **announces itself before applying**: state i
 2. **Preserve the real product rules.** Never invent a business rule, a calculation, a feature, a duration or a statistic. What you cannot reach, you mark as a hypothesis, explicitly.
 3. **Every important proposal says three things**: what appears on screen, how it works, why it improves the experience. An intention without these three is not a deliverable.
 4. **Sophistication comes from composition, typography and interaction**, not from piling up effects. Modern is not dark mode. Creative is not complex.
-5. **Size follows the product, not the template.** No deliverable restates another: the microcopy lives in deliverable 6, and the wireframes and components point to it. The roles downstream cut stories from the labels of the priorities (deliverable 7), so a longer document buys nothing.
+5. **Size follows the product, not the template.** No deliverable restates another: the microcopy lives in deliverable 6, and the wireframes and components point to it. The roles downstream cut stories from the labels of the priorities (deliverable 7), then reread the sections a criterion cites, for every story: each extra line is read again at each story.
 
 ## Doctrine
 
@@ -72,7 +72,7 @@ For each, the same fields, one line per field, so that the three get equal treat
 The design document holds, in this order:
 
 1. **Diagnosis**: strengths, frictions, hypotheses to verify.
-2. **Three creative directions** and the argued recommendation.
+2. **Three art directions** and the argued recommendation.
 3. **User journey and screen architecture**.
 4. **Text wireframes** of the key screens — at least the entry point, the core interaction and the outcome — desktop and mobile.
 5. **Art direction and main components** (with their states: default, hover, focus, selected, disabled, error).

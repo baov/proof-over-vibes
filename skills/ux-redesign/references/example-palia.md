@@ -1,6 +1,6 @@
 # Worked example — the redesign of Palia
 
-An example only: a real request, for a self-assessment product. It shows the level of rigor and precision expected. Its steps, its rules and its vocabulary belong to that product; do not carry them over to another.
+An example only: a real request, for a self-assessment product. It shows the level of rigor and precision a request asks for; it holds no design document. Its steps, its rules and its vocabulary belong to that product; do not carry them over to another.
 
 Palia is a French-language product: the request was written in French, and its design document, microcopy included, stays in French. It is translated here because this repository is in English.
 

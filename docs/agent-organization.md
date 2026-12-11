@@ -103,7 +103,7 @@ Roles share no context. Everything passes through files of the repository: the o
 | Example map (`example-map.md`) | QA, then the Planner | Orchestrator, Planner, Developer, QA |
 | Decision log (`docs/business/decisions.md`) | Product Owner | Product Owner, Planner, the human. Statuses: `answered`, `answered-by-delegate` (nobody read it), `human-needed` |
 | Product files (`docs/product/`) | Product Manager | human, Product Owner, Cartographer |
-| Design document (`ux-designer.md`) | UX Designer | Product Owner, the human, Planner |
+| Design document (`ux-designer.md`) | UX Designer | Product Owner, the human, QA, Planner; Orchestrator (its front-matter) |
 | Design review (`design-review.md`) | Product Owner | Orchestrator, UX Designer |
 | Architect's note (`architect.md`) | Architect | Planner, Orchestrator |
 | ADR (`docs/technical/adr/`) | Architect, Cartographer | Harness Engineer, Planner |
