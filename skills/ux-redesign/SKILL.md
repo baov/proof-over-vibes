@@ -75,7 +75,7 @@ The design document holds, in this order:
 2. **Three art directions** and the argued recommendation.
 3. **User journey and screen architecture**.
 4. **Text wireframes** of the key screens — at least the entry point, the core interaction and the outcome — desktop and mobile.
-5. **Art direction and main components** (with their states: default, hover, focus, selected, disabled, error).
+5. **Art direction, layout grid and main components**: the grid of each layout and the width at which one gives way to the other, and the components with their states (default, hover, focus, selected, disabled, error).
 6. **Titles, CTAs and microcopy**, in every language of the product.
 7. **Priorities**: essential, improvement, experimentation. Essential is what the chosen direction (the recommended one until a person chooses) cannot ship without, plus every accessibility fix the diagnosis lists: accessibility is never deferred. Every essential priority carries one label: `path` when, without it, a user can no longer go from the entry point to the outcome (on an existing product, whose journey already runs, only what the redesign must change to keep the journey whole), the step of the journey it serves when it can ship on that step alone, or `every step` when it spans the product.
 
