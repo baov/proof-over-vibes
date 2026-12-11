@@ -15,3 +15,5 @@ venv/
 
 # Brainstorming mockups (local, never committed)
 .superpowers/
+graphify-out/
+.graphifyignore
