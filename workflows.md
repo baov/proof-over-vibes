@@ -19,6 +19,7 @@ Everything below is the chain run by hand. To run it with a team of agents — a
 | `plan-driven-dev` | "implement", "fix" | `.plans/done/<slug>/plan.md`, `.plans/FEEDBACK.md` |
 | `acceptance-proof` | "prove the feature works", "validate the acceptance criteria with screenshots" | `.proofs/<slug>-<date>/REPORT.md` + screenshots + a verdict |
 | `premerge-review` | "review my branch" | `.reviews/<branch>-<date>.md` + a verdict |
+| `merge-follow-through` | "open the PR", "the checks failed", "address the review comments" | `.shepherd/<branch>-<date>.md` + a merge-request state |
 | `code-assimilation-quiz` | "quiz me" — **never automatic** | Nothing (learning) |
 
 **Supporting skills** — loaded by another skill, rarely requested directly.
@@ -27,7 +28,7 @@ Everything below is the chain run by hand. To run it with a team of agents — a
 |---|---|---|
 | `behavior-driven-testing` | `plan-driven-dev` (steps 5-6), `ai-code-remediation` (S3) | Test doctrine |
 | `ddd-advisor` | `ai-code-remediation` (when S8 dominates) | Design qualification |
-| `clarify-with-choices` | `acceptance-proof`, `codebase-cartographer`, `codebase-harness`, `ddd-advisor`, `plan-driven-dev`, `product-strategy` | Shapes the validation multiple-choice questions, and the degraded mode when the host agent has no question tool |
+| `clarify-with-choices` | `acceptance-proof`, `codebase-cartographer`, `codebase-harness`, `ddd-advisor`, `plan-driven-dev`, `product-strategy`, `merge-follow-through` | Shapes the validation multiple-choice questions, and the degraded mode when the host agent has no question tool |
 
 ---
 
@@ -53,10 +54,15 @@ premerge-review
   phase 4   test-cases first (if critical), then the four angles
   phase 6   GO/NO-GO verdict
        ↓
+merge-follow-through     only when the verdict is GO
+  one pass  checks, conflicts, comments
+            a fix goes to plan-driven-dev; a question is asked; a declined comment states its reason and its source
+            the skill does not merge
+       ↓
 code-assimilation-quiz   (optional, on explicit request)
 ```
 
-**The point that matters**: step 6 of `plan-driven-dev` replays exactly the gauntlet of phase 3 of `premerge-review`. A review stopped by a mechanical check means step 6 was rushed.
+**The point that matters**: step 6 of `plan-driven-dev` replays exactly the gauntlet of phase 3 of `premerge-review`. A review stopped by a mechanical check means step 6 was rushed. `merge-follow-through` comes after the verdict: it opens only on a GO, and the checks it reads are the platform's.
 
 ---
 
@@ -70,6 +76,8 @@ plan-driven-dev           the root cause becomes the input to step 2
 acceptance-proof          the reproduction becomes a criterion: it must no longer reproduce
        ↓
 premerge-review           criticality raised automatically if the bug touches security
+       ↓
+merge-follow-through      only on a GO
 ```
 
 **The classic mistake**: fixing during the diagnosis. The separation exists because a fix applied before the proof usually masks the real problem.
@@ -141,7 +149,8 @@ This table is what makes the whole coherent: every file one skill produces is re
 | `tools/harness/*` | harness | plan-driven-dev (step 5), premerge-review (phase 3) |
 | `.plans/FEEDBACK.md` | plan-driven-dev | plan-driven-dev (step 1, later tasks) |
 | `.proofs/<slug>-<date>/REPORT.md` | acceptance-proof | premerge-review (phase 4, as evidence of the criteria), systematic-debugging (a DISPROVEN criterion is the symptom) |
-| `.reviews/<branch>-<date>.md` | premerge-review | plan-driven-dev (input to the fix) |
+| `.reviews/<branch>-<date>.md` | premerge-review | plan-driven-dev (input to the fix), merge-follow-through (the GO it requires before opening) |
+| `.shepherd/<branch>-<date>.md` | merge-follow-through | the person following the merge request; plan-driven-dev (each `fix`) |
 | `.audit/<project>.md` | ai-code-remediation | plan-driven-dev (one worksite per pass) |
 
 **Degraded mode**: every skill works without these files, but says so. In `premerge-review`, a missing reference **increases** the review depth instead of reducing it.
@@ -157,6 +166,8 @@ This table is what makes the whole coherent: every file one skill produces is re
 | `ai-code-remediation` on a branch | The inverse of the above. |
 | `codebase-harness` before `codebase-cartographer` | It works, but the agent will have to ask every architecture question by hand. |
 | Fixing during `systematic-debugging` | The skill stops at the proven cause, by construction. |
+| Opening a merge request during `merge-follow-through` with no GO on file | The verdict is read from the review report. A promise is not a GO. |
+| Fixing, merging or resolving a conflict during `merge-follow-through` | The skill sorts and replies. A fix goes through `plan-driven-dev`, in a visible commit. The merge gate merges. |
 | `code-assimilation-quiz` triggering on its own | Forbidden: explicit request only. |
 | Mutation testing inside the TDD loop | Too slow. Its place is the gauntlet and CI. |
 

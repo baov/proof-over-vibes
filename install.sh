@@ -325,6 +325,7 @@ role_skills() {  # role_skills <role>
     qa)               echo "acceptance-proof clarify-with-choices" ;;
     diagnostician)    echo "systematic-debugging" ;;
     reviewer)         echo "premerge-review" ;;
+    shepherd)         echo "merge-follow-through clarify-with-choices" ;;
     auditor)          echo "ai-code-remediation" ;;
     coach)            echo "code-assimilation-quiz" ;;
   esac
