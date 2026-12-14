@@ -8,6 +8,7 @@
 #   ./install.sh --client claude --copy
 #   ./install.sh --client claude --with-agents
 #   ./install.sh --client claude --with-agents --lean
+#   ./install.sh --scope project --into ~/projects/my-app --with-hooks
 #
 # Symlinks by default: repository updates are picked up without reinstalling.
 # `--copy` produces independent copies.
@@ -21,6 +22,7 @@ CLIENT="auto"
 TARGET=""
 MODE="symlink"
 WITH_AGENTS="no"
+WITH_HOOKS="no"
 LEAN="no"
 JUDGE_MODEL=""
 JUDGE_EFFORT=""
@@ -44,6 +46,11 @@ Usage: ./install.sh [options]
                          that have a subagent format: claude, codex, gemini.
                          Off by default: a role runs on its own, unasked, so it
                          is never installed unasked.
+  --with-hooks           Also install a SessionStart callback for Claude Code
+                         (.claude/settings.json) and Codex (.codex/hooks.json).
+                         Off by default. The Codex callback stays inert until
+                         you trust it. Gemini and the other clients get none:
+                         the session-start skill is the reminder there.
   --copy                 Copy instead of creating symlinks.
 
 Claude Code roles only, with --with-agents:
@@ -93,6 +100,7 @@ while [ $# -gt 0 ]; do
     --into)        TARGET="${2:?--into expects a path}"; shift 2 ;;
     --client)      CLIENT="${2:?--client expects a value}"; shift 2 ;;
     --with-agents) WITH_AGENTS="yes"; shift ;;
+    --with-hooks)  WITH_HOOKS="yes"; shift ;;
     --copy)        MODE="copy"; shift ;;
     --lean)        LEAN="yes"; shift ;;
     --role-tools)  ROLE_TOOLS+=("${2:?--role-tools expects <role>=<tools>}"); shift 2 ;;
@@ -446,6 +454,140 @@ install_codex_agents() {  # install_codex_agents <destination>
   done
 }
 
+# The callback prints a signal and points at the skill. The chain stays in
+# the skill, so a client callback cannot drift away from it.
+CALLBACK_MATCHER="startup|resume|clear|compact"
+CALLBACK_COMMAND="printf '%s\n' 'session-callback: ran' 'The session-start skill holds the entry points and the chaining order. It applies before any other work.'"
+SESSION_BEGIN='<!-- proof-over-vibes:session-start -->'
+SESSION_END='<!-- /proof-over-vibes:session-start -->'
+SESSION_BODY='At the start of every session, the `session-start` skill applies before any other work. It holds the entry points and the chaining order. When the line `session-callback: ran` is absent, the session is in degraded mode: say so, then apply the skill anyway.'
+
+write_session_block() {  # write_session_block <agents.md>
+  python3 - "$1" "$SESSION_BEGIN" "$SESSION_END" "$SESSION_BODY" <<'PY'
+import pathlib, sys
+path, begin, end, body = sys.argv[1:]
+file = pathlib.Path(path)
+text = file.read_text(encoding="utf-8") if file.exists() else ""
+block = f"{begin}\n{body}\n{end}\n"
+start = text.find(begin)
+stop = text.find(end, start if start != -1 else 0)
+if start != -1 and stop != -1 and stop > start:
+    stop += len(end)
+    if stop < len(text) and text[stop] == "\n":
+        stop += 1
+    text = text[:start] + block + text[stop:]
+else:
+    if text and not text.endswith("\n"):
+        text += "\n"
+    separator = "\n" if text else ""
+    text = block + separator + text
+file.write_text(text, encoding="utf-8")
+PY
+}
+
+ensure_claude_import() {  # ensure_claude_import <CLAUDE.md>
+  if [ -f "$1" ]; then
+    if grep -q '@AGENTS.md' "$1"; then
+      return
+    fi
+    printf '\n@AGENTS.md\n' >> "$1"
+    return
+  fi
+  printf '%s\n' '# CLAUDE.md' '' '@AGENTS.md' > "$1"
+}
+
+merge_session_callback() {  # merge_session_callback <json>
+  python3 - "$1" "$CALLBACK_COMMAND" "$CALLBACK_MATCHER" <<'PY'
+import json, os, sys, tempfile
+path, command, matcher = sys.argv[1:]
+signal = "session-callback: ran"
+if os.path.exists(path) and os.path.getsize(path) > 0:
+    raw = open(path, encoding="utf-8").read()
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError:
+        sys.stderr.write(f"Refusing to edit {path}: it is not valid JSON.\n")
+        sys.exit(1)
+else:
+    data = {}
+if not isinstance(data, dict):
+    sys.stderr.write(f"Refusing to edit {path}: the root is not a JSON object.\n")
+    sys.exit(1)
+entry = {"matcher": matcher, "hooks": [{"type": "command", "command": command}]}
+hooks = data.get("hooks", {})
+if not isinstance(hooks, dict):
+    sys.stderr.write(f"Refusing to edit {path}: hooks is not a JSON object.\n")
+    sys.exit(1)
+groups = hooks.get("SessionStart", [])
+if not isinstance(groups, list):
+    sys.stderr.write(f"Refusing to edit {path}: SessionStart is not a JSON list.\n")
+    sys.exit(1)
+kept, replaced = [], False
+for group in groups:
+    commands = []
+    if isinstance(group, dict):
+        for handler in group.get("hooks") or []:
+            if isinstance(handler, dict) and isinstance(handler.get("command"), str):
+                commands.append(handler["command"])
+    if any(signal in item for item in commands):
+        if not replaced:
+            kept.append(entry)
+            replaced = True
+    else:
+        kept.append(group)
+if not replaced:
+    kept.append(entry)
+hooks["SessionStart"] = kept
+data["hooks"] = hooks
+parent = os.path.dirname(path) or "."
+os.makedirs(parent, exist_ok=True)
+fd, tmp = tempfile.mkstemp(dir=parent, prefix=".session-start-")
+try:
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        json.dump(data, handle, indent=2)
+        handle.write("\n")
+    os.replace(tmp, path)
+except Exception:
+    if os.path.exists(tmp):
+        os.unlink(tmp)
+    raise
+PY
+}
+
+install_session_start() {
+  if [ "$SCOPE" = "project" ]; then
+    write_session_block "$ROOT/AGENTS.md"
+    echo "Session start: wrote the session-start reminder into $ROOT/AGENTS.md"
+    if contains claude "${CLIENTS[@]}"; then
+      ensure_claude_import "$ROOT/CLAUDE.md"
+    fi
+  elif [ "$WITH_HOOKS" = "yes" ]; then
+    echo "Session start: user scope has no project AGENTS.md block. Clients without a session callback stay in degraded mode."
+  else
+    echo "Session start: user scope installs the skill only, in degraded mode (no project AGENTS.md block)."
+  fi
+
+  if [ "$WITH_HOOKS" != "yes" ]; then
+    return
+  fi
+  local client
+  for client in "${CLIENTS[@]}"; do
+    case "$client" in
+      claude)
+        merge_session_callback "$ROOT/.claude/settings.json"
+        echo "Session callback: Claude Code, $ROOT/.claude/settings.json"
+        ;;
+      codex)
+        merge_session_callback "$ROOT/.codex/hooks.json"
+        echo "Session callback: Codex, $ROOT/.codex/hooks.json. It stays inert until you trust it."
+        ;;
+      *)
+        echo "Session callback: no session callback for $client. The session-start skill is the reminder."
+        ;;
+    esac
+  done
+}
+
 if [ "$WITH_AGENTS" = "yes" ]; then
   echo
   if [ "$GENERATE_CLAUDE" = "yes" ]; then
@@ -462,6 +604,9 @@ if [ "$LEAN" = "yes" ]; then
   echo "Lean roles have no MCP tool of yours: without --role-tools, qa cannot drive"
   echo "an app through one, and no role can read or comment on a ticket through one."
 fi
+
+echo
+install_session_start
 
 echo
 echo "Done. To verify:"
