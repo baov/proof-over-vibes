@@ -37,7 +37,7 @@ Six of the roles judge: a wrong call there costs more than anywhere else.
 | QA | `acceptance-proof` | | once per request before the code (example map), then after every implementation, before the reviewer |
 | Diagnostician | `systematic-debugging` | yes | bug |
 | Reviewer | `premerge-review` | yes | after qa |
-| Shepherd | none: opens the merge request, sorts the failing checks, the conflicts and the comments into fixes, questions and declined comments | yes | after the Reviewer's GO, and every time a run resumes on an open merge request |
+| Shepherd | `merge-follow-through` | yes | after the Reviewer's GO, and every time a run resumes on an open merge request |
 | Failure Analyst | none: analyzes the failure, proposes an improvement of the harness in a separate MR | | at the iteration limit without a GO (5 by default) |
 | Auditor | `ai-code-remediation` | | when the Orchestrator decides |
 | Coach | `code-assimilation-quiz` | | when the human asks |
@@ -132,7 +132,7 @@ proof: GO               # QA only: GO | NO-GO | not-applicable
 reasons: []
 severity: major         # blocking | major | minor, when there is something to report
 open_majors: []         # the Reviewer only, at a GO: the major findings still open, carried to the next request
-merge_request: ready    # the Shepherd only: ready | waiting | feedback | merged | closed | not-applicable
+merge_request: ready    # the Shepherd, via merge-follow-through: ready | waiting | feedback | merged | closed | not-applicable
 ```
 
 ## Models and cost
