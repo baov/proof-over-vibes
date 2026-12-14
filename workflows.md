@@ -4,6 +4,10 @@ Two families of skills, and one rule: artifacts circulate, and skills are never 
 
 Everything below is the chain run by hand. To run it with a team of agents — a Planner, a Developer, QA, a Reviewer, and the roles around them — see [docs/agent-organization.md](docs/agent-organization.md).
 
+## Session start
+
+`session-start` applies before any other skill, at the start of every session. It names the entry points and the chaining order below. With no session callback, the skill description and the block `install.sh` writes into the project's `AGENTS.md` are the reminder, and the skill says it is in degraded mode. The orders in the scenarios do not change.
+
 ## Two families
 
 **Entry points** — invoked by a user request.
@@ -20,6 +24,7 @@ Everything below is the chain run by hand. To run it with a team of agents — a
 | `acceptance-proof` | "prove the feature works", "validate the acceptance criteria with screenshots" | `.proofs/<slug>-<date>/REPORT.md` + screenshots + a verdict |
 | `premerge-review` | "review my branch" | `.reviews/<branch>-<date>.md` + a verdict |
 | `code-assimilation-quiz` | "quiz me" — **never automatic** | Nothing (learning) |
+| `session-start` | the start of every session | Nothing (a reminder of the chain) |
 
 **Supporting skills** — loaded by another skill, rarely requested directly.
 
