@@ -33,7 +33,7 @@ Six of the roles judge: a wrong call there costs more than anywhere else.
 | UX Designer | `ux-redesign` | | UX redesign, new journey |
 | Architect | `ddd-advisor` | yes | once per feature, empty project |
 | Planner | `plan-driven-dev` (context and plan) | | feature |
-| Developer | `plan-driven-dev`, `behavior-driven-testing` | | feature, bug after diagnosis |
+| Developer | `plan-driven-dev`, `behavior-driven-testing`, `isolated-worktree` | | feature, bug after diagnosis |
 | QA | `acceptance-proof` | | once per request before the code (example map), then after every implementation, before the reviewer |
 | Diagnostician | `systematic-debugging` | yes | bug |
 | Reviewer | `premerge-review` | yes | after qa |
@@ -82,7 +82,7 @@ A person steps in on escalation, and to merge where the project has no CI. Other
 
 The Developer, QA and the Reviewer loop at most 5 times in all, a limit the brief holds and the human may change. Beyond that, the Failure Analyst studies the failure and the human is told.
 
-1. The Developer implements according to the plan until the acceptance criteria are covered by tests of behavior.
+1. The Developer implements according to the plan, in the worktree the baseline script prepared, until the acceptance criteria are covered by tests of behavior.
 2. QA proves each acceptance criterion in the running app and returns a GO, a NO-GO or `not-applicable`.
 3. On a GO or `not-applicable`, the Reviewer clears the gauntlet, then returns a GO or a NO-GO.
 4. A NO-GO from QA or the Reviewer, or a fix the Shepherd found on the merge request, goes back to the Developer; each return counts toward the one limit of the brief, whichever role raised it.

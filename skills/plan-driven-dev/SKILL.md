@@ -176,6 +176,8 @@ Important note: an agent cannot switch models by itself. It is up to the user to
 
 A **behavior-driven TDD** approach (tests exercise what the code does, not how — they must survive a refactoring).
 
+**Before any of that, apply `isolated-worktree`.** This announcement covers it. From the project root, run its `scripts/baseline.sh prepare --branch <slug>` (`<slug>` is the plan's, or the brief's when there is no plan). The script creates a dedicated branch in a worktree only when no tracked file is modified, the tests exit 0, and the gauntlet passes or is absent (a warn exit of 2 still creates the worktree). Untracked files do not block it. The TDD loop runs in the worktree it prints. A non-zero exit stops this step: do not write the test in the checkout you started from, and do not create the worktree by hand. No git repository, or no test command, is degraded mode: the script says so, and the same stop applies. Do not remove the worktree in this step. Cleanup runs after the merge.
+
 **Before writing the first test, read the `behavior-driven-testing` skill and apply its doctrine** (test boundary, naming, assertions, use of mocks). The test boundaries are already fixed per behavior in section 4 of the plan — write each test at the stated boundary, not class by class.
 
 The behaviors are section 4 of the plan. When there is no plan, they are the acceptance criteria of the brief, or the diagnostician's proof for a bug. Take them from the simplest case toward the ones that generalize it, whatever order the list was written in. The order of the steps in section 5 is not the order of the tests. An example marked `proposed` is not a behavior to implement.
@@ -226,6 +228,8 @@ For each deviation except a reorder of the loop:
 ## Step 6 — Closing
 
 Once every step of section 5 is ticked:
+
+Do not remove the worktree in this closing: the branch is not merged yet. `isolated-worktree` removes it after the merge.
 
 1. **Check that the plan is complete**
    - All boxes `[x]`? If a step was not followed properly → explain it in section 8 (Deviations).
@@ -285,6 +289,7 @@ Once every step of section 5 is ticked:
 | 3 | A behavior with no source, or two readings | **Question** before the plan is validated |
 | 4 | Risks & edge cases | **Explicit** validation |
 | 4.5 | "Plan ready to run" check | **Silent if OK, stop + decision if KO** |
+| 5 | Baseline script, before the first test | **Stop** on a non-zero exit; do not create the worktree by hand |
 | 5 | Intermediate steps | **No validation**, a short summary is enough |
 | 5 | Harness invariant violated | **Fix before moving forward**; if the remediation does not apply → deviation |
 | 5 | Reorder of the TDD loop | **Noted** in section 8, no validation stop |
@@ -299,7 +304,7 @@ Once every step of section 5 is ticked:
 - **The plan is sacred**: it is the anchor that prevents drift. If you move away from the plan, either you update it with validation, or you do not do it. The one exception is a reorder of the TDD loop, noted in section 8, which does not ask for validation.
 - **The plan is the bridge between models**: it is designed so that an Opus planning session can be picked up by a Sonnet execution session. Step 4.5 is the guardrail that blocks that handover when the plan is not explicit enough.
 - **The harness constrains the design, not just the result**: invariants are loaded at step 1 and checked inside the TDD loop, not discovered at closing. A plan written while ignoring an applicable invariant is a plan to redo.
-- **An acknowledged dependency**: this skill relies on `behavior-driven-testing` for its test doctrine (steps 5 and 6) and on `clarify-with-choices` when a business rule is not settled. When an example map exists, section 4 points at it instead of copying it. The test boundaries recorded in section 4 do, however, let an execution session test in the right place even when `behavior-driven-testing` is not loaded.
+- **An acknowledged dependency**: this skill relies on `behavior-driven-testing` for its test doctrine (steps 5 and 6), on `isolated-worktree` before the first test of step 5, and on `clarify-with-choices` when a business rule is not settled. When an example map exists, section 4 points at it instead of copying it. The test boundaries recorded in section 4 do, however, let an execution session test in the right place even when `behavior-driven-testing` is not loaded. The baseline command in step 5 is enough to create the worktree when `isolated-worktree` itself is not open.
 - **The plan names behaviors, and the loop writes the assertions.** One failing behavior at a time. A value nobody sourced is a question. The name of a test cites the business rule it comes from.
 - **Tests are specifications**: behavior tests encode the expectations. They must read like documentation.
 - **The self-review is honest**: if you took a shortcut or left debt behind, say so. Section 9 of the plan is there for that.
