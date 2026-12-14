@@ -32,6 +32,7 @@ Conformant to the [Agent Skills specification](https://agentskills.io/specificat
 | [`behavior-driven-testing`](skills/behavior-driven-testing) | Test doctrine: behaviors rather than classes | `plan-driven-dev`, `ai-code-remediation` |
 | [`ddd-advisor`](skills/ddd-advisor) | Domain-Driven Design audit and guidance | `ai-code-remediation` |
 | [`clarify-with-choices`](skills/clarify-with-choices) | Multiple-choice validation doctrine, and its degraded mode per host agent | `acceptance-proof`, `codebase-cartographer`, `codebase-harness`, `ddd-advisor`, `plan-driven-dev`, `product-strategy` |
+| [`isolated-worktree`](skills/isolated-worktree) | Dedicated branch in a worktree before implementation; the baseline script checks a clean tree and a green start, and removes the worktree after the merge | `plan-driven-dev` |
 
 ## How to chain them
 
