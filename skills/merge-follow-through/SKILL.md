@@ -71,7 +71,7 @@ Reply to each comment you sorted, and leave the thread for its author to close.
 - A `declined` entry: the reason and its source, on this pass.
 - A `fix`: the reply waits until the fix is pushed, which is the commit the reader looks for. On the pass that finds the fix, record it and do not reply yet. On the later pass, reply to the `fix` entries that push now covers, and name the commit.
 
-Where you may not post unread (the client, or the project's instructions, want a person to approve each comment first), write each reply in the note under `Replies`, and a rewritten description under `Description`. Set `status: blocked` and `reasons: [replies-pending]`. Do not post. The merge gate waits for them.
+Where you may not post unread (the client, or the project's instructions, want a person to approve each comment first), write each reply in the note under `## Replies`, and a rewritten description under `## Description`. Set `status: blocked` and `reasons: [replies-pending]`. Do not post. The merge gate waits for them.
 
 A `declined` entry on a comment from a person who has the right to merge names that person in the entry. Say it in the conversation as well when no role is running. That alone is not an escalation.
 
@@ -118,7 +118,7 @@ What was read, and where: green, failed, still running, or none.
 | `not-applicable` | The project has no platform for merge requests, or the client gives you no access to it. Do not invent a URL. |
 | `feedback` | At least one `fix` or `question`. |
 | `waiting` | A check is still running, or the platform itself requires an approval nobody has given, and there is no `fix` or `question`. A merge request nobody has commented on is not waiting: where the merge gate is a CI, no human approval is required. The pass ends here. |
-| `ready` | The checks are green, or the project has none, the merge request merges cleanly, and every comment is sorted. A `declined` entry counts as sorted once its reply is posted, or recorded under `Replies`. |
+| `ready` | The checks are green, or the project has none, the merge request merges cleanly, and every comment is sorted. A `declined` entry counts as sorted once its reply is posted, or recorded under `## Replies`. |
 
 `status: blocked` with `reasons: [replies-pending]` holds the merge gate, whatever `merge_request` is. The platform can already be `ready` while the replies wait.
 
