@@ -1,6 +1,6 @@
 ---
 name: premerge-review
-description: Defect-oriented pre-merge code review — first runs the branch through a gauntlet of mechanical checks (tests, lint, harness invariants, test-case bridge, mutation on the diff), then analyzes the diff against main at a depth calibrated on criticality, and produces a structured report with a GO/NO-GO verdict. A red gauntlet stops the review: no point hand-reading a diff that is about to change. Use SYSTEMATICALLY when the user asks for a "code review", "review my branch", "check my diff before merge", "is my PR ready", "review what I did", or before any merge inside an agentic pipeline (pre-merge checkpoint). Covers four angles — bugs/regressions, security, ADR/architecture compliance, debt/readability. Not to be confused with code-assimilation-quiz (developer learning, not defect hunting) or ai-code-remediation (cold audit of a whole codebase, not of a diff).
+description: Defect-oriented pre-merge code review — first runs the branch through a gauntlet of mechanical checks (tests, lint, harness invariants, test-case bridge, mutation on the diff), then reads the acceptance proof and the tests before the code and analyzes the diff against main at a depth calibrated on criticality (line by line on critical zones, including an irreversible change), and produces a structured report with a GO/NO-GO verdict. A red gauntlet stops the review: no point hand-reading a diff that is about to change. Use SYSTEMATICALLY when the user asks for a "code review", "review my branch", "check my diff before merge", "is my PR ready", "review what I did", or before any merge inside an agentic pipeline (pre-merge checkpoint). Covers four angles — bugs/regressions, security, ADR/architecture compliance, debt/readability. Not to be confused with code-assimilation-quiz (developer learning, not defect hunting) or ai-code-remediation (cold audit of a whole codebase, not of a diff).
 ---
 
 # Premerge Review
@@ -15,7 +15,7 @@ Defect-oriented code review on a branch diff, before merge. The goal is to play 
 
 Before applying this skill, announce it to the user:
 
-> I suggest applying the `premerge-review` skill: the mechanical checks first, then the diff read from four angles, and a GO/NO-GO report in `.reviews/`. OK?
+> I suggest applying the `premerge-review` skill: the mechanical checks first, then the acceptance proof and the tests, then the four angles with line-by-line reading on the critical zones, and a GO/NO-GO report in `.reviews/`. OK?
 
 Phrase that message in the target project's language, as with every question this skill puts to the user. Do not invoke it silently. If the user declines, follow their instructions. When the skill runs as a role or inside a pipeline, with nobody to answer, state the announcement and carry on: the brief stands in for the answer.
 
@@ -33,7 +33,7 @@ Before any analysis, pin down exactly what is under review:
    ```
 3. Announce the scope to the user: number of files, size of the diff, list of commits. If the diff is very large (>~2000 lines), offer to split the review into coherent subsets rather than skimming all of it superficially — a diluted review misses the real defects.
 
-Do not stop at the raw diff: for every modified file, read enough context around the changes (the whole function, the class, the callers when relevant). Many bugs are only visible from the unmodified code that depends on the modified code.
+Phase 0 pins the diff. The line-by-line reading waits until criticality is settled (phase 2) and the acceptance proof and the tests have been read (phase 4).
 
 ## Phase 1 — Load the project context
 
@@ -48,28 +48,37 @@ The quality of the review depends on what is known about the project. Look, in t
 
 ## Phase 2 — Calibrate depth against criticality
 
-Not every branch deserves the same rigor, and pretending otherwise produces either diluted reviews everywhere or an unsustainable cost. Criticality is the variable that governs depth — it is settled before reading, from what the diff touches.
+Not every branch deserves the same rigor, and pretending otherwise produces either diluted reviews everywhere or an unsustainable cost. Criticality is settled before the line-by-line reading, from what the diff touches. It decides where that reading goes. It does not decide whether the gauntlet runs, and it does not decide the verdict.
 
 Criticality signals, in order of weight:
 
+- **Irreversible change.** Data deletion, a migration that cannot be reversed, or an external side effect that cannot be taken back: an email or another message sent, a webhook delivered, a billing charge, a mutation of public state. This signal sets criticality to **critical**, the maximum review depth, and that zone is read line by line. It is never calibrated down.
 - The diff touches code exercised by test-cases marked `priority: critical` (front-matter of harness block B).
-- It touches the domain layer, or a module designated as critical by an ADR.
+- It touches the domain layer, or code an ADR designates as critical.
 - It touches authentication, authorization, a payment flow, a data migration, or a publicly exposed boundary (API, webhook, persisted format).
 - It changes a contract consumed elsewhere: public signature, schema, event.
 
 | Level | When | Review depth |
 |--------|-------|---------------------|
-| **Critical** | At least one strong signal above | Four angles in depth, context reading widened to the callers, mutation testing on the diff in phase 3 |
-| **Standard** | The common case | Four angles, context read around the changes |
-| **Low** | Docs, comments, tests alone, mechanical renaming, a version bump with no behavior change | Angles 1 and 2 as a targeted skim, angles 3 and 4 only if a signal shows up |
+| **Critical** | An irreversible change, or at least one other strong signal above | Four angles in depth on the zones that carry the signal: line by line, context widened to the callers. Mutation testing on the diff in phase 3. Another zone of the same diff is read at its own level. |
+| **Standard** | The common case, and any change the guardrail below refuses to call low | Four angles, context read around the changes. A real reading of those changes, not a skim. |
+| **Low** | Docs, comments, tests alone, mechanical renaming, a version bump with no behavior change — and nothing the guardrail catches | Angles 1 and 2 as a targeted skim. A low-risk zone is not read line by line. Angles 3 and 4 only if a signal shows up. |
 
-Announce the level retained and the signal that triggered it, in one line. The user can correct it; with no answer, carry on at the announced level — the checkpoint has to stay predictable for a pipeline.
+Line-by-line reading is for those critical zones. High-risk means a zone at critical criticality. Findings stay blocking, major or minor. A zone the guardrail holds at standard is still read, with the surrounding context. A low-risk change is not read line by line.
 
-**Two guardrails.** Criticality modulates depth, never scope: even at low level, a diff is read in full. And it never drops below "standard" when the diff touches security, whatever its size — a one-line fix in an access control is not a small diff.
+A diff that mixes levels is not flattened to the lowest one, and a critical zone does not force a line-by-line reading of the low-risk zones beside it. Name each zone. The gauntlet and the mutation check follow the highest level; the reading follows the zone.
+
+Announce the level retained, the signal that triggered it, and which zones will be read line by line. The user can correct it; with no answer, carry on at the announced level — the checkpoint has to stay predictable for a pipeline.
+
+**Guardrails.**
+
+- Criticality never moves the verdict. A red gauntlet is a NO-GO whatever the criticality, and the counts in phase 6 do not loosen because a change looked small.
+- Security, authentication, authorization, payment, and data integrity never drop below standard depth, whatever the size of the change. Data integrity here means a change that can corrupt, lose, or rewrite stored data. A one-line fix in an access check, a charge, or such a write is not a low review. When that change is also irreversible, the irreversible-change signal applies and the depth is critical, the maximum review depth.
+- The floor applies to a change of behavior. Docs, comments, and a mechanical rename that do not change that behavior stay low.
 
 ## Phase 3 — The gauntlet
 
-Before any reading, run the branch through what the machine can check on its own. The order is not a preference: it is what makes the review pay off.
+Before the four angles, run the branch through what the machine can check on its own. The order is not a preference: it is what makes the review pay off. When the gauntlet is green, phase 4 reads the acceptance proof and the tests before the production code. A red gauntlet still stops before that reading, unless the user explicitly asks to go on, as the stop rule below says.
 
 ### What the gauntlet is made of
 
@@ -103,17 +112,19 @@ This is also the right moment to mention that `codebase-harness` exists — once
 
 ## Phase 4 — Four-angle review
 
-Go through the diff with four distinct readings. A single pass that "looks at everything" misses things; four targeted passes with a precise question in mind are more reliable.
+Go through the diff with four distinct readings, at the depth phase 2 set for each zone. A single pass that "looks at everything" misses things; four targeted passes with a precise question in mind are more reliable.
 
-### Reading order: the what before the how
+### Reading order: proof and tests, then the code
 
-If an `acceptance-proof` report exists for this diff (the work folder, or `.proofs/`), read it first: a PROVEN criterion is functional coverage already established, and a DISPROVEN one is a defect already evidenced — do not reopen it as a new finding, point back to the report instead.
+Read the acceptance proof and the tests before the production code.
 
-At **critical** criticality, first read the test-cases in `docs/business/test-cases/` that the diff touches — through the front-matter's `automated_test` field, which points at the modified tests. The code afterwards.
+1. **The acceptance proof**, when one exists for this diff (the work folder, or `.proofs/`). A PROVEN criterion already has its evidence: do not reopen it as a new finding, point back to the report. A DISPROVEN one is a defect already evidenced — point back to the report instead. A change with observable behavior and no proof is noted under "Checks not performed". That absence is not a reason to skim a zone the guardrail holds at standard or critical.
 
-The reason: these files describe the expected behavior (context, action, expected result), and they are the only layer the review can validate against the real need. The code itself can only be validated against those files. Reading them after reading the code means reading them looking to confirm what has just been understood.
+2. **The tests**, before any production code. Read the tests the diff adds or modifies. Then the test-cases in `docs/business/test-cases/` that the diff touches, through the front-matter's `automated_test` field, which points at those tests: read them at **critical** criticality, skim them at **standard**, and at **low** read them only when the diff modifies them.
 
-At standard criticality, skim them. At low criticality, ignore them unless the diff modifies them.
+   These files describe the expected behavior (context, action, expected result). They, and the proof, are the layer the review can validate against the real need. The code itself can only be validated against them. Reading them after reading the code means reading them looking to confirm what has just been understood.
+
+3. **The production code**, last. On every critical zone, read line by line and widen to the callers. On every zone held at standard, read the changes with the surrounding context. For each of those, read the whole function, the class, and the callers when relevant: many bugs are only visible from the unmodified code that depends on the modified code. A low-risk zone of the same diff is skimmed, not read line by line. The report names the zones read line by line and the zones skimmed. A deliberate skim is not a missing check.
 
 ### Angle 1 — Bugs and regressions
 The question: *what is going to break?*
@@ -160,7 +171,7 @@ When hesitating between two levels, retain the lower one but say so in the findi
 - **NO-GO** if a gauntlet check fails at `error` severity (phase 3), OR if there is at least one **blocking** finding, OR if there are at least three **major** findings.
 - **GO** otherwise. The remaining major findings (≤2) and minor ones are listed as debt to be dealt with, without blocking the merge.
 
-A red gauntlet is a NO-GO **whatever the criticality**. Criticality modulates what gets read, never what gets waved through.
+A red gauntlet is a NO-GO **whatever the criticality**. Criticality decides which zones are read line by line. It never decides what gets waved through.
 
 Apply the rule mechanically — judgment is exercised in the classification (phase 5), not in the verdict. That is what makes the checkpoint predictable for a pipeline.
 
@@ -173,6 +184,7 @@ Write the report to `.reviews/<branch>-<YYYY-MM-DD>.md` (create the folder if ne
 **Verdict: GO | NO-GO**
 **Date**: … · **Base**: <base sha>..<head sha> · **Scope**: N files, ±N lines
 **Criticality**: critical | standard | low — <signal that triggered it>
+**Reading**: line by line — <zones, or "none"> · skim — <zones, or "none">
 
 ## Summary
 2-4 sentences: nature of the change, general state, reason for the verdict. This is the TL;DR of the report. When a finding is about a flow or a dependency, a small Mermaid diagram beside it shows it better than a paragraph.
@@ -199,7 +211,7 @@ When stopping on a red gauntlet, stop after this section and say so explicitly: 
 - **[m1] …** (same format, one-line recommendation)
 
 ## Checks not performed
-Missing reference material (ADRs, invariants, business test-cases) and its impact on the review.
+Missing reference material (ADRs, invariants, business test-cases, an acceptance proof for a change with observable behavior) and its impact on the review. A zone skimmed on purpose is named in **Reading**, not here.
 
 ## Positive notes
 1-3 notable points — an honest review also names what is well done.
