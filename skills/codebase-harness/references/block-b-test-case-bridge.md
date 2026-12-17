@@ -61,6 +61,6 @@ The agent writes `tools/harness/check_test_coverage.*` — a complete, dependenc
 
 ## 4.4 — Integration
 
-As with block A: the agent proposes the pre-commit/CI snippet and asks permission to add it. Default recommendation: `warn` (exit 2 tolerated) at the start, `error` (exit 1 blocking) once `covered_broken` is down to zero.
+The bridge script is a `check_*` script: `run_all.sh` runs it, and the workflow of step 7 runs `run_all.sh`. Do not add a CI job for the bridge alone. Pre-commit, if wanted, is the one hook in block A, section 3.4, not a second hook. Default recommendation for the bridge itself: `warn` (exit 2 tolerated) at the start, `error` (exit 1 blocking) once `covered_broken` is down to zero. Exit 2 does not fail the workflow of step 7, so that recommendation and the workflow agree.
 
 ---

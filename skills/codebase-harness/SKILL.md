@@ -1,6 +1,6 @@
 ---
 name: codebase-harness
-description: Deterministic enforcement layer that keeps a codebase coherent while AI agents contribute to it. Four optional blocks offered through multiple-choice questions: (A) executable invariants — ADRs, architecture rules and shape thresholds (size, complexity) turned into custom pre-commit/CI linters; (B) test-case bridge to real tests — YAML front-matter + a coverage script; (D) mutation testing — checks that unreviewed tests would really catch a bug; tool detected from the stack, scope calibrated by criticality; (C) doc-gardening — a scheduled task (CI or the host's scheduler) that reports drift. Artifacts in `tools/harness/` and `docs/technical/invariants.md`. Use when the user wants an "agent harness", to "make ADRs executable", "custom linters", "architecture enforcement" (ArchUnit, dependency-cruiser), "mutation testing", or says "my tests don't test anything". Works best after `codebase-cartographer`, also runs in degraded mode.
+description: Deterministic enforcement layer that keeps a codebase coherent while AI agents contribute to it. Four optional blocks offered through multiple-choice questions: (A) executable invariants — ADRs, architecture rules and shape thresholds (size, complexity) turned into custom pre-commit/CI linters; (B) test-case bridge to real tests — YAML front-matter + a coverage script; (D) mutation testing — checks that unreviewed tests would really catch a bug; tool detected from the stack, scope calibrated by criticality; (C) doc-gardening — a scheduled task (CI or the host's scheduler) that reports drift. Artifacts in `tools/harness/`, `docs/technical/invariants.md`, and a CI workflow that runs the gauntlet. Use when the user wants an "agent harness", to "make ADRs executable", "custom linters", "architecture enforcement" (ArchUnit, dependency-cruiser), "mutation testing", "harness in CI", or says "my tests don't test anything". Works best after `codebase-cartographer`, also runs in degraded mode.
 compatibility: Requires git and a shell. Block C additionally assumes a scheduler — scheduled CI (GitHub Actions, GitLab pipeline), a scheduled task of the host agent, or cron.
 ---
 
@@ -52,17 +52,18 @@ The skill offers four independent blocks. The user can enable one, several, all 
 3. For each enabled block:
    a. Analysis + targeted multiple-choice question
    b. Artifact production (md, scripts, config, scheduled task)
-   c. Integration proposal (pre-commit, CI) — NEVER applied without approval
-4. Update of the "Harness" section in AGENTS.md (with a multiple-choice question)
+   c. Pre-commit proposal, where that block has one — NEVER applied without approval
+4. CI workflow for the gauntlet — Step 7. One workflow running `bash tools/harness/run_all.sh`, matching the forge. Never written without approval. Then recommend requiring that check.
+5. Update of the "Harness" section in AGENTS.md — Step 8 (with a multiple-choice question)
 
 [Re-run: update mode]
-1. Inventory of the blocks already installed (presence of tools/harness/, invariants.md, mutation config, scheduled task)
+1. Inventory of the blocks already installed (presence of tools/harness/, invariants.md, mutation config, scheduled task, a workflow that runs run_all.sh)
 2. For each block: run the existing checks + analyze the delta
 3. Consolidated report (new violations, obsolete invariants, drifted test-cases, mutation score regression)
 4. Grouped multiple-choice question to propose the adjustments (nothing automatic, ever)
 ```
 
-**Core principle**: this skill never modifies application code. It only produces documentation files, scripts in `tools/harness/`, and integration configs (proposed, not written). Detected violations are reported back to the human, never fixed silently.
+**Core principle**: this skill never modifies application code. It only produces documentation files, scripts in `tools/harness/`, and integration configs, the CI workflow of step 7 among them (proposed, never written without approval). Detected violations are reported back to the human, never fixed silently.
 
 ---
 
@@ -77,7 +78,7 @@ First of all, the agent inspects the project to understand what it has at hand. 
 - Does `docs/technical/invariants.md` exist? (same)
 - Inspect the stack to pick the right kind of linter: Python (AST), JS/TS (custom ESLint or dependency-cruiser), JVM (ArchUnit), Go (custom analyzer), Rust (clippy + custom lints), and so on.
 - Spot the mutation tooling already in place, by searching the manifests and configs of the detected stack (e.g. `pitest` in `pom.xml`/`build.gradle(.kts)`, `@stryker-mutator/*` in `package.json`, `stryker.conf.*`, `infection.json`, `setup.cfg`/`pyproject.toml` for mutmut) as well as report directories already committed. Note the test runner too and, if possible, how long a full run of the suite takes — that is the number block D hinges on.
-- Inspect the CI: `.github/workflows/`, `.gitlab-ci.yml`, `Jenkinsfile`, etc. to know where to propose the integration.
+- Inspect the CI: `.github/workflows/`, `.gitlab-ci.yml`, `Jenkinsfile`, etc. Note the forge (the remote URL, else those files) and whether a workflow already runs `bash tools/harness/run_all.sh`. That is the input of step 7, not a workflow written during detection.
 - Inspect pre-commit: `.pre-commit-config.yaml`, `lefthook.yml`, `.husky/`, `package.json` (husky), etc.
 
 If the skill detects that `tools/harness/` or `invariants.md` already exist, it switches to **update mode** (see the dedicated section). This is idempotent.
@@ -145,10 +146,58 @@ A → B → D → C.
 | C — Automated doc-gardening | [`references/block-c-doc-gardening.md`](references/block-c-doc-gardening.md) |
 
 Every file follows the same structure: prerequisites and cost trade-off,
-artifact production, pre-commit/CI integration proposal. None of them writes
-anything without explicit approval.
+artifact production, and, where a block has an integration of its own
+(pre-commit, mutation, the doc-gardening schedule), that proposal. The
+gauntlet workflow is step 7, not a snippet repeated in each block. None of
+them writes anything without explicit approval.
 
-## Step 7 — Updating AGENTS.md
+## Step 7 — CI workflow for the gauntlet
+
+A check that never runs on the merge request is a local habit. Once any enabled block has produced a `check_*` script, the agent proposes one CI workflow that runs the gauntlet: `bash tools/harness/run_all.sh`. Blocks A and B are covered by that command. Block D stays out of it: mutation has its own job, and that job is not a required check. Block C stays on its schedule. If the only blocks enabled were D, C, or none, skip this step and say why.
+
+**One entry point.** If `tools/harness/run_all.sh` does not exist yet, the question below writes it to the contract in block A, section 3.3.c, together with the workflow. A new `check_*` script then needs no edit to CI. Do not write that script before the answer.
+
+**Match the forge.** Decide from the repository, and ask only when it does not say:
+
+| What is found | Workflow |
+|---|---|
+| A remote URL containing `github` | GitHub Actions: `.github/workflows/harness.yml` |
+| A remote URL containing `gitlab` | GitLab CI: a `harness` job in `.gitlab-ci.yml`, creating the file when there is none |
+| No readable remote, and `.github/` present, no `.gitlab-ci.yml` | GitHub Actions, same file |
+| No readable remote, and `.gitlab-ci.yml` present, no `.github/` | GitLab CI, same job |
+| The remote and the files disagree | The remote wins. Say which file was ignored |
+| Some other CI file (the Jenkinsfile step 1 noted, or any other), and neither forge above | Do not invent a GitHub or GitLab file. Propose adding the same command, treating exit 2 the same way, to the CI already there |
+| Nothing | One multiple-choice question: GitHub Actions / GitLab CI / neither |
+
+The file contents are in [`references/templates.md`](references/templates.md), section 7. On GitHub, `branches:` names the repository's default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`, else the branch the existing workflows already use, else `main`). On GitLab, `$CI_DEFAULT_BRANCH` needs no name. Comments in the file follow the project's language. The job name stays `harness`: that string is the status check the recommendation below names.
+
+The forge runs the script with `set -e`. The template captures the status in one `&&` / `||` list for that reason: a `status=$?` on the next line never runs when the gauntlet fails. Exit 1 fails the job. Exit 2 (warnings only) leaves it green, so an invariant that starts at `warn` does not block the merge on the day it is installed. Moving that invariant to `error` turns the same job red, with no edit to the workflow. Any status other than 0 or 2 fails the job: a missing script is not a warning.
+
+If a check needs a runtime the forge image does not have, name that runtime in the question below and add only its setup step. Do not generate a build.
+
+**Ask before writing.** Show the file, or the job to insert, and ask through a multiple-choice question (`clarify-with-choices`):
+
+```
+Write the harness workflow?
+
+(a) Yes — `bash tools/harness/run_all.sh` runs in CI. Exit 2 stays green.
+(b) Yes, and exit 2 fails the job too — warnings block the merge from the start.
+(c) No workflow. The checks stay runnable by hand.
+```
+
+When `run_all.sh` is missing, say so in that question: (a), (b) and (c) all write it, because the other skills call that command by name. Refusing the workflow does not refuse the entry point. (b) drops the exit-2 exception from the template. Say that this gives up the warn-first recommendation. If a workflow already runs `bash tools/harness/run_all.sh`, do not add a second one. If an existing job runs the `check_*` scripts one by one, propose switching that step to `run_all.sh`, so the next check needs no CI edit.
+
+**Recommend the required check. Do not set it.** Branch protection is a setting on the forge, not a file, and this skill does not take that right. After the answer, say the following in the project's language, including when the user picked (c), and do not ask again:
+
+> Require the `harness` check on the default branch, so a red harness blocks the merge before a person reviews the diff. On GitHub that is branch protection or a ruleset, with a required status check named `harness`. On GitLab it is a protected branch with "Pipelines must succeed", which covers the `harness` job.
+
+Then the caveat that matches the answer:
+
+- (a), and every invariant is still `warn`: requiring the check does not stop a warning. It starts blocking the day an invariant moves to `error`.
+- (b): the check is worth requiring now, because a warning already fails the job.
+- (c): there is nothing to require until a workflow runs the command.
+
+## Step 8 — Updating AGENTS.md
 
 The agent adds (or updates) a section in `AGENTS.md`. **Always with a multiple-choice question before writing**.
 
@@ -195,9 +244,13 @@ Tests written without line-by-line human review are kept in check by mutation te
 ### Doc-gardening
 
 A scheduled task runs periodically and reports drift. When the report surfaces violations, treat that as a signal to improve the repo (add documentation, sharpen an invariant, and so on), not as noise.
+
+### CI
+
+`bash tools/harness/run_all.sh` runs on the merge request. Exit 2 is warnings and does not fail the job; exit 1 does. The default branch should require the `harness` check, so a red harness blocks the merge before review.
 ```
 
-> Which subsections appear depends on the enabled blocks. If only block B is active, include only the "Test-case bridge to real tests" subsection.
+> Which subsections appear depends on the enabled blocks. If only block B is active, include only the "Test-case bridge to real tests" subsection. The "CI" subsection appears only when the workflow of step 7 was written, and its sentence about exit 2 follows the option the user picked. It is not a fifth block.
 
 **Coexistence with `codebase-cartographer`**: the "Project documentation" section (generated by cartographer) is never touched by this skill. If only the "Harness" section is missing, add it after the Documentation section.
 
@@ -214,6 +267,7 @@ When the skill detects that it has already run (presence of `tools/harness/` or 
 - List the test-cases carrying front-matter and note their `status`
 - Record the mutation baseline and the current threshold from `invariants.md`, and check that the tool config and the `run_mutation.*` wrapper are still in place and consistent with the stack
 - Check whether a scheduled task exists for this project: a scheduled CI job (`.github/workflows/`, GitLab *Schedules*), a task in the host's scheduler, or a cron entry
+- Check whether a workflow runs `bash tools/harness/run_all.sh` (step 7). `check_*` scripts with no such workflow are a delta: propose the workflow. Do not report that absence as a failed check
 
 ### Running the checks
 
@@ -271,13 +325,16 @@ MUTATION (scope: critical domain)
 
 DOC-GARDENING
   - Scheduled task active (weekly, Monday 9am) — last run 3 days ago, OK
+
+CI
+  - No workflow runs `bash tools/harness/run_all.sh` — propose the one for this forge
 ```
 
 Consolidated multiple-choice question to approve the whole set of proposed actions.
 
 ### If nothing has changed
 
-If every check passes and there is no delta, the agent simply says "Harness OK, nothing to do" and stops. No superfluous tool call.
+If every check passes and there is no delta, the agent simply says "Harness OK, nothing to do" and stops. No superfluous tool call. A missing workflow that should run `bash tools/harness/run_all.sh` is a delta: do not stop with that sentence while `check_*` scripts exist and step 7 has not been applied.
 
 ---
 
@@ -295,6 +352,8 @@ If every check passes and there is no delta, the agent simply says "Harness OK, 
 
 **Keep the trust**. A harness that produces too many false positives will be ignored. If a rule fires false positives over and over, that is a bug in the linter, not in the code. Fix the linter first.
 
+**The gauntlet has to run where the merge happens.** `run_all.sh` on a laptop does not stop a merge request. Step 7 writes the workflow that runs it, and says to require that check, so a failing harness blocks the merge before a person reviews. The skill recommends the setting and does not change it: branch protection is a right on the forge, not a file in the repository.
+
 **Run cost is a design constraint, not a detail**. A check that is right but too slow ends up disabled, which is worse than no check at all — it suggests a protection that no longer exists. For block D in particular: a demanding mutation testing run over 15% of the code that really runs beats a global run the team sets to `continue-on-error` and stops reading.
 
 **Never stack by reflex**. Not every block is justified on every project. An internal utility with no reliability stakes does not need mutation testing; a billing calculation engine needs it more than it needs doc-gardening. When the user enables everything by default, ask about the real criticality before installing.
@@ -306,6 +365,6 @@ If every check passes and there is no delta, the agent simply says "Harness OK, 
 ## Reference
 
 - `references/block-a-invariants.md`, `-b-test-case-bridge`, `-c-doc-gardening`, `-d-mutation` — the detailed procedure for each block. Read only the ones kept at the scoping question: that is the whole point of the split
-- `references/templates.md` — six sections: (1) `invariants.md` and its writing rules, (2) test-case front-matter, (3) a typical mutation threshold entry with its baseline, (4) the scheduled task prompt, (5) the Harness section of `AGENTS.md`, (6) script writing conventions and the golden rule for messages
+- `references/templates.md` — seven sections: (1) `invariants.md` and its writing rules, (2) test-case front-matter, (3) a typical mutation threshold entry with its baseline, (4) the scheduled task prompt, (5) the Harness section of `AGENTS.md`, (6) script writing conventions and the golden rule for messages, (7) the CI workflow for the gauntlet, on GitHub Actions and on GitLab CI
 - `references/harness-starters/` — reference implementations. Contains `README.md` (the contract shared by every script) and `check_test_coverage.py` (block B, complete and generic). Deliberately free of per-stack linters: the skill generates those from the conventions, which ages better than a frozen directory
 - `references/harness-starters/mutation/` — optional. Block D **generates** its wrapper and its config from the detected stack (see `references/block-d-mutation.md`, sections 5.3.a and 5.3.b); this directory only freezes examples already proven internally, never a source of truth. The normalized output contract described in 5.3.b of that file takes precedence over any starter that departs from it.

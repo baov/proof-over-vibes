@@ -147,6 +147,8 @@ Like every entry in `invariants.md`, this one is written in the target project's
 
 ## 5.4 — Integration
 
+Mutation is not part of the gauntlet workflow (SKILL.md, step 7). `run_all.sh` leaves it out, and the required `harness` check must not be this job: a slow check required on the day it is installed is a check the team disables. The jobs below are separate. Do not mark them required.
+
 As with the other blocks, the agent presents the snippet and asks permission before writing.
 
 Two rules specific to this block:
