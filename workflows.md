@@ -13,7 +13,7 @@ Everything below is the chain run by hand. To run it with a team of agents — a
 | `product-strategy` | "what should we build", "frame this brief", "roadmap", "write the PRD" | `docs/product/` (framing, research, vision, roadmap, story map, backlog, PRDs) |
 | `ux-redesign` | "redesign the experience", "rethink this journey", "propose an art direction" | `.plans/<slug>-ux.md` (design document) |
 | `codebase-cartographer` | "document the project" | `docs/business/`, `docs/technical/`, a section in `AGENTS.md` |
-| `codebase-harness` | "set up the guardrails" | `tools/harness/`, `docs/technical/invariants.md` |
+| `codebase-harness` | "set up the guardrails" | `tools/harness/`, `docs/technical/invariants.md`, a CI workflow running the gauntlet |
 | `ai-code-remediation` | "audit this codebase" | `.audit/<project>-<date>.md` + a remediation plan |
 | `systematic-debugging` | "why does this crash" | A proven root cause (no file) |
 | `plan-driven-dev` | "implement", "fix" | `.plans/done/<slug>/plan.md`, `.plans/FEEDBACK.md` |
@@ -111,6 +111,8 @@ codebase-harness
 ```
 
 The order A → B → D → C is mandatory: D targets its scope from the test-cases prioritized by B.
+
+Once a `check_*` script exists, the skill proposes a CI workflow that runs `bash tools/harness/run_all.sh` on the merge request, and recommends requiring that check on the default branch. A red harness then blocks the merge before review. The skill does not change that setting.
 
 **Two weeks in `warn` before switching to `error`.** A blocking linter on existing non-conformant code stops the whole team.
 

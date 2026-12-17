@@ -17,7 +17,7 @@ Conformant to the [Agent Skills specification](https://agentskills.io/specificat
 | [`product-strategy`](skills/product-strategy) | Market watch, vision, roadmap, story map, prioritized backlog of epics and features, PRD of a chosen feature | `docs/product/` |
 | [`ux-redesign`](skills/ux-redesign) | Redesign of a product's experience from an inspection of the live product: diagnosis, three art directions, journey, text wireframes, microcopy, priorities | a design document in `.plans/` |
 | [`codebase-cartographer`](skills/codebase-cartographer) | Maps a project into business + technical documentation (glossary, features, test-cases, ADRs) | `docs/`, a section in `AGENTS.md` |
-| [`codebase-harness`](skills/codebase-harness) | The enforcement layer: executable invariants, test-case bridge, mutation testing, doc-gardening | `tools/harness/`, `docs/technical/invariants.md` |
+| [`codebase-harness`](skills/codebase-harness) | The enforcement layer: executable invariants, test-case bridge, mutation testing, doc-gardening | `tools/harness/`, `docs/technical/invariants.md`, a CI workflow running the gauntlet |
 | [`plan-driven-dev`](skills/plan-driven-dev) | Implementation workflow: validated plan, behavior-driven TDD, invariants inside the loop | `.plans/` |
 | [`acceptance-proof`](skills/acceptance-proof) | Proves each acceptance criterion in the running app: screenshots or captured output as evidence, a proof mark per criterion, GO/NO-GO verdict | `.proofs/` |
 | [`premerge-review`](skills/premerge-review) | Pre-merge review: mechanical gauntlet, then four angles, GO/NO-GO verdict | `.reviews/` |
