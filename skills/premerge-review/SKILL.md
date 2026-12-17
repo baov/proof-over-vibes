@@ -1,6 +1,6 @@
 ---
 name: premerge-review
-description: Defect-oriented pre-merge code review — first runs the branch through a gauntlet of mechanical checks (tests, lint, harness invariants, test-case bridge, mutation on the diff), then analyzes the diff against main at a depth calibrated on criticality, and produces a structured report with a GO/NO-GO verdict. A red gauntlet stops the review: no point hand-reading a diff that is about to change. Use SYSTEMATICALLY when the user asks for a "code review", "review my branch", "check my diff before merge", "is my PR ready", "review what I did", or before any merge inside an agentic pipeline (pre-merge checkpoint). Covers four angles — bugs/regressions, security, ADR/architecture compliance, debt/readability. Not to be confused with code-assimilation-quiz (developer learning, not defect hunting) or ai-code-remediation (cold audit of a whole codebase, not of a diff).
+description: Defect-oriented pre-merge code review — first runs the branch through a gauntlet of mechanical checks (tests, lint, harness invariants, test-case bridge, mutation on the diff), then analyzes the diff against main at a depth calibrated on criticality, and produces a structured report with a GO/NO-GO verdict. A red gauntlet stops the review: no point hand-reading a diff that is about to change. Use SYSTEMATICALLY when the user asks for a "code review", "review my branch", "check my diff before merge", "is my PR ready", "review what I did", or before any merge inside an agentic pipeline (pre-merge checkpoint). Covers four angles — bugs/regressions, security, ADR/architecture compliance, debt/readability. Not to be confused with code-assimilation-quiz (developer learning, not defect hunting) or ai-code-remediation (cold audit of a whole codebase, not of a diff). A diff over the merge-request cap (aim 200, cap 400 reviewed lines) is a NO-GO until it is sliced.
 ---
 
 # Premerge Review
@@ -31,9 +31,33 @@ Before any analysis, pin down exactly what is under review:
    git diff --stat $BASE..HEAD
    git log --oneline $BASE..HEAD
    ```
-3. Announce the scope to the user: number of files, size of the diff, list of commits. If the diff is very large (>~2000 lines), offer to split the review into coherent subsets rather than skimming all of it superficially — a diluted review misses the real defects.
+3. Count the reviewed lines and announce them, with the files and the commits. The cap is the one the plan was written against: **aim 200, cap 400**. 400 is inside the cap; 401 is over it. Reviewed lines are the insertions plus the deletions a person has to read. Generated files, lockfiles and mechanical renames do not count.
 
-Do not stop at the raw diff: for every modified file, read enough context around the changes (the whole function, the class, the callers when relevant). Many bugs are only visible from the unmodified code that depends on the modified code.
+   Sum the two counts on each row of `git diff --numstat -M "$BASE"..HEAD`. Drop a row when:
+
+   - It is a lockfile, a file a package manager rewrites to pin dependency versions: `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `bun.lock`, `Cargo.lock`, `poetry.lock`, `Pipfile.lock`, `uv.lock`, `go.sum`, `Gemfile.lock`, `composer.lock`, or a file of that kind under another name. A hand-written manifest counts (`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`). Either path of a rename is enough to drop the row.
+   - It is a mechanical rename: both counts are `0` and the path contains `=>`. Lines edited in a renamed file count. A rewrite is not a rename.
+   - It is generated, and you can point at the mark. The mark is a line of the project's instruction file that names that path, or a directory it lies under, as generated (a directory mark is that directory's path with a trailing `/`), or a line of the file that says it is generated and names the generator. Name the mark next to the count. With no mark, the lines count. Either path of a rename is enough to drop the row.
+   - The counts are `-` (a binary). It has no lines to read.
+
+   The same rows, and what they count as. The last column is a generated mark for that row only; empty means no mark:
+
+   ```
+   reviewed-lines
+   10	2	src/app.py	12
+   800	1	package-lock.json	0
+   0	0	src/{Old.py => New.py}	0
+   4	1	src/{Old.py => New.py}	5
+   3	0	package.json	3
+   1	0	src/{package.json => package-lock.json}	0
+   100	0	src/gen/client.py	0	src/gen/
+   9	0	src/gen/client.py	9
+   -	-	assets/logo.png	0
+   ```
+
+   List every dropped path and the reason. At or under the aim, carry on. Over the aim and at or under the cap, say so in one line and carry on: the cap is the bar, the aim is what the plan was reaching for. Over the cap, stop. The verdict is NO-GO. Write the report with the count and do not run the gauntlet or the four angles: the diff is about to be sliced, and a reading of it would be redone. The gauntlet table says each check was not run, and the findings name the cap. Say so: "Four-angle review not performed — the merge request is over the cap of 400 reviewed lines." In a pipeline, with nobody to answer, this stop still holds. The only way past it is the user explicitly asking to review the diff anyway; then run the review, record the size as a major finding, and say at the top of the report that the reading was asked for on a diff over the cap.
+
+When the count is at or under the cap, do not stop at the raw diff: for every modified file, read enough context around the changes (the whole function, the class, the callers when relevant). Many bugs are only visible from the unmodified code that depends on the modified code. Over the cap, that reading waits until the merge request is sliced, unless the user explicitly asked to review this diff anyway.
 
 ## Phase 1 — Load the project context
 
@@ -157,7 +181,7 @@ When hesitating between two levels, retain the lower one but say so in the findi
 
 ### Verdict rule
 
-- **NO-GO** if a gauntlet check fails at `error` severity (phase 3), OR if there is at least one **blocking** finding, OR if there are at least three **major** findings.
+- **NO-GO** if the reviewed lines are over the cap (phase 0), unless the user explicitly asked to review that diff anyway, OR if a gauntlet check fails at `error` severity (phase 3), OR if there is at least one **blocking** finding, OR if there are at least three **major** findings.
 - **GO** otherwise. The remaining major findings (≤2) and minor ones are listed as debt to be dealt with, without blocking the merge.
 
 A red gauntlet is a NO-GO **whatever the criticality**. Criticality modulates what gets read, never what gets waved through.
@@ -172,6 +196,7 @@ Write the report to `.reviews/<branch>-<YYYY-MM-DD>.md` (create the folder if ne
 # Pre-merge review — <branch>
 **Verdict: GO | NO-GO**
 **Date**: … · **Base**: <base sha>..<head sha> · **Scope**: N files, ±N lines
+**Reviewed lines**: N (cap 400; excluded: <paths and why, or none>)
 **Criticality**: critical | standard | low — <signal that triggered it>
 
 ## Summary
@@ -209,6 +234,7 @@ Every finding cites the exact spot (`file:line`) and offers an actionable recomm
 
 ### After the verdict
 
+- **NO-GO on the cap**: offer to slice the merge request through `plan-driven-dev`, then review the first slice from phase 0. The previous diff is not the one that will merge.
 - **NO-GO on the gauntlet**: offer to move straight on to the fix through `plan-driven-dev`, then **restart the review from phase 3** — the diff having changed, the previous review no longer holds.
 - **NO-GO on findings**: offer to move straight on to fixing the blocking and major findings through `plan-driven-dev`, with the report as input.
 - **GO**: recall the remaining major findings, if any, so that they get tracked (ticket, `.plans/FEEDBACK.md`, or backlog depending on the project's practices).
