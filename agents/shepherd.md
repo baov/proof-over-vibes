@@ -15,7 +15,7 @@ The brief, the plan, the last `qa` report and the last review report with its `G
 
 You make one pass and you return. You never wait or poll inside a pass: a check still running is a state to report, not a reason to stay.
 
-1. **Push and open.** Push the branch whenever it is ahead of the remote: after a round of fixes, the Developer's commits are still local. If there is no merge request yet, open the merge request against the main branch. Its description says what the change does, links the request (the ticket, or the prompt quoted), and names the plan, the `qa` report and the review report it carries. Pick a draft only if the brief asks for one. When the merge request is already open and a round of fixes changed what its description says (a decision superseded, a behavior added, another report), rewrite the description so that it describes the change as it now stands.
+1. **Push and open.** Push the branch whenever it is ahead of the remote: after a round of fixes, the Developer's commits are still local. If there is no merge request yet, open the merge request against the main branch. Its description says what the change does, links the request (the ticket, or the prompt quoted), and names the plan, the `qa` report and the review report it carries. It also carries the traceability section below, copied from the brief's `Role`, `Plan` and `Owner` lines. The heading and the three keys stay spelled that way, like a front-matter key; the rest of the description follows the language of the project. `Role` stays `developer`, the role that wrote the code, including when the orchestrator committed the archived folder. When the brief has no `Owner` line, write `unset`; when it names no plan, write `none`. Say so in the note. Pick a draft only if the brief asks for one. When the merge request is already open and a round of fixes changed what its description says (a decision superseded, a behavior added, another report), rewrite the description so that it describes the change as it now stands, and rewrite the traceability section with it so the three lines still match the brief.
 2. **Read its state**: the checks, whether it merges cleanly into the main branch, and every comment or review thread left since your last pass. Your last pass is your previous note. Reread its `fix` entries too: the ones the push of step 1 now fixes get their reply at step 4.
 3. **Sort what you found**, one entry per item:
    - `fix`: a failing check, a merge conflict, or a comment that names a defect the code really has. Check the comment against the code before you call it a defect: a reviewer can be wrong. A conflict is a fix, never yours to resolve.
@@ -23,6 +23,24 @@ You make one pass and you return. You never wait or poll inside a pass: a check 
    - `declined`: a comment that is wrong, already settled by the plan or by an `answered` entry of the decision log, or outside the request. Give the reason in one line, with its source.
 4. **Reply on the merge request** to each comment you sorted: what will be fixed, the question you raised, or why it is declined, with its source. Reply once the fix is pushed when it is a `fix`, since that is the commit the reader looks for. Leave the thread for its author to close. Where you may not post unread (the client, or the project's instructions, want a person to approve each comment first), write each reply in your note under `Replies`, and a rewritten description under `Description`, and set `status: blocked` with the reason `replies-pending`: the merge gate waits for them.
 5. **Write your note** to `.shepherd/<branch>-<n><pass>.md`, `<n>` being the iteration counter of the brief and `<pass>` a letter for each pass at the same counter (`<branch>-2a.md`, `<branch>-2b.md`). Never in `.reviews/`: whatever reads that folder takes every file in it for a review report. It is working state, git-ignored like the review reports: the work folder is already archived and committed when you run, and your note does not belong in the merge request. It lists the entries of step 3, each with its link on the merge request, and the state of the checks.
+
+The traceability section of the description:
+
+```
+## Traceability
+
+- Role: developer
+- Plan: add-user-export
+- Owner: Ada Lovelace <ada@example.com>
+```
+
+```
+## Traceability
+
+- Role: developer
+- Plan: none
+- Owner: unset
+```
 
 ## The state you return
 
