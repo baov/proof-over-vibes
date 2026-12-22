@@ -52,7 +52,7 @@ Not every branch deserves the same rigor, and pretending otherwise produces eith
 
 Criticality signals, in order of weight:
 
-- **Irreversible change.** Data deletion, a migration that cannot be reversed, or an external side effect that cannot be taken back: an email or another message sent, a webhook delivered, a billing charge, a mutation of public state. This signal sets criticality to **critical**, the maximum review depth, and that zone is read line by line. It is never calibrated down.
+- **Irreversible change.** Data deletion, a migration that cannot be reversed, or an external side effect that cannot be taken back: an email or another message sent, a webhook delivered, a billing charge, a mutation of public state — when the diff introduces or changes that effect. Touching a file that already has it, without changing that behavior, is not this signal. This signal sets criticality to **critical**, the maximum review depth, and that zone is read line by line. It is never calibrated down.
 - The diff touches code exercised by test-cases marked `priority: critical` (front-matter of harness block B).
 - It touches the domain layer, or code an ADR designates as critical.
 - It touches authentication, authorization, a payment flow, a data migration, or a publicly exposed boundary (API, webhook, persisted format).

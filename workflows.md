@@ -168,4 +168,4 @@ Three skills modulate their depth on **criticality**: `systematic-debugging`, `p
 
 Criticality modulates what gets looked at and how deeply. It never moves a blocking threshold: a red gauntlet stays a NO-GO.
 
-For `premerge-review` the reading is risk-based. The acceptance proof and the tests come first. Line-by-line reading stays on the critical zones, and an irreversible change is one of them, at maximum review depth. A low-risk change is not read line by line in full. Security, authentication, authorization, payment and data integrity never drop below standard depth.
+For `premerge-review` the reading is risk-based. The acceptance proof and the tests come first. Line-by-line reading stays on the critical zones, and an irreversible change is one of them, at maximum review depth. The signal is an effect the diff introduces or changes, not a file that already has it. A low-risk change is not read line by line in full. Security, authentication, authorization, payment and data integrity never drop below standard depth.

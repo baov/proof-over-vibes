@@ -29,6 +29,8 @@ class PremergeReviewDoctrineTest(unittest.TestCase):
 
     def test_irreversible_changes_are_read_at_maximum_depth(self):
         self.assertIn("maximum review depth", self.skill)
+        self.assertIn("introduces or changes", self.skill)
+        self.assertIn("without changing that behavior", self.skill)
         for phrase in (
             "Data deletion",
             "cannot be reversed",
@@ -76,7 +78,7 @@ class PremergeReviewDoctrineTest(unittest.TestCase):
         self.assertIn("acceptance proof", self.reviewer)
         self.assertIn("irreversible", self.reviewer)
         self.assertIn("data integrity", self.reviewer)
-        self.assertNotIn("functional", self.reviewer)
+        self.assertIn("introduces or changes", self.reviewer)
 
     def test_changelog_records_the_change_under_unreleased(self):
         self.assertIn("Risk-based pre-merge review", self.unreleased)
