@@ -89,6 +89,8 @@ For GitLab, the same script body in a job whose rule is `if: $CI_PIPELINE_SOURCE
 
 **Show the file to the user and ask permission before writing it**, as with the other blocks. The issue title and anything else the job says out loud are written in the target project's language.
 
+This schedule is not the gauntlet workflow (SKILL.md, step 7). Keep them apart: the schedule reports drift on its cadence, the workflow blocks a merge request. Do not point this job at `run_all.sh`. The loop above already skips it, because running it here would report every check twice.
+
 ## 6.4 — Interpretation (optional, depends on the host)
 
 If the host exposes a scheduler able to launch an agent, additionally propose a scheduled task carrying this prompt:

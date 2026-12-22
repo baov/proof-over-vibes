@@ -69,10 +69,12 @@ used once, in one file, does not need an entry.
 | hand-off | handover, relay, transfer | A role passing its result to the next through a file |
 | merge gate | CI merge, merge check, release gate | The last step before the merge, outside the agents: a CI, or a person where there is none |
 | merge request | pull request, PR | The change open on the platform that hosts the repository; MR once it is spelled out. "pull request" appears only in parentheses, for a reader who knows only that word |
+| reviewed lines | diff size, LOC, line budget | Insertions plus deletions a person must read in one merge request: aim 200, cap 400. 400 is inside the cap; 401 is over it. Generated files, lockfiles, mechanical renames, `.plans/` and `.metrics/` do not count. |
 | escalation | handover to a human, bubble-up | A run stopping to call a person |
 | iteration | cycle, round, loop turn | One Developer round started by a NO-GO from the QA role or the Reviewer, or by a fix the Shepherd found on the merge request, counted toward the one limit of 5 |
 | TL;DR | abstract, executive summary, digest | The two-to-four-line block that opens a long generated document. A report whose template already opens with a `Summary` section keeps it: that section is its TL;DR |
 | diagram | schema, chart, figure | A Mermaid drawing in a generated document, kept for structure, flow or dependencies |
+| declined | rejection, dismissal | A comment `merge-follow-through` sorts aside. The note tags it `declined` and carries the reason and the source. A trigger may call that an argued refusal; the tag stays `declined`. |
 
 ## Front-matter contract
 
@@ -104,7 +106,9 @@ verdict: GO                # the Reviewer only: GO | NO-GO
 proof: GO                  # the QA role only: GO | NO-GO | not-applicable
 structure: decided         # the Architect only: unchanged | decided | escalated
 recommended_direction: editorial   # the UX Designer only: the art direction it recommends
-merge_request: ready       # the Shepherd only: ready | waiting | feedback | merged | closed | not-applicable
+merge_request: ready       # the Shepherd, via merge-follow-through: ready | waiting | feedback | merged | closed | not-applicable
+reviewed_lines: 180        # the Planner only: reviewed lines of the largest slice
+slices: 1                  # the Planner only: how many sequential merge requests the plan is
 reasons: []
 severity: major            # blocking | major | minor
 ```
