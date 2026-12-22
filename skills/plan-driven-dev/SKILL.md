@@ -52,7 +52,7 @@ Always in this order:
 
 **In parallel with all of the above**: read `.plans/FEEDBACK.md` if it exists. That file holds the lessons accumulated from previous tasks (project conventions, traps already hit, durable principles). **Apply those lessons** in everything that follows.
 
-If `.plans/` does not exist yet, create the folder now (along with its `in-progress/`, `done/` and `aborted/` subfolders), and add `.plans/in-progress/` to the project's `.gitignore` if it is not there: work in progress stays out of the repository, while `done/` and `FEEDBACK.md` are versioned. `aborted/` stays local until the user decides to commit it.
+If `.plans/` does not exist yet, create the folder now (along with its `in-progress/`, `done/` and `aborted/` subfolders). Do not edit `.gitignore` in this checkout yet: `isolated-worktree` refuses `prepare` when a tracked file is modified. After the worktree exists, add `.plans/in-progress/` to `.gitignore` in that worktree if it is not there. Work in progress stays out of the repository, while `done/` and `FEEDBACK.md` are versioned. `aborted/` stays local until the user decides to commit it. The plan file stays in this checkout: the worktree is a clean branch and does not contain git-ignored files.
 
 ---
 
@@ -176,7 +176,7 @@ Important note: an agent cannot switch models by itself. It is up to the user to
 
 A **behavior-driven TDD** approach (tests exercise what the code does, not how — they must survive a refactoring).
 
-**Before any of that, apply `isolated-worktree`.** This announcement covers it. From the project root, run its `scripts/baseline.sh prepare --branch <slug>` (`<slug>` is the plan's, or the brief's when there is no plan). The script creates a dedicated branch in a worktree only when no tracked file is modified, the tests exit 0, and the gauntlet passes or is absent (a warn exit of 2 still creates the worktree). Untracked files do not block it. The TDD loop runs in the worktree it prints. A non-zero exit stops this step: do not write the test in the checkout you started from, and do not create the worktree by hand. No git repository, or no test command, is degraded mode: the script says so, and the same stop applies. Do not remove the worktree in this step. Cleanup runs after the merge.
+**Before any of that, apply `isolated-worktree`.** This announcement covers it. From the project root, run its `scripts/baseline.sh prepare --branch <slug>` (`<slug>` is the plan's, or the brief's when there is no plan). The script creates a dedicated branch in a worktree only when no tracked file is modified, the tests exit 0, and the gauntlet passes or is absent (a warn exit of 2 still creates the worktree). Untracked files do not block it. The same branch prepared again reuses that worktree. The TDD loop runs in the worktree it prints. Read the plan from `.plans/in-progress/<slug>/plan.md` in the checkout you started from. A non-zero exit stops this step: do not write the test in the checkout you started from, and do not create the worktree by hand. No git repository, or no test command, is degraded mode: the script says so, and the same stop applies. Do not remove the worktree in this step. Cleanup runs after the merge.
 
 **Before writing the first test, read the `behavior-driven-testing` skill and apply its doctrine** (test boundary, naming, assertions, use of mocks). The test boundaries are already fixed per behavior in section 4 of the plan — write each test at the stated boundary, not class by class.
 
@@ -235,7 +235,7 @@ Do not remove the worktree in this closing: the branch is not merged yet. `isola
    - All boxes `[x]`? If a step was not followed properly → explain it in section 8 (Deviations).
 
 2. **Run the full suite, then the gauntlet**
-   - The whole project's tests (`npm test`, `pytest`, `cargo test`, etc.)
+   - The whole project's tests (`npm test`, `pytest`, `cargo test`, etc.), run in the worktree
    - Linter (`eslint`, `ruff`, etc.)
    - Typecheck (`tsc --noEmit`, `mypy`, etc.)
    - If the project has a harness: **all** the invariants (`bash tools/harness/run_all.sh`), not just the ones the task touched — a change can break a rule on a file everyone thought was out of scope — then the test-case bridge (`check_test_coverage.*`)

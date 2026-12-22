@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Verify a green start, then create or remove one worktree.
+# Verify a green start, then create or remove a worktree.
 #
 # prepare  Refuse tracked modifications, run the project's tests and the
-#          gauntlet, and create a dedicated branch in a worktree.
+#          gauntlet, and create a dedicated branch in a worktree. The same
+#          branch, prepared again, reuses the worktree already there.
 # cleanup  Remove that worktree only after its branch is merged into the
-#          branch the session started from.
+#          branch the session started from. A squash counts when merging the
+#          branch into that start branch would change nothing.
 #
 # Exit codes:
 #   0  worktree created, or removed
@@ -44,6 +46,45 @@ record_get() {
   local key="$1" line
   line=$(grep "^${key} " "$RECORD" 2>/dev/null | head -n 1 || true)
   printf '%s' "${line#"$key "}"
+}
+
+# Branch names may contain slashes. Encode those, and the escape itself.
+record_name() {
+  local branch="$1"
+  branch=${branch//%/%25}
+  branch=${branch//\//%2F}
+  printf '%s' "$branch"
+}
+
+record_path() {
+  printf '%s/%s' "$RECORD_DIR" "$(record_name "$1")"
+}
+
+list_records() {
+  local file
+  [ -d "$RECORD_DIR" ] || return 0
+  for file in "$RECORD_DIR"/*; do
+    [ -f "$file" ] || continue
+    printf '%s\n' "$file"
+  done
+}
+
+# 0 when the branch is an ancestor of base, or when merging it into base
+# would leave base's tree unchanged. That second case is a squash, or a
+# merge whose commits were rewritten, with every change already in base.
+branch_contained() {
+  local branch="$1" base="$2" base_tree merged status
+  if git merge-base --is-ancestor "$branch" "$base"; then
+    return 0
+  fi
+  base_tree=$(git rev-parse "$base^{tree}")
+  set +e
+  merged=$(git merge-tree --write-tree "$base" "$branch")
+  status=$?
+  set -e
+  [ "$status" -eq 0 ] || return 1
+  merged=${merged%%$'\n'*}
+  [ "$merged" = "$base_tree" ]
 }
 
 # 0 when a tracked file is modified, staged, deleted or renamed. Untracked
@@ -242,12 +283,23 @@ prepare() {
   git rev-parse --verify HEAD >/dev/null 2>&1 \
     || die 4 "the repository has no commit yet; worktree not created"
 
-  RECORD="$(common_dir)/isolated-worktree"
+  RECORD_DIR="$(common_dir)/isolated-worktree"
+  RECORD=$(record_path "$branch")
   if [ -f "$RECORD" ]; then
     dest=$(record_get path)
-    if [ -n "$dest" ] && [ -d "$dest" ]; then
-      die 4 "a worktree is already prepared; worktree not created"
+    if [ -z "$dest" ] || [ ! -d "$dest" ]; then
+      die 4 "recorded worktree is gone; worktree not created"
     fi
+    if [ "$(git -C "$dest" branch --show-current)" != "$branch" ]; then
+      die 4 "recorded worktree is not on ${branch}; worktree not created"
+    fi
+    refuse_if_tracked_dirty "$root" "not created"
+    run_tests
+    run_gauntlet
+    refuse_if_tracked_dirty "$root" "not created"
+    say "worktree reused: ${dest}"
+    say "branch: ${branch}"
+    return 0
   fi
 
   refuse_if_tracked_dirty "$root" "not created"
@@ -265,7 +317,7 @@ prepare() {
   if [ -e "$dest" ]; then
     die 4 "worktree path already exists; worktree not created"
   fi
-  mkdir -p "$(dirname "$dest")"
+  mkdir -p "$(dirname "$dest")" "$RECORD_DIR"
   if ! git worktree add -b "$branch" "$dest" HEAD >/dev/null; then
     die 4 "git could not create the worktree; worktree not created"
   fi
@@ -295,11 +347,38 @@ EOF
 }
 
 cleanup() {
-  local path branch base start tip main
+  local path branch="" base start tip main records count
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --branch)
+        [ $# -ge 2 ] || die 4 "a branch name is required"
+        branch="$2"
+        shift 2
+        ;;
+      *)
+        die 4 "unknown argument; worktree left in place"
+        ;;
+    esac
+  done
+
   git rev-parse --show-toplevel >/dev/null 2>&1 \
     || die 4 "not a git repository; worktree left in place"
   cd "$(git rev-parse --show-toplevel)"
-  RECORD="$(common_dir)/isolated-worktree"
+  RECORD_DIR="$(common_dir)/isolated-worktree"
+  if [ -z "$branch" ]; then
+    records=$(list_records)
+    count=$(printf '%s\n' "$records" | grep -c . || true)
+    if [ "$count" -eq 0 ]; then
+      die 5 "no worktree recorded; worktree left in place"
+    fi
+    if [ "$count" -gt 1 ]; then
+      die 5 "several worktrees are recorded; pass --branch; worktree left in place"
+    fi
+    RECORD=$records
+    branch=$(record_get branch)
+  else
+    RECORD=$(record_path "$branch")
+  fi
   [ -f "$RECORD" ] || die 5 "no worktree recorded; worktree left in place"
 
   path=$(record_get path)
@@ -322,7 +401,7 @@ cleanup() {
   if [ "$tip" = "$start" ]; then
     die 5 "branch ${branch} has no commits past the start; worktree left in place"
   fi
-  if ! git merge-base --is-ancestor "$branch" "$base"; then
+  if ! branch_contained "$branch" "$base"; then
     die 5 "branch ${branch} is not merged into ${base}; worktree left in place"
   fi
 
@@ -331,10 +410,15 @@ cleanup() {
   if ! git worktree remove "$path"; then
     die 5 "git could not remove the worktree; worktree left in place"
   fi
-  if ! git branch -d "$branch" >/dev/null; then
-    die 5 "branch ${branch} could not be deleted; the worktree is already gone"
+  # -d refuses a squash: the commits are not ancestors. The content check
+  # above already showed the branch adds nothing base does not have.
+  if ! git branch -d "$branch" >/dev/null 2>&1; then
+    if ! git branch -D "$branch" >/dev/null; then
+      die 5 "branch ${branch} could not be deleted; the worktree is already gone"
+    fi
   fi
   rm -f "$RECORD"
+  rmdir "$RECORD_DIR" 2>/dev/null || true
   parent=$(dirname "$path")
   rmdir "$parent" 2>/dev/null || true
   rmdir "$(dirname "$parent")" 2>/dev/null || true

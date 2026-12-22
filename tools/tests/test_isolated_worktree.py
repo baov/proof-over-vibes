@@ -224,15 +224,32 @@ class BaselineTest(unittest.TestCase):
 
     # --- prepare: git refuses before a worktree exists ----------------------
 
-    def test_second_prepare_refuses(self):
+    def test_prepare_reuses_the_worktree_of_the_same_branch(self):
+        """A second pass of the same story continues in the worktree already there."""
+        root = self.make_repo(makefile=0)
+        first = baseline(root, "prepare", "--branch", "add-export")
+        self.assert_code(first, 0)
+        worktree = worktree_dir(root, "add-export")
+        (worktree / "notes-from-the-pass.txt").write_text("keep\n")
+        second = baseline(root, "prepare", "--branch", "add-export")
+        self.assert_code(second, 0)
+        self.assertIn("worktree reused", second.stdout)
+        self.assertIn(str(worktree), second.stdout)
+        self.assertTrue((worktree / "notes-from-the-pass.txt").is_file())
+        self.assertEqual(
+            git(worktree, "branch", "--show-current").stdout.strip(),
+            "add-export",
+        )
+
+    def test_another_branch_gets_its_own_worktree(self):
+        """One record per branch: a story that does not wait can start beside another."""
         root = self.make_repo(makefile=0)
         first = baseline(root, "prepare", "--branch", "add-export")
         self.assert_code(first, 0)
         second = baseline(root, "prepare", "--branch", "other-export")
-        self.assert_code(second, 4)
-        self.assertIn("already prepared", second.stderr)
-        self.assert_no_worktree(root, "other-export")
+        self.assert_code(second, 0)
         self.assertTrue(worktree_dir(root, "add-export").is_dir())
+        self.assertTrue(worktree_dir(root, "other-export").is_dir())
 
     def test_existing_branch_name_refuses_before_tests(self):
         root = self.make_repo(makefile=0)
@@ -315,6 +332,56 @@ class BaselineTest(unittest.TestCase):
         self.assertIn("not merged", result.stderr)
         self.assertTrue(worktree.is_dir())
         self.assertIn("add-export", git(root, "branch").stdout)
+
+    def test_cleanup_after_a_squash_merge_removes_the_worktree(self):
+        """A squash does not make the branch an ancestor. The content check does."""
+        root = self.make_repo(makefile=0)
+        worktree = self._prepare(root)
+        self._commit_in_worktree(worktree)
+        (worktree / "second.txt").write_text("second\n")
+        git(worktree, "add", "second.txt")
+        git(worktree, "commit", "-m", "second")
+        git(root, "merge", "--squash", "add-export")
+        git(root, "commit", "-m", "squash add-export")
+        (root / "later.txt").write_text("later\n")
+        git(root, "add", "later.txt")
+        git(root, "commit", "-m", "main moved on")
+        self.assertNotEqual(
+            git(root, "merge-base", "--is-ancestor", "add-export", "main", check=False).returncode,
+            0,
+        )
+        result = baseline(root, "cleanup", "--branch", "add-export")
+        self.assert_code(result, 0)
+        self.assertFalse(worktree.exists())
+        self.assertEqual(git(root, "branch", "--list", "add-export").stdout.strip(), "")
+        nxt = baseline(root, "prepare", "--branch", "next-story")
+        self.assert_code(nxt, 0)
+        self.assertTrue(worktree_dir(root, "next-story").is_dir())
+
+    def test_cleanup_refuses_a_partial_squash(self):
+        root = self.make_repo(makefile=0)
+        worktree = self._prepare(root)
+        self._commit_in_worktree(worktree)
+        (worktree / "second.txt").write_text("second\n")
+        git(worktree, "add", "second.txt")
+        git(worktree, "commit", "-m", "second")
+        (root / "added.txt").write_text("added\n")
+        git(root, "add", "added.txt")
+        git(root, "commit", "-m", "only the first commit")
+        result = baseline(root, "cleanup", "--branch", "add-export")
+        self.assert_code(result, 5)
+        self.assertIn("not merged", result.stderr)
+        self.assertTrue(worktree.is_dir())
+
+    def test_cleanup_without_a_branch_refuses_when_two_worktrees_are_open(self):
+        root = self.make_repo(makefile=0)
+        self._prepare(root, "add-export")
+        self._prepare(root, "other-export")
+        result = baseline(root, "cleanup")
+        self.assert_code(result, 5)
+        self.assertIn("--branch", result.stderr)
+        self.assertTrue(worktree_dir(root, "add-export").is_dir())
+        self.assertTrue(worktree_dir(root, "other-export").is_dir())
 
     def test_cleanup_refuses_when_the_worktree_has_tracked_changes(self):
         root = self.make_repo(makefile=0)

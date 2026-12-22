@@ -41,7 +41,7 @@ flowchart TD
   gauntlet -->|any other exit| stop2
   create --> work[Implement in the worktree]
   work --> gate[Merge, outside this skill]
-  gate --> clean{Branch contained in the start branch, and not still at the start commit?}
+  gate --> clean{Branch merged into the start branch, and not still at the start commit?}
   clean -->|no| stay[Exit 5. Worktree stays]
   clean -->|yes| remove[Remove the worktree and the branch]
 ```
@@ -52,15 +52,17 @@ Tests must exit 0. The gauntlet is `bash tools/harness/run_all.sh` when that fil
 
 The worktree is a sibling of the repository: `<parent>/<repository name>.worktrees/<branch>`. It sits outside the checkout, so the script does not edit `.gitignore`. The starting checkout stays on its branch. Do the TDD loop in the printed path.
 
-The script records the path, the branch, the start branch and the start commit in the git directory. Cleanup reads that record.
+The script records the path, the branch, the start branch and the start commit in the git directory, one record per branch. Cleanup reads that record. A second `prepare` for the same branch reuses the worktree and prints its path again. Another branch gets its own worktree.
+
+The work folder (`.plans/in-progress/<slug>/`) stays in the checkout the session started from. It is git-ignored, so the worktree does not contain it. Read the plan from that folder. Write code, run tests, and commit in the worktree. Do not edit `.gitignore` in the starting checkout before `prepare`: that edit is a tracked modification, and the script refuses it. Add the ignore lines in the worktree after it exists.
 
 | Exit | Meaning | What you do |
 |---|---|---|
-| 0 | Worktree created, or removed | Continue in the printed path, or stop if this was cleanup |
+| 0 | Worktree created, reused, or removed | Continue in the printed path, or stop if this was cleanup |
 | 1 | Tracked files are modified | Stop. Do not create a worktree. Do not clean the tree yourself |
 | 2 | Tests or the gauntlet failed | Stop. The start is red. Do not implement on it |
 | 3 | No test command found | Stop and say so. Degraded mode: the start was not verified |
-| 4 | Not a git repository, detached HEAD, bad or existing branch, or a worktree already prepared | Stop and quote the line. Degraded mode when there is no git repository: do not pretend the checkout is isolated |
+| 4 | Not a git repository, detached HEAD, bad branch, a branch that exists without a record, or a recorded worktree that is gone | Stop and quote the line. Degraded mode when there is no git repository: do not pretend the checkout is isolated |
 | 5 | Cleanup refused | Leave the worktree. Quote the line |
 
 A non-zero exit stops `plan-driven-dev` step 5. Do not write the first test in the checkout you started from, and do not create the worktree by hand.
@@ -81,18 +83,16 @@ Anything else exits 3. Add a `test` target the script can see, then run it again
 This step is not step 6 of `plan-driven-dev`, and it is not the Developer's hand-off. The branch is not merged yet at either of those moments. Run cleanup once the start branch contains the dedicated branch:
 
 ```bash
-bash /path/to/isolated-worktree/scripts/baseline.sh cleanup
+bash /path/to/isolated-worktree/scripts/baseline.sh cleanup --branch <slug>
 ```
 
-You can run it from either checkout. The script removes the worktree only when all of these hold:
+`--branch` can be left out when only one worktree is recorded. With two or more, the script refuses until the branch is named. You can run it from either checkout. The script removes the worktree only when all of these hold:
 
 - the worktree has no tracked modification and no untracked file
 - the branch has commits of its own (it is not still at the start commit)
-- those commits are contained in the branch the session started from
+- the branch is merged into the branch the session started from: its commits are contained there, or merging it into that branch would change nothing
 
-It then deletes the branch with a delete that itself refuses an unmerged branch. A second cleanup exits 5 because the record is gone.
-
-A squash merge does not contain the branch's commits. Cleanup refuses, and that is the result. Tell the person. Do not remove the worktree yourself to get past the refusal.
+The last case is a squash merge. The branch tip is not an ancestor, and the content is already in the start branch. A partial squash still refuses. After that check, the script deletes the branch. A second cleanup exits 5 because the record is gone.
 
 Ignored files do not count as untracked. A scratch file that is not ignored blocks cleanup until someone moves it.
 
@@ -107,3 +107,4 @@ Nothing here reads `agents/`. A session that only has the skills runs the same s
 - Treat a previous green run as the starting state. The script runs the tests now.
 - Remove the worktree before the branch is merged, or because the tree looks easy to delete.
 - Add a flag the script does not have. There is no skip and no force.
+- Pass a test command of your own when the script exits 3. Add a test target it can see, then run it again.
