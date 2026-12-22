@@ -3,7 +3,8 @@
 #
 # prepare  Refuse tracked modifications, run the project's tests and the
 #          gauntlet, and create a dedicated branch in a worktree. The same
-#          branch, prepared again, reuses the worktree already there.
+#          branch, prepared again, reuses the worktree already there and
+#          checks nothing: a round of fixes starts from unfinished work.
 # cleanup  Remove that worktree only after its branch is merged into the
 #          branch the session started from. A squash counts when merging the
 #          branch into that start branch would change nothing.
@@ -12,7 +13,6 @@
 #   0  worktree created, or removed
 #   1  tracked files are modified; nothing was created or removed
 #   2  tests or the gauntlet failed; worktree not created
-#   3  no test command found; worktree not created
 #   4  not a git repository, or git refused (usage, detached HEAD, name, path)
 #   5  cleanup refused; the worktree is left in place
 #
@@ -221,7 +221,8 @@ joined() {
 run_tests() {
   local status shown
   if ! choose_tests; then
-    die 3 "no test command found; worktree not created"
+    say "no test command found; the start is not verified"
+    return 0
   fi
   shown=$(joined "${TEST_ARGV[@]}")
   set +e
@@ -293,10 +294,6 @@ prepare() {
     if [ "$(git -C "$dest" branch --show-current)" != "$branch" ]; then
       die 4 "recorded worktree is not on ${branch}; worktree not created"
     fi
-    refuse_if_tracked_dirty "$root" "not created"
-    run_tests
-    run_gauntlet
-    refuse_if_tracked_dirty "$root" "not created"
     say "worktree reused: ${dest}"
     say "branch: ${branch}"
     return 0

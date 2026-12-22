@@ -200,13 +200,12 @@ class BaselineTest(unittest.TestCase):
         )
         self.assertIn(str(worktree), result.stdout)
 
-    def test_no_test_command_refuses(self):
+    def test_no_test_command_is_stated_and_prepares(self):
         root = self.make_repo()
         result = baseline(root, "prepare", "--branch", "add-export")
-        self.assert_code(result, 3)
-        self.assertIn("no test command found", result.stderr)
-        self.assertIn("worktree not created", result.stderr)
-        self.assert_no_worktree(root, "add-export")
+        self.assert_code(result, 0)
+        self.assertIn("the start is not verified", result.stdout)
+        self.assertTrue(worktree_dir(root, "add-export").is_dir())
 
     def test_makefile_wins_over_a_passing_unittest_suite(self):
         root = self.make_repo(makefile=1, python_tests=True)
@@ -240,6 +239,21 @@ class BaselineTest(unittest.TestCase):
             git(worktree, "branch", "--show-current").stdout.strip(),
             "add-export",
         )
+
+    def test_a_later_round_checks_nothing(self):
+        """Unfinished work in the worktree, or an edit at the start, is no stop."""
+        root = self.make_repo(makefile=0)
+        self.assert_code(baseline(root, "prepare", "--branch", "add-export"), 0)
+        worktree = worktree_dir(root, "add-export")
+        (worktree / "README.md").write_text("in progress\n")
+        (root / "README.md").write_text("edited\n")
+        (root / "tests-ran").unlink()
+        for cwd in (root, worktree):
+            again = baseline(cwd, "prepare", "--branch", "add-export")
+            self.assert_code(again, 0)
+            self.assertIn(str(worktree), again.stdout)
+        self.assertFalse((root / "tests-ran").exists())
+        self.assertEqual((worktree / "README.md").read_text(), "in progress\n")
 
     def test_another_branch_gets_its_own_worktree(self):
         """One record per branch: a story that does not wait can start beside another."""

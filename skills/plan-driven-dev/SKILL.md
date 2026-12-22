@@ -176,7 +176,7 @@ Important note: an agent cannot switch models by itself. It is up to the user to
 
 A **behavior-driven TDD** approach (tests exercise what the code does, not how — they must survive a refactoring).
 
-**Before any of that, apply `isolated-worktree`.** This announcement covers it. From the project root, run its `scripts/baseline.sh prepare --branch <slug>` (`<slug>` is the plan's, or the brief's when there is no plan). The script creates a dedicated branch in a worktree only when no tracked file is modified, the tests exit 0, and the gauntlet passes or is absent (a warn exit of 2 still creates the worktree). Untracked files do not block it. The same branch prepared again reuses that worktree. The TDD loop runs in the worktree it prints. Read the plan from `.plans/in-progress/<slug>/plan.md` in the checkout you started from. A non-zero exit stops this step: do not write the test in the checkout you started from, and do not create the worktree by hand. No git repository, or no test command, is degraded mode: the script says so, and the same stop applies. Do not remove the worktree in this step. Cleanup runs after the merge.
+**Before any of that, apply `isolated-worktree`.** This announcement covers it. From the project root, run its `scripts/baseline.sh prepare --branch <slug>` (`<slug>` is the plan's, or the brief's when there is no plan). The script creates a dedicated branch in a worktree only when no tracked file is modified, the tests exit 0 or no test command is recognized, and the gauntlet passes or is absent (a warn exit of 2 still creates the worktree). Untracked files do not block it. The same branch prepared again reuses that worktree. The TDD loop runs in the worktree it prints. Read the plan from `.plans/in-progress/<slug>/plan.md` in the checkout you started from. A non-zero exit stops this step: do not write the test in the checkout you started from, and do not create the worktree by hand. No git repository is a stop too. No test command is degraded mode: say that the start is not verified, and go on. Do not remove the worktree in this step. Cleanup runs after the merge.
 
 **Before writing the first test, read the `behavior-driven-testing` skill and apply its doctrine** (test boundary, naming, assertions, use of mocks). The test boundaries are already fixed per behavior in section 4 of the plan — write each test at the stated boundary, not class by class.
 
@@ -272,7 +272,7 @@ Do not remove the worktree in this closing: the branch is not merged yet. `isola
 6. **Final validation and moving the plan**
    - Update the status in section 1: `done` or `aborted`
    - Once the user gives final validation:
-     - If the task was carried through → move the work folder to `.plans/done/<slug>/` in the checkout you started from, copy that folder into the worktree, and commit it there if this session commits
+     - If the task was carried through → move the work folder to `.plans/done/<slug>/` in the worktree, with no copy left in the checkout you started from, and commit it there if this session commits
      - If it was abandoned → move it to `.plans/aborted/<slug>/`
      - If another role already archived the folder (the Orchestrator does at the end of a run), leave it where it is.
    - Confirm to the user: *"Plan archived in `.plans/done/<slug>/`."*

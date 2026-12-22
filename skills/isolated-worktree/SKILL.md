@@ -35,7 +35,7 @@ flowchart TD
   dirty -->|yes| stop1[Exit 1. No worktree]
   dirty -->|no| tests[Run the tests]
   tests -->|not exit 0| stop2[Exit 2. No worktree]
-  tests -->|exit 0| gauntlet{tools/harness/run_all.sh present?}
+  tests -->|exit 0, or no test command| gauntlet{tools/harness/run_all.sh present?}
   gauntlet -->|no| create[Create the branch and the worktree]
   gauntlet -->|exit 0 or 2| create
   gauntlet -->|any other exit| stop2
@@ -52,16 +52,15 @@ Tests must exit 0. The gauntlet is `bash tools/harness/run_all.sh` when that fil
 
 The worktree is a sibling of the repository: `<parent>/<repository name>.worktrees/<branch>`. It sits outside the checkout, so the script does not edit `.gitignore`. The starting checkout stays on its branch. Do the TDD loop in the printed path.
 
-The script records the path, the branch, the start branch and the start commit in the git directory, one record per branch. Cleanup reads that record. A second `prepare` for the same branch reuses the worktree and prints its path again. Another branch gets its own worktree.
+The script records the path, the branch, the start branch and the start commit in the git directory, one record per branch. Cleanup reads that record. A second `prepare` for the same branch reuses the worktree and prints its path again, with no check: the work in it may be unfinished, and the green start was checked when it was created. Another branch gets its own worktree.
 
-The work folder (`.plans/in-progress/<slug>/`) stays in the checkout the session started from. It is git-ignored, so the worktree does not contain it. Read the plan from that folder. Write code, run tests, and commit in the worktree. Do not edit `.gitignore` in the starting checkout before `prepare`: that edit is a tracked modification, and the script refuses it. Add the ignore lines in the worktree after it exists. A file that must ship with the change, the archived plan or the metrics, is copied into the worktree and committed there.
+The work folder (`.plans/in-progress/<slug>/`) stays in the checkout the session started from. It is git-ignored, so the worktree does not contain it. Read the plan from that folder. Write code, run tests, and commit in the worktree. Do not edit `.gitignore` in the starting checkout before `prepare`: that edit is a tracked modification, and the script refuses it. Add the ignore lines in the worktree after it exists. `.reviews/` and `.shepherd/` stay in the starting checkout too: removing a worktree deletes its ignored files. The archived plan ships with the change, so it moves into the worktree and is committed there. Do not leave a copy in the starting checkout: git refuses to bring the merge in over it. The metrics are written in the worktree.
 
 | Exit | Meaning | What you do |
 |---|---|---|
 | 0 | Worktree created, reused, or removed | Continue in the printed path, or stop if this was cleanup |
 | 1 | Tracked files are modified | Stop. Do not create a worktree. Do not clean the tree yourself |
 | 2 | Tests or the gauntlet failed | Stop. The start is red. Do not implement on it |
-| 3 | No test command found | Stop and say so. Degraded mode: the start was not verified |
 | 4 | Not a git repository, detached HEAD, bad branch, a branch that exists without a record, or a recorded worktree that is gone | Stop and quote the line. Degraded mode when there is no git repository: do not pretend the checkout is isolated |
 | 5 | Cleanup refused | Leave the worktree. Quote the line |
 
@@ -76,7 +75,7 @@ The script picks the first match. It does not take a command from you, so a pass
 3. The makefile `make` would read (`GNUmakefile`, then `makefile`, then `Makefile`). If that file has a `test` target, run `make test`. If it exists without one, keep looking.
 4. pytest configuration, then `tests/test_*.py` or `test/test_*.py` via `python3 -m unittest discover`
 
-Anything else exits 3. Add a `test` target the script can see, then run it again. Do not pass a command of your own.
+Anything else is degraded mode: the script says that the start is not verified and still creates the worktree. Repeat that line to the user, and do not call the start green. To have it verified, add a `test` target the script can see before you prepare. Do not pass a command of your own.
 
 ## Cleanup, after the merge
 
@@ -107,4 +106,4 @@ Nothing here reads `agents/`. A session that only has the skills runs the same s
 - Treat a previous green run as the starting state. The script runs the tests now.
 - Remove the worktree before the branch is merged, or because the tree looks easy to delete.
 - Add a flag the script does not have. There is no skip and no force.
-- Pass a test command of your own when the script exits 3. Add a test target it can see, then run it again.
+- Pass a test command of your own when the script finds none. Add a test target it can see, or say that the start is not verified.
