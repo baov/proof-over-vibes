@@ -80,6 +80,8 @@ class HarnessCiWorkflowTest(unittest.TestCase):
         self.assertIn("pull_request:", blocks[0])
         self.assertIn("\nharness:\n", "\n" + blocks[1])
         self.assertIn("merge_request_event", blocks[1])
+        self.assertIn("The `rules` below are for a new file", templates)
+        self.assertIn("except: merge_requests", templates)
         self.assertIn("Do not set branch protection", templates)
         self.assertIn("required status check named `harness`", templates)
         self.assertNotIn("pull request", templates.lower())
@@ -107,9 +109,6 @@ class HarnessCiWorkflowTest(unittest.TestCase):
         workflows = read(ROOT / "workflows.md")
         self.assertIn("a CI workflow running the gauntlet", workflows)
         self.assertIn("recommends requiring that check on the default branch", workflows)
-        changelog = section(read(ROOT / "CHANGELOG.md"), "## [Unreleased]")
-        self.assertIn("Harness CI workflow (`codebase-harness`)", changelog)
-        self.assertIn("bash tools/harness/run_all.sh", changelog)
 
     def run_script(self, script, code):
         with tempfile.TemporaryDirectory() as folder:

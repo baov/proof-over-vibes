@@ -268,6 +268,8 @@ jobs:
 
 Add the job to the existing file, or create the file with this job alone. `stage: test` matches GitLab's default stages. When the file already lists `stages:` and `test` is not among them, set `stage:` to a stage that is.
 
+The `rules` below are for a new file. In a file that already exists, give the harness job the same triggers as the jobs already there. A job with no `rules`, `only`, or `except` does not run in a merge request pipeline: GitLab treats it as `except: merge_requests`. Adding these rules to such a file can start a merge request pipeline that holds `harness` alone, and the other jobs stop blocking the merge. Follow the triggers the file already uses. Keep these rules when the file is new, or when its jobs already run on merge request pipelines with the same rules.
+
 ```yaml
 harness:
   stage: test
@@ -287,6 +289,7 @@ harness:
 ### Writing rules
 
 - **One workflow.** A second job that runs the same command is noise. If a job already runs the `check_*` scripts one by one, this file replaces that step.
+- **Existing GitLab file.** Copy the triggers already in the file. The `rules` in the template are for a new file.
 - **Exit 2 stays green** unless the user picked the option that fails on warnings. Then delete the `status` -eq 2 branch, so every status other than 0 fails the job.
 - The forge runs this script with `set -e`. The `&&` / `||` list is what lets the next line read a failing status. A `status=$?` on its own line never runs.
 - **No dependency the checks do not need.** If a check needs a runtime the image lacks, add only that setup step, named in the same multiple-choice question.
