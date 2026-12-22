@@ -13,7 +13,7 @@ Everything below is the chain run by hand. To run it with a team of agents — a
 | `product-strategy` | "what should we build", "frame this brief", "roadmap", "write the PRD" | `docs/product/` (framing, research, vision, roadmap, story map, backlog, PRDs) |
 | `ux-redesign` | "redesign the experience", "rethink this journey", "propose an art direction" | `.plans/<slug>-ux.md` (design document) |
 | `codebase-cartographer` | "document the project" | `docs/business/`, `docs/technical/`, a section in `AGENTS.md` |
-| `codebase-harness` | "set up the guardrails" | `tools/harness/`, `docs/technical/invariants.md` |
+| `codebase-harness` | "set up the guardrails" | `tools/harness/`, `docs/technical/invariants.md`, a CI workflow running the gauntlet |
 | `ai-code-remediation` | "audit this codebase" | `.audit/<project>-<date>.md` + a remediation plan |
 | `systematic-debugging` | "why does this crash" | A proven root cause (no file) |
 | `plan-driven-dev` | "implement", "fix" | `.plans/done/<slug>/plan.md`, `.plans/FEEDBACK.md` |
@@ -48,15 +48,17 @@ acceptance-proof          (when the feature has a behavior to observe)
   phase 3   a proof mark per criterion, GO/NO-GO verdict
        ↓
 premerge-review
-  phase 2   criticality determined
+  phase 2   criticality determined; an irreversible change is critical
   phase 3   gauntlet — green by construction if step 6 was done
-  phase 4   test-cases first (if critical), then the four angles
+  phase 4   acceptance proof and tests first, then line-by-line on the critical zones
   phase 6   GO/NO-GO verdict
        ↓
 code-assimilation-quiz   (optional, on explicit request)
 ```
 
 **The point that matters**: step 6 of `plan-driven-dev` replays exactly the gauntlet of phase 3 of `premerge-review`. A review stopped by a mechanical check means step 6 was rushed.
+
+Step 3 slices a plan whose reviewed lines exceed the cap into sequential merge requests, each independently verifiable. The size is aim 200, cap 400. 400 is inside the cap; 401 is over it. Generated files, lockfiles, mechanical renames, `.plans/` and `.metrics/` do not count. Phase 0 of `premerge-review` measures the same count and stops on a diff over the cap. A review stopped by the cap means the plan was not sliced.
 
 ---
 
@@ -69,7 +71,7 @@ plan-driven-dev           the root cause becomes the input to step 2
        ↓
 acceptance-proof          the reproduction becomes a criterion: it must no longer reproduce
        ↓
-premerge-review           criticality raised automatically if the bug touches security
+premerge-review           criticality raised when the change touches security or is irreversible
 ```
 
 **The classic mistake**: fixing during the diagnosis. The separation exists because a fix applied before the proof usually masks the real problem.
@@ -111,6 +113,8 @@ codebase-harness
 ```
 
 The order A → B → D → C is mandatory: D targets its scope from the test-cases prioritized by B.
+
+Once a `check_*` script exists, the skill proposes a CI workflow that runs `bash tools/harness/run_all.sh` on the merge request, and recommends requiring that check on the default branch. A red harness then blocks the merge before review. The skill does not change that setting.
 
 **Two weeks in `warn` before switching to `error`.** A blocking linter on existing non-conformant code stops the whole team.
 
@@ -166,4 +170,6 @@ This table is what makes the whole coherent: every file one skill produces is re
 
 Three skills modulate their depth on **criticality**: `systematic-debugging`, `premerge-review`, `codebase-harness` (block D).
 
-Criticality modulates what gets looked at and how deeply — never the scope, never the blocking threshold. A diff is read in full whatever its criticality, and a red gauntlet stays a NO-GO.
+Criticality modulates what gets looked at and how deeply. It never moves a blocking threshold: a red gauntlet stays a NO-GO.
+
+For `premerge-review` the reading is risk-based. The acceptance proof and the tests come first. Line-by-line reading stays on the critical zones, and an irreversible change is one of them, at maximum review depth. The signal is an effect the diff introduces or changes, not a file that already has it. A low-risk change is not read line by line in full. Security, authentication, authorization, payment and data integrity never drop below standard depth.
