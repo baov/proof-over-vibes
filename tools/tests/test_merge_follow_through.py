@@ -1,11 +1,21 @@
 """The Shepherd loads merge-follow-through; the pass lives in the skill."""
 
+import re
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 ROLE = REPOSITORY / "agents" / "shepherd.md"
 SKILL = REPOSITORY / "skills" / "merge-follow-through" / "SKILL.md"
+BASELINE = REPOSITORY / "skills" / "isolated-worktree" / "scripts" / "baseline.sh"
+
+
+def git(root, *args):
+    return subprocess.run(
+        ["git", "-C", str(root), *args], capture_output=True, text=True, check=True,
+    ).stdout
 
 
 class MergeFollowThroughTest(unittest.TestCase):
@@ -39,3 +49,34 @@ class MergeFollowThroughTest(unittest.TestCase):
 
     def test_a_diagnosis_proof_is_not_a_go_on_the_diff(self):
         self.assertIn("-proof.md` is a verdict on a diagnosis", self.skill)
+
+    def test_the_note_leaves_the_checkout_ready_for_the_next_request(self):
+        blocks = re.findall(r"```bash\n(.*?)```", self.skill, re.DOTALL)
+        commands = [block for block in blocks if ".shepherd/" in block]
+        self.assertEqual(len(commands), 1, "one command hides the note from git")
+        for ignored in ("*.log\n", None):
+            with self.subTest(gitignore=ignored), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder) / "repo"
+                root.mkdir()
+                git(root, "init", "-q", "-b", "main")
+                git(root, "config", "user.email", "dev@example.com")
+                git(root, "config", "user.name", "Dev")
+                (root / "README.md").write_text("start\n")
+                if ignored is not None:
+                    (root / ".gitignore").write_text(ignored)
+                git(root, "add", "-A")
+                git(root, "commit", "-qm", "start")
+                (root / ".shepherd").mkdir()
+                (root / ".shepherd" / "change-1a.md").write_text("note\n")
+
+                for _ in range(2):
+                    subprocess.run(["bash", "-c", commands[0]], cwd=root, check=True)
+
+                self.assertEqual(git(root, "status", "--porcelain"), "")
+                exclude = (root / ".git" / "info" / "exclude").read_text()
+                self.assertEqual(exclude.count(".shepherd/"), 1)
+                prepared = subprocess.run(
+                    ["bash", str(BASELINE), "prepare", "--branch", "next-request"],
+                    cwd=root, capture_output=True, text=True,
+                )
+                self.assertEqual(prepared.returncode, 0, prepared.stdout + prepared.stderr)

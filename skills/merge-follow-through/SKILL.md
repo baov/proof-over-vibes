@@ -82,7 +82,19 @@ A `declined` entry on a comment from a person who has the right to merge names t
 
 ### 5. Write the note
 
-Write it in the language of the project. It is working state: add `.shepherd/` to `.gitignore` when the line is missing, creating `.gitignore` when the project has none. Leave that line uncommitted — this pass commits nothing — and say in the Summary when it was added. The note does not belong in the merge request. Never write it in `.reviews/`: whatever reads that folder takes every file there for a review report.
+Write it in the language of the project. It is working state and does not belong in the merge request. Never write it in `.reviews/`: whatever reads that folder takes every file there for a review report.
+
+Hide the note from git with this command, run at the root of the checkout that holds it. It changes nothing when `.shepherd/` is already ignored:
+
+```bash
+git check-ignore -q .shepherd/note.md || {
+  exclude="$(git rev-parse --git-path info/exclude)"
+  mkdir -p "$(dirname "$exclude")"
+  printf '\n.shepherd/\n' >> "$exclude"
+}
+```
+
+Never edit `.gitignore` for it. This pass commits nothing, so the edit would stay behind as a tracked modification: `isolated-worktree` would refuse the next request, and git would refuse to bring the merge in over it.
 
 On its own, the note is `.shepherd/<branch>-<YYYY-MM-DD>.md`. When that file already exists, add a letter before the extension (`<branch>-<YYYY-MM-DD>a.md`, then `b`). Where the branch name contains a `/`, replace each `/` with `-`, or reuse the stem of the review report, so the note stays one file.
 
