@@ -62,7 +62,7 @@ merge-follow-through     only when the verdict is GO
 code-assimilation-quiz   (optional, on explicit request)
 ```
 
-**The point that matters**: step 6 of `plan-driven-dev` replays exactly the gauntlet of phase 3 of `premerge-review`. A review stopped by a mechanical check means step 6 was rushed. `merge-follow-through` comes after the verdict: it opens only on a GO, and the checks it reads are the platform's.
+**The point that matters**: step 6 of `plan-driven-dev` replays exactly the gauntlet of phase 3 of `premerge-review`. A review stopped by a mechanical check means step 6 was rushed. `merge-follow-through` comes after the verdict: it opens only on a GO given on the current commit, and the checks it reads are the platform's.
 
 ---
 

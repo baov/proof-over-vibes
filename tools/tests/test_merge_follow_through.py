@@ -29,3 +29,13 @@ class MergeFollowThroughTest(unittest.TestCase):
     def test_the_skill_names_no_client_and_no_tool(self):
         for token in ("Claude", "Codex", "Cursor", "Gemini", "Copilot", "mcp__"):
             self.assertNotIn(token, self.skill)
+
+    def test_a_go_counts_only_for_the_reviewed_commit(self):
+        self.assertIn("git merge-base --is-ancestor <head> HEAD", self.skill)
+        self.assertIn("git diff --name-only <head> HEAD", self.skill)
+        self.assertIn("review-stale", self.skill)
+        orchestrator = (REPOSITORY / "agents" / "orchestrator.md").read_text()
+        self.assertIn("review-stale", orchestrator)
+
+    def test_a_diagnosis_proof_is_not_a_go_on_the_diff(self):
+        self.assertIn("-proof.md` is a verdict on a diagnosis", self.skill)
