@@ -277,8 +277,6 @@ prepare() {
   root=$(cd "$(git rev-parse --show-toplevel)" && pwd -P)
   cd "$root"
 
-  base=$(git branch --show-current)
-  [ -n "$base" ] || die 4 "detached HEAD; worktree not created"
   git check-ref-format --branch "$branch" >/dev/null 2>&1 \
     || die 4 "branch name is not valid; worktree not created"
   git rev-parse --verify HEAD >/dev/null 2>&1 \
@@ -298,6 +296,9 @@ prepare() {
     say "branch: ${branch}"
     return 0
   fi
+
+  base=$(git branch --show-current)
+  [ -n "$base" ] || die 4 "detached HEAD; worktree not created"
 
   refuse_if_tracked_dirty "$root" "not created"
 

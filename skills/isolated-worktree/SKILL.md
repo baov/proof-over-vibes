@@ -31,7 +31,9 @@ The script then does this, and stops at the first failure:
 
 ```mermaid
 flowchart TD
-  start[Checkout you started from] --> dirty{Tracked files modified?}
+  start[Checkout you started from] --> known{Branch already prepared?}
+  known -->|yes| reuse[Print its worktree. Check nothing]
+  known -->|no| dirty{Tracked files modified?}
   dirty -->|yes| stop1[Exit 1. No worktree]
   dirty -->|no| tests[Run the tests]
   tests -->|not exit 0| stop2[Exit 2. No worktree]
@@ -39,6 +41,7 @@ flowchart TD
   gauntlet -->|no| create[Create the branch and the worktree]
   gauntlet -->|exit 0 or 2| create
   gauntlet -->|any other exit| stop2
+  reuse --> work
   create --> work[Implement in the worktree]
   work --> gate[Merge, outside this skill]
   gate --> clean{Branch merged into the start branch, and not still at the start commit?}
@@ -85,7 +88,7 @@ This step is not step 6 of `plan-driven-dev`, and it is not the Developer's hand
 bash /path/to/isolated-worktree/scripts/baseline.sh cleanup --branch <slug>
 ```
 
-`--branch` can be left out when only one worktree is recorded. With two or more, the script refuses until the branch is named. You can run it from either checkout. The script removes the worktree only when all of these hold:
+`--branch` can be left out when only one worktree is recorded. With two or more, the script refuses until the branch is named. You can run it from either checkout. Update the start branch first: the script compares with the local copy, and a merge made on the platform is not in it yet. The script removes the worktree only when all of these hold:
 
 - the worktree has no tracked modification and no untracked file
 - the branch has commits of its own (it is not still at the start commit)

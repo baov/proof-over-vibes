@@ -248,6 +248,7 @@ class BaselineTest(unittest.TestCase):
         (worktree / "README.md").write_text("in progress\n")
         (root / "README.md").write_text("edited\n")
         (root / "tests-ran").unlink()
+        git(root, "checkout", "--detach")
         for cwd in (root, worktree):
             again = baseline(cwd, "prepare", "--branch", "add-export")
             self.assert_code(again, 0)
