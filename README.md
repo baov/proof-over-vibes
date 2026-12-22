@@ -25,6 +25,7 @@ Conformant to the [Agent Skills specification](https://agentskills.io/specificat
 | [`systematic-debugging`](skills/systematic-debugging) | Diagnosis down to a proven root cause — no fix | — |
 | [`ai-code-remediation`](skills/ai-code-remediation) | Cold audit of an AI-generated codebase, eight symptoms, Mikado plan | `.audit/` |
 | [`code-assimilation-quiz`](skills/code-assimilation-quiz) | An assimilation quiz on the diff — learning, not review. **Never automatic** | — |
+| [`session-start`](skills/session-start) | On request, or at the start of a session where the project turned it on: the entry points and the chaining order | nothing (a reminder) |
 
 **Supporting skills** — loaded by another skill, rarely requested directly.
 
@@ -62,6 +63,14 @@ To watch the roles work, [`tools/office/`](tools/office) draws a run live on an 
 ```
 
 The script lays down symlinks — repository updates are picked up without reinstalling. `--copy` produces independent copies, `--help` details the options.
+
+`--with-session-start` is off by default and needs `--scope project`. It writes a marked block at the top of the project's `AGENTS.md`: at the start of every session, apply `session-start`. Running the script again with it replaces that block and leaves the rest of the file. For Claude Code it also makes sure `CLAUDE.md` imports `AGENTS.md`; a `CLAUDE.md` that is a link to `AGENTS.md` is left alone.
+
+`--with-hooks` is off by default too. It adds a SessionStart callback for Claude Code (`.claude/settings.json`, matcher `startup|resume|clear|compact`) and for Codex (`.codex/hooks.json`). The callback tells the agent to apply `session-start`; the chain itself stays in the skill. The Codex callback stays inert until you trust it in the client. The other clients get no callback file. Both options need `python3`.
+
+```bash
+./install.sh --scope project --into ~/projects/my-app --with-session-start
+```
 
 To install the agent roles as well, add `--with-agents`. They are written for Claude Code (`.claude/agents/`), Codex (`.codex/agents/`, generated as TOML) and Gemini CLI (`.gemini/agents/`):
 
