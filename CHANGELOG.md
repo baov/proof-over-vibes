@@ -4,6 +4,10 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Fixed
+
+- **The Planner and the Developer load their skills:** run as subagents, with the detailed prompt the Orchestrator writes, the Planner skipped `plan-driven-dev`, and the Developer skipped `plan-driven-dev` and `behavior-driven-testing`. Loading them is now the first action of both roles. Measured on one small story, 6 runs per role: 0 of 6 before, 6 of 6 after, for each role. The other roles were not measured. The Developer still writes most of its tests in one block (5 runs of 6) instead of one failing test at a time.
+
 ## [0.6.0] — 2026-12-23
 
 A change now goes from the request to a merge request ready to merge: QA maps the criteria before the code and proves them after it, the Developer works in an isolated worktree, and the Shepherd opens the merge request and follows it. The full path ran once end to end on a sandbox repository, on a one-method feature, with a GO on the first pass. A plan of several slices, a NO-GO sent back to the Developer and the hold of the review queue have not been watched on a real run. On that run the Planner and the Developer did not load every skill their role names.
