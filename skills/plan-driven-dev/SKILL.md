@@ -272,7 +272,7 @@ Do not remove the worktree in this closing: the branch is not merged yet. `isola
 6. **Final validation and moving the plan**
    - Update the status in section 1: `done` or `aborted`
    - Once the user gives final validation:
-     - If the task was carried through → move the work folder to `.plans/done/<slug>/`
+     - If the task was carried through → move the work folder to `.plans/done/<slug>/` in the checkout you started from, copy that folder into the worktree, and commit it there if this session commits
      - If it was abandoned → move it to `.plans/aborted/<slug>/`
      - If another role already archived the folder (the Orchestrator does at the end of a run), leave it where it is.
    - Confirm to the user: *"Plan archived in `.plans/done/<slug>/`."*

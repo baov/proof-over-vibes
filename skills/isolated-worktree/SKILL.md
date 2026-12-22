@@ -54,7 +54,7 @@ The worktree is a sibling of the repository: `<parent>/<repository name>.worktre
 
 The script records the path, the branch, the start branch and the start commit in the git directory, one record per branch. Cleanup reads that record. A second `prepare` for the same branch reuses the worktree and prints its path again. Another branch gets its own worktree.
 
-The work folder (`.plans/in-progress/<slug>/`) stays in the checkout the session started from. It is git-ignored, so the worktree does not contain it. Read the plan from that folder. Write code, run tests, and commit in the worktree. Do not edit `.gitignore` in the starting checkout before `prepare`: that edit is a tracked modification, and the script refuses it. Add the ignore lines in the worktree after it exists.
+The work folder (`.plans/in-progress/<slug>/`) stays in the checkout the session started from. It is git-ignored, so the worktree does not contain it. Read the plan from that folder. Write code, run tests, and commit in the worktree. Do not edit `.gitignore` in the starting checkout before `prepare`: that edit is a tracked modification, and the script refuses it. Add the ignore lines in the worktree after it exists. A file that must ship with the change, the archived plan or the metrics, is copied into the worktree and committed there.
 
 | Exit | Meaning | What you do |
 |---|---|---|
