@@ -6,7 +6,7 @@ Everything below is the chain run by hand. To run it with a team of agents — a
 
 ## Session start
 
-`session-start` applies before any other skill, at the start of every session. It names the entry points and the chaining order below. With no session callback, the skill description and the block `install.sh` writes into the project's `AGENTS.md` are the reminder, and the skill says it is in degraded mode. The orders in the scenarios do not change.
+`session-start` recalls the entry points and the chaining order below. It applies when someone asks for it, or at the start of every session once the project turned it on (`install.sh --with-session-start` or `--with-hooks`). The orders in the scenarios do not change.
 
 ## Two families
 
@@ -24,7 +24,7 @@ Everything below is the chain run by hand. To run it with a team of agents — a
 | `acceptance-proof` | "prove the feature works", "validate the acceptance criteria with screenshots" | `.proofs/<slug>-<date>/REPORT.md` + screenshots + a verdict |
 | `premerge-review` | "review my branch" | `.reviews/<branch>-<date>.md` + a verdict |
 | `code-assimilation-quiz` | "quiz me" — **never automatic** | Nothing (learning) |
-| `session-start` | the start of every session | Nothing (a reminder of the chain) |
+| `session-start` | "which skill do I use", or the start of a session where the project turned it on | Nothing (a reminder of the chain) |
 
 **Supporting skills** — loaded by another skill, rarely requested directly.
 

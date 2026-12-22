@@ -44,7 +44,7 @@ used once, in one file, does not need an entry.
 | TDD loop | red-green cycle | |
 | test boundary | test scope, seam | What a test is allowed to touch |
 | trigger | keyword, hook | What makes a `description` fire |
-| session callback | session hook | What injects the `session-start` reminder when a session begins. Without it, that skill works in degraded mode |
+| session callback | session hook | What injects the `session-start` reminder when a session begins. Optional |
 | capture lessons learned | retrospective, post-mortem | `.plans/FEEDBACK.md` |
 | supporting skill | helper, sub-skill, utility skill | Loaded by another skill |
 | entry point | main skill, top-level skill | Invoked by the user |

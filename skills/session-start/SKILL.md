@@ -1,32 +1,22 @@
 ---
 name: session-start
 description: >
-  At the start of every session, before any other work, apply this skill.
-  It reminds the agent of the entry points and the chaining order: tool a
-  project once (codebase-cartographer, then codebase-harness), then on each
-  feature plan-driven-dev, acceptance-proof, and premerge-review. A bug
-  starts at systematic-debugging. Use it when a session starts or resumes,
-  including when no session callback ran: say that the session is in
-  degraded mode, then apply the skill anyway.
+  Reminds the agent of the entry points and the chaining order of the skills.
+  Use when the project's instructions or a session callback ask for
+  session-start, or when the user asks "which skill do I use", "where do I
+  start" or "what is the order". Not for a session that asked for nothing of
+  the kind, and not for a role, which already has its own instructions.
 ---
 
 # session-start
 
 The reminder that opens a session. The entry points and the chaining order below are the whole of it. This skill writes nothing and starts no other skill on its own.
 
-## Announce, then read the signal
+## Announce
 
-Say, in the language of the project, that `session-start` applies.
+Say in one line, in the language of the project, that `session-start` applies. Then go on with the request.
 
-Then look for this line in the conversation:
-
-```
-session-callback: ran
-```
-
-When the line is present, a session callback injected it. Apply the reminder.
-
-When the line is absent, the session is in degraded mode: no session callback ran. Say so in one line, in the language of the project, and apply the reminder anyway. Degraded mode is not a reason to skip it. The skill description and, on a project install, the block in `AGENTS.md` are what loaded you.
+A project turns the reminder on with a block in `AGENTS.md`, or a session callback prints it. With neither, nothing is missing: the skill waits until someone asks for it.
 
 ## Entry points
 

@@ -56,22 +56,55 @@ class SessionStartInstallTest(unittest.TestCase):
 
     def test_project_install_writes_the_reminder_and_no_callback(self):
         (self.project / "AGENTS.md").write_text("# Project\n\nKeep this.\n")
-        result = self.install()
+        result = self.install("--with-session-start")
         text = (self.project / "AGENTS.md").read_text()
         self.assertEqual(text.count(MARKER), 1)
         self.assertTrue(text.startswith(MARKER))
         self.assertIn("Keep this.", text)
         self.assertIn("session-start", text)
-        self.assertIn("degraded mode", text)
         self.assertNotIn("codebase-cartographer", text)
         self.assertIn("@AGENTS.md", (self.project / "CLAUDE.md").read_text())
         self.assertFalse((self.project / ".claude" / "settings.json").exists())
         self.assertFalse((self.project / ".codex" / "hooks.json").exists())
         self.assertIn("session-start", result.stdout)
 
+    def test_nothing_is_written_unless_asked(self):
+        (self.project / "AGENTS.md").write_text("# Project\n")
+        self.install(client="all")
+        self.assertEqual((self.project / "AGENTS.md").read_text(), "# Project\n")
+        self.assertFalse((self.project / "CLAUDE.md").exists())
+        self.assertFalse((self.project / ".claude" / "settings.json").exists())
+
+    def test_a_link_between_the_instruction_files_is_the_import(self):
+        for link, target in (("CLAUDE.md", "AGENTS.md"), ("AGENTS.md", "CLAUDE.md")):
+            with self.subTest(link=link):
+                for name in (link, target):
+                    (self.project / name).unlink(missing_ok=True)
+                (self.project / target).write_text("# Project\n")
+                (self.project / link).symlink_to(target)
+                self.install("--with-session-start")
+                text = (self.project / target).read_text()
+                self.assertTrue((self.project / link).is_symlink())
+                self.assertEqual(text.count(MARKER), 1)
+                self.assertNotIn("@AGENTS.md", text)
+
+    def test_linked_settings_are_written_through(self):
+        shared = self.home / "shared.json"
+        shared.write_text('{"note": "\u00e9t\u00e9"}\n', encoding="utf-8")
+        shared.chmod(0o640)
+        settings = self.project / ".claude" / "settings.json"
+        settings.parent.mkdir(parents=True)
+        settings.symlink_to(shared)
+        self.install("--with-hooks")
+        self.assertTrue(settings.is_symlink())
+        text = shared.read_text(encoding="utf-8")
+        self.assertIn("\u00e9t\u00e9", text)
+        self.assertIn(SIGNAL, text)
+        self.assertEqual(shared.stat().st_mode & 0o777, 0o640)
+
     def test_a_second_project_install_does_not_duplicate_the_reminder(self):
-        self.install()
-        self.install()
+        self.install("--with-session-start")
+        self.install("--with-session-start")
         text = (self.project / "AGENTS.md").read_text()
         self.assertEqual(text.count(MARKER), 1)
         self.assertEqual((self.project / "CLAUDE.md").read_text().count("@AGENTS.md"), 1)
@@ -79,19 +112,19 @@ class SessionStartInstallTest(unittest.TestCase):
     def test_an_existing_import_is_left_alone(self):
         original = "# Notes\n\n@AGENTS.md\n\nMore.\n"
         (self.project / "CLAUDE.md").write_text(original)
-        self.install()
+        self.install("--with-session-start")
         self.assertEqual((self.project / "CLAUDE.md").read_text(), original)
 
     def test_a_non_claude_client_gets_the_reminder_without_a_claude_file(self):
-        self.install(client="agents")
+        self.install("--with-session-start", client="agents")
         self.assertTrue((self.project / "AGENTS.md").is_file())
         self.assertFalse((self.project / "CLAUDE.md").exists())
 
     def test_user_scope_does_not_write_a_project_reminder(self):
-        result = self.install(scope="user", client="agents")
+        result = self.install("--with-session-start", scope="user", client="agents")
         self.assertFalse((self.home / "AGENTS.md").exists())
         self.assertFalse((self.project / "AGENTS.md").exists())
-        self.assertIn("degraded mode", result.stdout)
+        self.assertIn("needs --scope project", result.stdout)
         self.assertTrue((self.home / ".agents" / "skills" / "session-start").exists())
 
     def test_user_scope_hooks_land_in_the_home_directory(self):
@@ -190,8 +223,6 @@ class SessionStartSkillTest(unittest.TestCase):
         self.assertGreaterEqual(len(names), 2)
         missing = [name for name in names if name not in text]
         self.assertEqual(missing, [])
-        self.assertIn(SIGNAL, text)
-        self.assertIn("degraded mode", text)
         self.assertIsNone(CLIENT_NAMES.search(text))
         self.assertIsNone(re.search(r"\bhooks?\b", text, re.IGNORECASE))
 

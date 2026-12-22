@@ -193,7 +193,7 @@ Regressions show up after the run ends: the metrics file has to be completable a
 
 `--with-agents` is off by default: a role runs on its own, so it is never installed unasked. The skills are installed alongside, since the roles load them. `install.sh --help` lists the clients; the roles are written in the format of Claude Code, Codex and Gemini CLI.
 
-`session-start` is one of those skills. No role loads it: it applies at the start of the session, before the Orchestrator routes. On `--scope project`, `install.sh` writes a marked block at the top of `AGENTS.md` telling the agent to apply it, and for Claude Code makes sure `CLAUDE.md` imports `AGENTS.md`. `--with-hooks` is off by default. It adds a SessionStart callback for Claude Code (`.claude/settings.json`, matcher `startup|resume|clear|compact`) and for Codex (`.codex/hooks.json`). The Codex callback stays inert until you trust it in the client. Gemini and the other clients have no callback; the skill then says it is in degraded mode and applies the reminder anyway.
+`session-start` is one of those skills. No role loads it: it is a reminder for a session with no Orchestrator. It is off unless `install.sh` was run with `--with-session-start`, which writes a marked block at the top of the project's `AGENTS.md`, or with `--with-hooks`, which adds a SessionStart callback for Claude Code (`.claude/settings.json`) and Codex (`.codex/hooks.json`, inert until you trust it). The block tells a running role to follow its own instructions instead.
 
 Start the Orchestrator as the main agent of the session, so that it can hand work to the other roles. In Claude Code:
 
