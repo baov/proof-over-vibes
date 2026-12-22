@@ -20,7 +20,7 @@ SKILLS = (
 SENTENCES = (
     "aim 200, cap 400",
     "400 is inside the cap; 401 is over it.",
-    "Generated files, lockfiles and mechanical renames do not count.",
+    "Generated files, lockfiles, mechanical renames, `.plans/` and `.metrics/` do not count.",
 )
 SENTENCE_FILES = (
     *SKILLS,
@@ -79,10 +79,11 @@ def reviewed_lines(numstat, generated=()):
     """Insertions plus deletions a person has to read.
 
     ``generated`` holds exact paths and directory marks (a path ending in ``/``).
-    A lockfile the skills name, a pure rename, a marked generated path and a
-    binary row (``-``) contribute nothing. Any other basename, including a
-    lockfile the text calls "the same kind under another name", counts: that
-    drop is a judgment, and the named list is the part a machine can apply.
+    A lockfile the skills name, a pure rename, a marked generated path, a
+    binary row (``-``), and a path under ``.plans/`` or ``.metrics/``
+    contribute nothing. Any other basename, including a lockfile the text
+    calls "the same kind under another name", counts: that drop is a
+    judgment, and the named list is the part a machine can apply.
     """
     marks = set(generated)
     total = 0
@@ -100,8 +101,16 @@ def reviewed_lines(numstat, generated=()):
             continue
         if any(_generated(p, marks) for p in paths):
             continue
+        if any(_record(p) for p in paths):
+            continue
         total += int(added) + int(deleted)
     return total
+
+
+def _record(path):
+    """True when a path component is the run record: ``.plans`` or ``.metrics``."""
+    parts = path.split("/")
+    return ".plans" in parts or ".metrics" in parts
 
 
 def _fences(text):
@@ -174,3 +183,16 @@ class MergeRequestCapTest(unittest.TestCase):
         self.assertGreater(reviewed_lines("401\t0\tsrc/app.py"), CAP)
         # A hand-written manifest counts. A basename outside the named list counts too.
         self.assertEqual(reviewed_lines("3\t0\tpubspec.lock"), 3)
+
+    def test_the_plan_and_the_metrics_do_not_count(self):
+        # An archived plan folder in examples/ reaches 323 lines. Counting it
+        # would put a re-review over the cap with nothing left to slice.
+        record = (
+            "323\t0\t.plans/done/edge-concurrency/plan.md\n"
+            "18\t0\t.metrics/edge-concurrency.md\n"
+            "10\t0\tsrc/app.py\n"
+        )
+        self.assertEqual(reviewed_lines(record), 10)
+        renamed = "2\t1\t.plans/done/a/plan.md => .plans/done/b/plan.md"
+        self.assertEqual(reviewed_lines(renamed), 0)
+        self.assertEqual(reviewed_lines("5\t0\tsrc/plans.py"), 5)
