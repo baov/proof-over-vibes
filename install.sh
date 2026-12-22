@@ -333,10 +333,11 @@ role_skills() {  # role_skills <role>
     architect)        echo "ddd-advisor clarify-with-choices" ;;
     ux-designer)      echo "ux-redesign clarify-with-choices" ;;
     planner)          echo "plan-driven-dev clarify-with-choices" ;;
-    developer)        echo "plan-driven-dev behavior-driven-testing clarify-with-choices" ;;
+    developer)        echo "plan-driven-dev behavior-driven-testing isolated-worktree clarify-with-choices" ;;
     qa)               echo "acceptance-proof clarify-with-choices" ;;
     diagnostician)    echo "systematic-debugging" ;;
     reviewer)         echo "premerge-review" ;;
+    shepherd)         echo "merge-follow-through clarify-with-choices" ;;
     auditor)          echo "ai-code-remediation" ;;
     coach)            echo "code-assimilation-quiz" ;;
   esac

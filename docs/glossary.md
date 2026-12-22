@@ -63,15 +63,19 @@ used once, in one file, does not need an entry.
 | small story | quick story, trivial story, fast track | A single story the Orchestrator sends straight to the Developer, with no Architect, example map or Planner; the brief says why it qualifies |
 | brief | task file, ticket summary, spec | The file the Orchestrator writes first; every role reads it |
 | work folder | task folder, workspace, run directory | `.plans/in-progress/<slug>/`: every file the roles write for one request. The Orchestrator moves it to `.plans/done/` or `.plans/aborted/` when the run ends; a feature's stories move one by one |
+| worktree | workspace, working copy | The checkout `isolated-worktree` creates for one dedicated branch, beside the checkout the session started in. "workspace" stays the rejected synonym of work folder |
+| baseline script | preflight, sanity check | `scripts/baseline.sh` of `isolated-worktree`: the tests and the gauntlet before that worktree exists. Not a mutation baseline |
 | decision log | decision register, answers file, ADR log | `docs/business/decisions.md`: every business decision with its status (`answered`, `answered-by-delegate`, `human-needed`) and its source, kept by the Product Owner. Not an ADR, which records a technical choice |
 | carried over | inherited, leftover, backlog | The major findings a `GO` leaves open, copied by the Orchestrator into the next brief |
 | hand-off | handover, relay, transfer | A role passing its result to the next through a file |
 | merge gate | CI merge, merge check, release gate | The last step before the merge, outside the agents: a CI, or a person where there is none |
 | merge request | pull request, PR | The change open on the platform that hosts the repository; MR once it is spelled out. "pull request" appears only in parentheses, for a reader who knows only that word |
+| reviewed lines | diff size, LOC, line budget | Insertions plus deletions a person must read in one merge request: aim 200, cap 400. 400 is inside the cap; 401 is over it. Generated files, lockfiles, mechanical renames, `.plans/` and `.metrics/` do not count. |
 | escalation | handover to a human, bubble-up | A run stopping to call a person |
 | iteration | cycle, round, loop turn | One Developer round started by a NO-GO from the QA role or the Reviewer, or by a fix the Shepherd found on the merge request, counted toward the one limit of 5 |
 | TL;DR | abstract, executive summary, digest | The two-to-four-line block that opens a long generated document. A report whose template already opens with a `Summary` section keeps it: that section is its TL;DR |
 | diagram | schema, chart, figure | A Mermaid drawing in a generated document, kept for structure, flow or dependencies |
+| declined | rejection, dismissal | A comment `merge-follow-through` sorts aside. The note tags it `declined` and carries the reason and the source. A trigger may call that an argued refusal; the tag stays `declined`. |
 
 ## Front-matter contract
 
@@ -103,7 +107,9 @@ verdict: GO                # the Reviewer only: GO | NO-GO
 proof: GO                  # the QA role only: GO | NO-GO | not-applicable
 structure: decided         # the Architect only: unchanged | decided | escalated
 recommended_direction: editorial   # the UX Designer only: the art direction it recommends
-merge_request: ready       # the Shepherd only: ready | waiting | feedback | merged | closed | not-applicable
+merge_request: ready       # the Shepherd, via merge-follow-through: ready | waiting | feedback | merged | closed | not-applicable
+reviewed_lines: 180        # the Planner only: reviewed lines of the largest slice
+slices: 1                  # the Planner only: how many sequential merge requests the plan is
 reasons: []
 severity: major            # blocking | major | minor
 ```

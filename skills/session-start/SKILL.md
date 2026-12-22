@@ -41,6 +41,7 @@ Loaded by another skill:
 |---|---|
 | `behavior-driven-testing` | `plan-driven-dev`, `ai-code-remediation` |
 | `ddd-advisor` | `ai-code-remediation` |
+| `isolated-worktree` | `plan-driven-dev`, before the TDD loop; cleanup after the merge |
 | `clarify-with-choices` | the skills that ask a multiple-choice question |
 
 ## Chaining order
@@ -52,7 +53,7 @@ codebase-cartographer → codebase-harness
 plan-driven-dev → acceptance-proof → premerge-review
 ```
 
-`acceptance-proof` runs when the feature has a behavior someone can observe.
+`acceptance-proof` runs when the feature has a behavior someone can observe. `merge-follow-through` comes after `premerge-review`, and only when the verdict is GO.
 
 The other orders:
 

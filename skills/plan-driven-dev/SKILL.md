@@ -1,6 +1,6 @@
 ---
 name: plan-driven-dev
-description: Disciplined workflow for implementing a new feature OR fixing a bug in an existing code project. Forces a context-gathering phase before anything is written, produces a persistent plan validated step by step, applies behavior-driven TDD, and captures lessons learned. Use this skill whenever a user prompt looks like a code task in an existing project (keywords such as "implement", "add", "fix", "bug", "feature", "refactor", "change", "it should", or any multi-file code change request). The skill starts with an announcement and asks for validation before it applies — never invoke it silently. It loads the project's harness invariants at the context step and checks them inside the TDD loop, so that no violation is discovered at review time. Each behavior names the business rule it comes from; the plan states no assertion and invents no business rule.
+description: Disciplined workflow for implementing a new feature OR fixing a bug in an existing code project. Forces a context-gathering phase before anything is written, produces a persistent plan validated step by step, applies behavior-driven TDD, and captures lessons learned. Use this skill whenever a user prompt looks like a code task in an existing project (keywords such as "implement", "add", "fix", "bug", "feature", "refactor", "change", "it should", or any multi-file code change request). The skill starts with an announcement and asks for validation before it applies — never invoke it silently. It loads the project's harness invariants at the context step and checks them inside the TDD loop, so that no violation is discovered at review time. Each behavior names the business rule it comes from; the plan states no assertion and invents no business rule. A plan whose reviewed lines exceed the merge-request cap (aim 200, cap 400) is sliced into sequential merge requests before it is validated.
 ---
 
 # plan-driven-dev
@@ -52,7 +52,7 @@ Always in this order:
 
 **In parallel with all of the above**: read `.plans/FEEDBACK.md` if it exists. That file holds the lessons accumulated from previous tasks (project conventions, traps already hit, durable principles). **Apply those lessons** in everything that follows.
 
-If `.plans/` does not exist yet, create the folder now (along with its `in-progress/`, `done/` and `aborted/` subfolders), and add `.plans/in-progress/` to the project's `.gitignore` if it is not there: work in progress stays out of the repository, while `done/` and `FEEDBACK.md` are versioned. `aborted/` stays local until the user decides to commit it.
+If `.plans/` does not exist yet, create the folder now (along with its `in-progress/`, `done/` and `aborted/` subfolders). Do not edit `.gitignore` in this checkout yet: `isolated-worktree` refuses `prepare` when a tracked file is modified. After the worktree exists, add `.plans/in-progress/` to `.gitignore` in that worktree if it is not there. Work in progress stays out of the repository, while `done/` and `FEEDBACK.md` are versioned. `aborted/` stays local until the user decides to commit it. The plan file stays in this checkout: the worktree is a clean branch and does not contain git-ignored files.
 
 ---
 
@@ -81,6 +81,8 @@ Create the file `.plans/in-progress/<slug>/plan.md` (slug = short kebab-case ide
 - **Type**: feature | bug
 - **Date**: YYYY-MM-DD
 - **Status**: in-progress
+- **Reviewed lines**: <estimate of the largest slice>
+- **Slices**: <1, or n>
 
 ## 2. Goal
 <the restatement validated at step 2>
@@ -96,6 +98,7 @@ Create the file `.plans/in-progress/<slug>/plan.md` (slug = short kebab-case ide
 
 ## 5. Steps
 <the direction of the solution. Each step names the files or symbols it touches and a concrete verb. No function body, no assertion, no test>
+<one slice: the steps. Over the cap: one heading per slice, `### Slice k of n — <name> (reviewed lines: <n>)`, its steps, and a **Stands alone** line>
 - [ ] Step 1: ...
 - [ ] Step 2: ...
 
@@ -122,6 +125,58 @@ Section 4 names behaviors in business language (given / when / then), each with 
 A behavior with no source is a question. Ask it as a multiple-choice question before the plan is validated (shape, cap of three per round, degraded mode: `clarify-with-choices`). It enters section 4 only once confirmed, and the source cites that confirmation: `answered` when the user stated the reading, `answered-by-delegate` when the user delegated it. Silence is not a confirmation. Do not create an example map here; that file belongs to `acceptance-proof`. When `example-map.md` is already in the work folder, it is the list of behaviors: section 4 points at each confirmed business rule by its id, in loop order, and states the test boundary. It does not copy the examples. An example marked `proposed` stays in the map and is not implemented. Do not ask again about a question the map already asks.
 
 Section 5 says where the solution goes. Every step names the files or symbols it touches and uses a concrete verb; step 4.5 checks both. A step holds no function body, no assertion, and no test. The symbol to create is named. Its body is not written. The order of the steps is the order of the work. The TDD loop follows the behaviors, not the steps.
+
+### Reviewed lines
+
+A merge request is one sitting of reading. The size is **aim 200, cap 400**. 400 is inside the cap; 401 is over it. Reviewed lines are the insertions plus the deletions a person has to read. Generated files, lockfiles, mechanical renames, `.plans/` and `.metrics/` do not count.
+
+Count a diff from the merge base of the branch it targets (`main` unless the project says otherwise):
+
+```bash
+BASE=$(git merge-base HEAD origin/main)
+git diff --numstat -M "$BASE"..HEAD
+```
+
+Sum the two counts on each row. Drop a row when:
+
+- It is a lockfile, a file a package manager rewrites to pin dependency versions: `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `bun.lock`, `Cargo.lock`, `poetry.lock`, `Pipfile.lock`, `uv.lock`, `go.sum`, `Gemfile.lock`, `composer.lock`, or a file of that kind under another name. A hand-written manifest counts (`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`). Either path of a rename is enough to drop the row.
+- It is a mechanical rename: both counts are `0` and the path contains `=>`. Lines edited in a renamed file count. A rewrite is not a rename.
+- It is generated, and you can point at the mark. The mark is a line of the project's instruction file that names that path, or a directory it lies under, as generated (a directory mark is that directory's path with a trailing `/`), or a line of the file that says it is generated and names the generator. Name the mark next to the count. With no mark, the lines count. Either path of a rename is enough to drop the row.
+- The counts are `-` (a binary). It has no lines to read.
+- A path component is `.plans` or `.metrics`. Those folders ship in the merge request as the record of the run. Counting them would put a later review over the cap with nothing left to slice. Either path of a rename is enough to drop the row. A source file whose name merely contains `plans` still counts.
+
+The same rows, and what they count as. The last column is a generated mark for that row only; empty means no mark:
+
+```
+reviewed-lines
+10	2	src/app.py	12
+800	1	package-lock.json	0
+0	0	src/{Old.py => New.py}	0
+4	1	src/{Old.py => New.py}	5
+3	0	package.json	3
+1	0	src/{package.json => package-lock.json}	0
+100	0	src/gen/client.py	0	src/gen/
+9	0	src/gen/client.py	9
+40	0	.plans/done/add-export/plan.md	0
+18	0	.metrics/add-export.md	0
+12	0	examples/shop/.plans/done/cart/plan.md	0
+5	0	src/plans.py	5
+-	-	assets/logo.png	0
+```
+
+Before a diff exists, estimate that sum for section 5. An estimate you cannot make is over the cap: slice until each slice is one you can estimate.
+
+Write the estimate of the largest slice in section 1 as **Reviewed lines**, and the number of slices as **Slices**. One slice at or under the cap is the whole plan. Over the cap, do not present one merge request. Split section 5 into ordered slices, each with its own estimate at or under the cap:
+
+```markdown
+### Slice k of n — <name> (reviewed lines: <n>)
+- [ ] Step ...
+- **Stands alone**: with no later slice present, the test suite passes and the invariants that cover the files this slice touches pass. A later slice may rely on this one being merged. This one relies on no later slice.
+```
+
+The slices are sequential merge requests, each independently verifiable. Step 5 implements one of them. Step 6 measures it. The estimate is a promise; the measured count is the check. A measured slice over the cap is split again before anyone calls it done. A behavior left failing for a later slice to fix is not a slice.
+
+Present the sequence. The plan is not validated while any slice is over the cap.
 
 Before presenting the plan, reread sections 4 and 5 against the rules above and remove anything they forbid.
 
@@ -155,10 +210,13 @@ Run section 5 (Steps) and section 4 (Expected behaviors) through these determini
 - [ ] Every expected behavior states its test boundary (once for the list when they share one — use case, port, module API — not "to be decided", and not an internal class by default)
 - [ ] No step contains a TODO, "to be defined", "to be decided", "case by case"
 - [ ] Dependencies between steps are clear (explicit ordering, no "in parallel or not, we will see")
+- [ ] Every slice estimates at or under the cap of 400 reviewed lines. A plan over the cap is more than one slice, and each slice says how it stands alone
+
+**If the cap criterion fails** → go back to the slice in step 3. Do not start step 5, and do not treat an oversized plan as a vague step.
 
 **If every criterion is checked** → the plan can be run mechanically. Move on to step 5 without saying anything more to the user.
 
-**If at least one criterion fails** → STOP. Lay out the finding for the user:
+**If at least one of the other criteria fails** → STOP. Lay out the finding for the user:
 
 > *"The plan is validated on substance, but rereading it for execution I spot [N] areas that would need a judgment call along the way: [list the failed criteria with the relevant excerpt].*
 >
@@ -174,11 +232,15 @@ Important note: an agent cannot switch models by itself. It is up to the user to
 
 ## Step 5 — Implementation with hybrid TDD
 
+Implement one slice. The brief names it (`Slice: k of n`); with no such line, the plan has one slice. Do not land a later slice in the same diff. A behavior the plan assigns to a later slice waits.
+
 A **behavior-driven TDD** approach (tests exercise what the code does, not how — they must survive a refactoring).
+
+**Before any of that, apply `isolated-worktree`.** This announcement covers it. From the project root, run its `scripts/baseline.sh prepare --branch <slug>` (`<slug>` is the plan's, or the brief's when there is no plan). A plan that ships in several merge requests needs one branch for each: `<slug>` for the first, then `<slug>-2`, `<slug>-3`. The same name would reuse the branch that is already merged. The script creates a dedicated branch in a worktree only when no tracked file is modified, the tests exit 0 or no test command is recognized, and the gauntlet passes or is absent (a warn exit of 2 still creates the worktree). Untracked files do not block it. The same branch prepared again reuses that worktree. The TDD loop runs in the worktree it prints. Read the plan from `.plans/in-progress/<slug>/plan.md` in the checkout you started from. A non-zero exit stops this step: do not write the test in the checkout you started from, and do not create the worktree by hand. No git repository is a stop too. No test command is degraded mode: say that the start is not verified, and go on. Do not remove the worktree in this step. Cleanup runs after the merge.
 
 **Before writing the first test, read the `behavior-driven-testing` skill and apply its doctrine** (test boundary, naming, assertions, use of mocks). The test boundaries are already fixed per behavior in section 4 of the plan — write each test at the stated boundary, not class by class.
 
-The behaviors are section 4 of the plan. When there is no plan, they are the acceptance criteria of the brief, or the diagnostician's proof for a bug. Take them from the simplest case toward the ones that generalize it, whatever order the list was written in. The order of the steps in section 5 is not the order of the tests. An example marked `proposed` is not a behavior to implement.
+The behaviors are the ones the current slice implements, from section 4 of the plan. When there is no plan, they are the acceptance criteria of the brief, or the diagnostician's proof for a bug. Take them from the simplest case toward the ones that generalize it, whatever order the list was written in. The order of the steps in section 5 is not the order of the tests. An example marked `proposed` is not a behavior to implement.
 
 How it goes:
 
@@ -225,13 +287,15 @@ For each deviation except a reorder of the loop:
 
 ## Step 6 — Closing
 
-Once every step of section 5 is ticked:
+Once every step of the current slice is ticked (every step of section 5, when the plan is one slice):
 
-1. **Check that the plan is complete**
-   - All boxes `[x]`? If a step was not followed properly → explain it in section 8 (Deviations).
+Do not remove the worktree in this closing: the branch is not merged yet. `isolated-worktree` removes it after the merge.
+
+1. **Check that the slice is complete**
+   - The boxes of this slice `[x]`? A later slice's boxes stay open. If a step of this slice was not followed properly → explain it in section 8 (Deviations).
 
 2. **Run the full suite, then the gauntlet**
-   - The whole project's tests (`npm test`, `pytest`, `cargo test`, etc.)
+   - The whole project's tests (`npm test`, `pytest`, `cargo test`, etc.), run in the worktree
    - Linter (`eslint`, `ruff`, etc.)
    - Typecheck (`tsc --noEmit`, `mypy`, etc.)
    - If the project has a harness: **all** the invariants (`bash tools/harness/run_all.sh`), not just the ones the task touched — a change can break a rule on a file everyone thought was out of scope — then the test-case bridge (`check_test_coverage.*`)
@@ -239,8 +303,9 @@ Once every step of section 5 is ticked:
 
    This is exactly what `premerge-review` will replay in phase 3. Passing it here means no review will be stopped by a check the task could have resolved itself.
 
-3. **Self-review of the diff**
-   - Run a `git diff` (or equivalent) and read it actively
+3. **Measure the slice, then read the diff**
+   - Count the reviewed lines of this slice the way step 3 states, from the merge base to `HEAD`. Write the measured number in section 9. 400 is inside the cap; 401 is over it. Over the cap, stop: the slice is not done, even when the suite is green. Split it and leave the extra steps unticked.
+   - At or under the cap, run a `git diff` (or equivalent) and read it actively
    - Run the tests you added through the "wrong direction signals" of the `behavior-driven-testing` skill (tests mirroring the implementation, mocks everywhere, a test with no clear behavior to protect...) — rewrite or delete the tests concerned before going further
    - Fill in section 9 of the plan with:
      - Risky areas of the diff (complex logic, shared state, security...)
@@ -266,12 +331,13 @@ Once every step of section 5 is ticked:
    - If the user says no → simply note *"No lesson added"* in section 9 of the plan.
 
 6. **Final validation and moving the plan**
-   - Update the status in section 1: `done` or `aborted`
+   - Update the status in section 1: `done` when this was the last slice, or leave it `in-progress` when a later slice remains.
+   - A later slice does not start in this diff. This slice is its own merge request. The next one starts once this one is merged, from that result.
    - Once the user gives final validation:
-     - If the task was carried through → move the work folder to `.plans/done/<slug>/`
+     - If the task was carried through, and this was the last slice → move the work folder to `.plans/done/<slug>/` in the worktree, with no copy left in the checkout you started from, and commit it there if this session commits
      - If it was abandoned → move it to `.plans/aborted/<slug>/`
-     - If another role already archived the folder (the Orchestrator does at the end of a run), leave it where it is.
-   - Confirm to the user: *"Plan archived in `.plans/done/<slug>/`."*
+     - If another role already archived the folder (the Orchestrator does at the end of a run), leave it where it is. A later slice keeps using that folder.
+   - Confirm to the user: *"Plan archived in `.plans/done/<slug>/`."* when it moved, or which slice is ready to merge when a later one remains.
 
 ---
 
@@ -282,14 +348,17 @@ Once every step of section 5 is ticked:
 | 0 | Applying the skill | **Explicit** validation before continuing |
 | 2 | Restating the goal | **Explicit** validation |
 | 3 | Complete plan | **Explicit** validation, questions first |
+| 3 | Reviewed lines over the cap | **Not validated** until the plan is sliced |
 | 3 | A behavior with no source, or two readings | **Question** before the plan is validated |
 | 4 | Risks & edge cases | **Explicit** validation |
 | 4.5 | "Plan ready to run" check | **Silent if OK, stop + decision if KO** |
+| 5 | Baseline script, before the first test | **Stop** on a non-zero exit; do not create the worktree by hand |
 | 5 | Intermediate steps | **No validation**, a short summary is enough |
 | 5 | Harness invariant violated | **Fix before moving forward**; if the remediation does not apply → deviation |
 | 5 | Reorder of the TDD loop | **Noted** in section 8, no validation stop |
 | 5 | Missing test, or two readings of a business rule | **Immediate stop**: propose or ask; the test waits |
 | 5 | Deviation detected | **Immediate stop + validation** |
+| 6 | Measured reviewed lines over the cap | **Stop**: split the slice before calling it done |
 | 6 | Closing (review, follow-up, lessons, archiving) | Final **explicit** validation |
 
 ---
@@ -297,9 +366,10 @@ Once every step of section 5 is ticked:
 ## Notes on using this skill well
 
 - **The plan is sacred**: it is the anchor that prevents drift. If you move away from the plan, either you update it with validation, or you do not do it. The one exception is a reorder of the TDD loop, noted in section 8, which does not ask for validation.
+- **The cap is measured.** Aim 200, cap 400. 400 is inside the cap; 401 is over it. A plan over the cap is sliced before it is validated, and a slice over the cap is split before it is called done. Generated files, lockfiles, mechanical renames, `.plans/` and `.metrics/` do not count. The estimate is a promise; the measured count is the check.
 - **The plan is the bridge between models**: it is designed so that an Opus planning session can be picked up by a Sonnet execution session. Step 4.5 is the guardrail that blocks that handover when the plan is not explicit enough.
 - **The harness constrains the design, not just the result**: invariants are loaded at step 1 and checked inside the TDD loop, not discovered at closing. A plan written while ignoring an applicable invariant is a plan to redo.
-- **An acknowledged dependency**: this skill relies on `behavior-driven-testing` for its test doctrine (steps 5 and 6) and on `clarify-with-choices` when a business rule is not settled. When an example map exists, section 4 points at it instead of copying it. The test boundaries recorded in section 4 do, however, let an execution session test in the right place even when `behavior-driven-testing` is not loaded.
+- **An acknowledged dependency**: this skill relies on `behavior-driven-testing` for its test doctrine (steps 5 and 6), on `isolated-worktree` before the first test of step 5, and on `clarify-with-choices` when a business rule is not settled. When an example map exists, section 4 points at it instead of copying it. The test boundaries recorded in section 4 do, however, let an execution session test in the right place even when `behavior-driven-testing` is not loaded. The baseline command in step 5 is enough to create the worktree when `isolated-worktree` itself is not open.
 - **The plan names behaviors, and the loop writes the assertions.** One failing behavior at a time. A value nobody sourced is a question. The name of a test cites the business rule it comes from.
 - **Tests are specifications**: behavior tests encode the expectations. They must read like documentation.
 - **The self-review is honest**: if you took a shortcut or left debt behind, say so. Section 9 of the plan is there for that.

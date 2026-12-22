@@ -96,25 +96,17 @@ This file is documentation of the target project: it is written in that project'
 
 ## 3.4 — Integration proposal
 
-The agent shows the user the snippet to add to pre-commit / CI, and asks explicitly for permission to write it:
+Pre-commit is local and optional. The agent shows this hook and asks permission to write it, through a multiple-choice question. CI is not a second snippet here: the gauntlet workflow (SKILL.md, step 7) runs `bash tools/harness/run_all.sh`, which already runs every `check_*` script. Do not add one CI step per script.
 
 ```yaml
-# pre-commit example
-- id: harness-invariants
-  name: Harness — invariant check
-  entry: python tools/harness/check_layer_isolation.py
+# pre-commit example — one hook for every check
+- id: harness
+  name: Harness
+  entry: bash tools/harness/run_all.sh
   language: system
   pass_filenames: false
 ```
 
-```yaml
-# GitHub Actions example
-- name: Harness checks
-  run: |
-    python tools/harness/check_layer_isolation.py
-    python tools/harness/check_api_typing.py
-```
-
-The skill does not touch these files without validation. If the user says no, the scripts exist in `tools/harness/` all the same — they can be run by hand.
+The skill does not touch that file without a multiple-choice question. If the user says no, the scripts exist in `tools/harness/` all the same — they can be run by hand. The CI question is step 7, asked once, not once per invariant.
 
 ---
