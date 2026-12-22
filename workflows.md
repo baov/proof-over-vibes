@@ -29,6 +29,7 @@ Everything below is the chain run by hand. To run it with a team of agents — a
 | `behavior-driven-testing` | `plan-driven-dev` (steps 5-6), `ai-code-remediation` (S3) | Test doctrine |
 | `ddd-advisor` | `ai-code-remediation` (when S8 dominates) | Design qualification |
 | `clarify-with-choices` | `acceptance-proof`, `codebase-cartographer`, `codebase-harness`, `ddd-advisor`, `plan-driven-dev`, `product-strategy`, `merge-follow-through` | Shapes the validation multiple-choice questions, and the degraded mode when the host agent has no question tool |
+| `isolated-worktree` | `plan-driven-dev` (before the TDD loop) | Dedicated branch in a worktree; the baseline script checks a green start; cleanup after the merge |
 
 ---
 
@@ -40,7 +41,8 @@ The nominal case, the one the chain was designed for.
 plan-driven-dev
   step 1    reads invariants.md + tools/harness/ + .plans/FEEDBACK.md
   step 3    plan validated, applicable invariants noted in section 3
-  step 5    TDD; the invariants run on every return to green
+  step 5    baseline script, then TDD in the worktree; the invariants run on every return to green
+            └─ loads isolated-worktree before the first test
             └─ loads behavior-driven-testing for the test boundaries
   step 6    full suite + run_all.sh + check_test_coverage
        ↓
@@ -174,6 +176,7 @@ This table is what makes the whole coherent: every file one skill produces is re
 | Fixing, merging or resolving a conflict during `merge-follow-through` | The skill sorts and replies. A fix goes through `plan-driven-dev`, in a visible commit. The merge gate merges. |
 | `code-assimilation-quiz` triggering on its own | Forbidden: explicit request only. |
 | Mutation testing inside the TDD loop | Too slow. Its place is the gauntlet and CI. |
+| Implementing in the checkout you started from | `isolated-worktree` creates the branch in a worktree, and only after its baseline script has seen no tracked modification and a green start. |
 
 ---
 
