@@ -58,8 +58,6 @@ code-assimilation-quiz   (optional, on explicit request)
 
 **The point that matters**: step 6 of `plan-driven-dev` replays exactly the gauntlet of phase 3 of `premerge-review`. A review stopped by a mechanical check means step 6 was rushed.
 
-Commits made by `plan-driven-dev`, and the merge request opened for that change, carry a traceability record: `Role`, `Plan`, `Owner`. The skill states the three lines. In the organization, the Developer writes the trailers and the Shepherd writes the section.
-
 ---
 
 ## Scenario 2 — A production bug

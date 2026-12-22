@@ -67,8 +67,7 @@ used once, in one file, does not need an entry.
 | hand-off | handover, relay, transfer | A role passing its result to the next through a file |
 | merge gate | CI merge, merge check, release gate | The last step before the merge, outside the agents: a CI, or a person where there is none |
 | merge request | pull request, PR | The change open on the platform that hosts the repository; MR once it is spelled out. "pull request" appears only in parentheses, for a reader who knows only that word |
-| traceability record | provenance, attribution | The `Role`, `Plan` and `Owner` lines that end a commit, and the `## Traceability` section of a merge request. The keys stay spelled this way in every project, like the hand-off front-matter. Distinct from the test-case bridge |
-| human owner | assignee, accountable party | The person accountable for a change, named by `Owner`. `unset` when no person is named. Distinct from the Product Owner, which is a role |
+| human owner | assignee, accountable party | The person who answers for a change, named by `Owner` in the brief and the merge request; `unset` when nobody is named. Not the Product Owner, which is a role |
 | escalation | handover to a human, bubble-up | A run stopping to call a person |
 | iteration | cycle, round, loop turn | One Developer round started by a NO-GO from the QA role or the Reviewer, or by a fix the Shepherd found on the merge request, counted toward the one limit of 5 |
 | TL;DR | abstract, executive summary, digest | The two-to-four-line block that opens a long generated document. A report whose template already opens with a `Summary` section keeps it: that section is its TL;DR |

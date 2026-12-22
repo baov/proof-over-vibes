@@ -221,42 +221,6 @@ For each deviation except a reorder of the loop:
 3. Update the plan if needed (sections 4, 5, 6, or others). A confirmed behavior enters section 4 with its source; the loop then writes its test.
 4. Do not resume until validated
 
-### Traceability
-
-A commit names the role that wrote it, the plan it follows, and the human owner. The merge request opened for the change repeats the three lines. The keys stay spelled `Role`, `Plan` and `Owner` in every project: a check reads them, the way it reads the hand-off front-matter. The rest of what you write still follows the language of the project.
-
-Every commit ends with a subject, a blank line, and these three trailers, in this order. Another trailer may follow. `Role` is `plan-driven-dev` when you apply this skill on your own, and the role's name when a role's instructions send you. `Plan` is the slug of the work folder that holds the plan, and `none` when the change has no plan. `Owner` is the human owner: the brief's `Owner` line, or the name or email of the person who validated the plan when there is no brief. When you were given neither, write `Owner: unset` and say so at the closing. Do not invent a person.
-
-```
-Record the change
-
-Role: plan-driven-dev
-Plan: add-user-export
-Owner: Ada Lovelace <ada@example.com>
-```
-
-A change with no plan, and no named person, stays that way:
-
-```
-Record the fix
-
-Role: plan-driven-dev
-Plan: none
-Owner: unset
-```
-
-The merge request description carries the same three values:
-
-```
-## Traceability
-
-- Role: plan-driven-dev
-- Plan: add-user-export
-- Owner: Ada Lovelace <ada@example.com>
-```
-
-`Role` and `Plan` are slugs. `Owner` is `unset` or a name or an email.
-
 ---
 
 ## Step 6 — Closing
@@ -265,7 +229,6 @@ Once every step of section 5 is ticked:
 
 1. **Check that the plan is complete**
    - All boxes `[x]`? If a step was not followed properly → explain it in section 8 (Deviations).
-   - Every commit ends with the traceability record. The merge request, when you open one, carries the `## Traceability` section.
 
 2. **Run the full suite, then the gauntlet**
    - The whole project's tests (`npm test`, `pytest`, `cargo test`, etc.)
@@ -309,6 +272,15 @@ Once every step of section 5 is ticked:
      - If it was abandoned → move it to `.plans/aborted/<slug>/`
      - If another role already archived the folder (the Orchestrator does at the end of a run), leave it where it is.
    - Confirm to the user: *"Plan archived in `.plans/done/<slug>/`."*
+   - If you open the merge request, its description ends with the traceability section. The heading and the keys stay spelled this way in every project. `Role` is `plan-driven-dev`, or the role that wrote the code. `Plan` is the slug, or `none`. `Owner` is the person who validated the plan, by name or handle, never by e-mail address, or `unset`: do not invent one.
+
+     ```
+     ## Traceability
+
+     - Role: plan-driven-dev
+     - Plan: add-user-export
+     - Owner: Ada Lovelace
+     ```
 
 ---
 
@@ -323,13 +295,11 @@ Once every step of section 5 is ticked:
 | 4 | Risks & edge cases | **Explicit** validation |
 | 4.5 | "Plan ready to run" check | **Silent if OK, stop + decision if KO** |
 | 5 | Intermediate steps | **No validation**, a short summary is enough |
-| 5 | Every commit | **Traceability record**: `Role`, `Plan`, `Owner` |
 | 5 | Harness invariant violated | **Fix before moving forward**; if the remediation does not apply → deviation |
 | 5 | Reorder of the TDD loop | **Noted** in section 8, no validation stop |
 | 5 | Missing test, or two readings of a business rule | **Immediate stop**: propose or ask; the test waits |
 | 5 | Deviation detected | **Immediate stop + validation** |
 | 6 | Closing (review, follow-up, lessons, archiving) | Final **explicit** validation |
-| 6 | The merge request | **Traceability record**, the same three lines |
 
 ---
 
@@ -344,4 +314,3 @@ Once every step of section 5 is ticked:
 - **The self-review is honest**: if you took a shortcut or left debt behind, say so. Section 9 of the plan is there for that.
 - **FEEDBACK.md is cumulative**: it grows over time. If a lesson becomes obsolete, offer to remove it rather than piling on.
 - **No automatic trimming**: if the task is too small for this workflow, the user will say so at the announcement (step 0). Never decide to skip steps on your own.
-- **Every commit carries the traceability record.** `Role`, `Plan` and `Owner`. The merge request repeats them. A missing plan is `none`. A missing person is `unset`.
