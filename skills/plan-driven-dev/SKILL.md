@@ -338,6 +338,15 @@ Do not remove the worktree in this closing: the branch is not merged yet. `isola
      - If it was abandoned → move it to `.plans/aborted/<slug>/`
      - If another role already archived the folder (the Orchestrator does at the end of a run), leave it where it is. A later slice keeps using that folder.
    - Confirm to the user: *"Plan archived in `.plans/done/<slug>/`."* when it moved, or which slice is ready to merge when a later one remains.
+   - If you open the merge request, its description ends with the traceability section. The heading and the keys stay spelled this way in every project. `Role` is `plan-driven-dev`, or the role that wrote the code. `Plan` is the slug, or `none`. `Owner` is the person who validated the plan, by name or handle, never by e-mail address, or `unset`: do not invent one.
+
+     ```
+     ## Traceability
+
+     - Role: plan-driven-dev
+     - Plan: add-user-export
+     - Owner: Ada Lovelace
+     ```
 
 ---
 
