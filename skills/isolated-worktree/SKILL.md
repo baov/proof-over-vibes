@@ -25,7 +25,7 @@ From the project root, run `scripts/baseline.sh` of this skill. Resolve that pat
 bash /path/to/isolated-worktree/scripts/baseline.sh prepare --branch <slug>
 ```
 
-`<slug>` is the plan's slug, or the brief's slug when there is no plan. If you have no slug, ask for the branch name and stop. Do not invent one.
+`<slug>` is the plan's slug, or the brief's slug when there is no plan. A plan that ships in several merge requests needs one branch for each: `<slug>` for the first, then `<slug>-2`, `<slug>-3`. The same name would reuse the branch that is already merged. If you have no slug, ask for the branch name and stop. Do not invent one.
 
 The script then does this, and stops at the first failure:
 
