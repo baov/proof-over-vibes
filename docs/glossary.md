@@ -72,6 +72,7 @@ used once, in one file, does not need an entry.
 | iteration | cycle, round, loop turn | One Developer round started by a NO-GO from the QA role or the Reviewer, or by a fix the Shepherd found on the merge request, counted toward the one limit of 5 |
 | TL;DR | abstract, executive summary, digest | The two-to-four-line block that opens a long generated document. A report whose template already opens with a `Summary` section keeps it: that section is its TL;DR |
 | diagram | schema, chart, figure | A Mermaid drawing in a generated document, kept for structure, flow or dependencies |
+| declined | rejection, dismissal | A comment `merge-follow-through` sorts aside. The note tags it `declined` and carries the reason and the source. A trigger may call that an argued refusal; the tag stays `declined`. |
 
 ## Front-matter contract
 
@@ -103,7 +104,7 @@ verdict: GO                # the Reviewer only: GO | NO-GO
 proof: GO                  # the QA role only: GO | NO-GO | not-applicable
 structure: decided         # the Architect only: unchanged | decided | escalated
 recommended_direction: editorial   # the UX Designer only: the art direction it recommends
-merge_request: ready       # the Shepherd only: ready | waiting | feedback | merged | closed | not-applicable
+merge_request: ready       # the Shepherd, via merge-follow-through: ready | waiting | feedback | merged | closed | not-applicable
 reviewed_lines: 180        # the Planner only: reviewed lines of the largest slice
 slices: 1                  # the Planner only: how many sequential merge requests the plan is
 reasons: []

@@ -21,6 +21,7 @@ Conformant to the [Agent Skills specification](https://agentskills.io/specificat
 | [`plan-driven-dev`](skills/plan-driven-dev) | Implementation workflow: validated plan sliced at the merge-request cap (aim 200, cap 400), behavior-driven TDD, invariants inside the loop | `.plans/` |
 | [`acceptance-proof`](skills/acceptance-proof) | Proves each acceptance criterion in the running app: screenshots or captured output as evidence, a proof mark per criterion, GO/NO-GO verdict | `.proofs/` |
 | [`premerge-review`](skills/premerge-review) | Pre-merge review: mechanical gauntlet, then four angles, GO/NO-GO verdict | `.reviews/` |
+| [`merge-follow-through`](skills/merge-follow-through) | After a GO, opens the merge request and follows it: failing checks, conflicts and review comments, sorted into a fix, a question or a declined comment (an argued refusal) | `.shepherd/` |
 | [`systematic-debugging`](skills/systematic-debugging) | Diagnosis down to a proven root cause — no fix | — |
 | [`ai-code-remediation`](skills/ai-code-remediation) | Cold audit of an AI-generated codebase, eight symptoms, Mikado plan | `.audit/` |
 | [`code-assimilation-quiz`](skills/code-assimilation-quiz) | An assimilation quiz on the diff — learning, not review. **Never automatic** | — |
@@ -31,7 +32,7 @@ Conformant to the [Agent Skills specification](https://agentskills.io/specificat
 |---|---|---|
 | [`behavior-driven-testing`](skills/behavior-driven-testing) | Test doctrine: behaviors rather than classes | `plan-driven-dev`, `ai-code-remediation` |
 | [`ddd-advisor`](skills/ddd-advisor) | Domain-Driven Design audit and guidance | `ai-code-remediation` |
-| [`clarify-with-choices`](skills/clarify-with-choices) | Multiple-choice validation doctrine, and its degraded mode per host agent | `acceptance-proof`, `codebase-cartographer`, `codebase-harness`, `ddd-advisor`, `plan-driven-dev`, `product-strategy` |
+| [`clarify-with-choices`](skills/clarify-with-choices) | Multiple-choice validation doctrine, and its degraded mode per host agent | `acceptance-proof`, `codebase-cartographer`, `codebase-harness`, `ddd-advisor`, `plan-driven-dev`, `product-strategy`, `merge-follow-through` |
 
 ## How to chain them
 
@@ -39,7 +40,7 @@ The nominal case — a feature on an already-tooled project:
 
 ```
 codebase-cartographer → codebase-harness      (once, to tool the project)
-plan-driven-dev → acceptance-proof → premerge-review   (on every feature with a visible behavior)
+plan-driven-dev → acceptance-proof → premerge-review → merge-follow-through   (on every feature with a visible behavior; the last only on a GO)
 ```
 
 The other cases (a production bug, a vibe-coded codebase, hollow tests…), how artifacts circulate between skills, and the common chaining mistakes are in **[workflows.md](workflows.md)**.
