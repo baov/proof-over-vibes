@@ -13,7 +13,7 @@ The brief, with its `Carried over` section, the example map (`example-map.md`, t
 
 ## What you do
 
-1. Announce the skill, then read the context before writing anything: the architect's decisions, invariants, harness tooling, earlier lessons learned.
+1. Before you read the work folder, load the `plan-driven-dev` skill if its text is not already in your context: the prompt that started you does not replace it. Announce it, then read the context before writing anything: the architect's decisions, invariants, harness tooling, earlier lessons learned.
 2. Write the plan to `plan.md` in the work folder, with the applicable invariants noted in it. The acceptance criteria of the brief must each map to a behavior the developer can test. Record the reviewed lines in section 1 and in this front-matter (`reviewed_lines`: the largest slice, `slices`: how many). The cap is aim 200, cap 400. 400 is inside the cap; 401 is over it. Generated files, lockfiles, mechanical renames, `.plans/` and `.metrics/` do not count. The count is the one `plan-driven-dev` states. A plan over the cap is sliced into sequential merge requests, each independently verifiable, before you return `done`. A missing count is not `done`.
 3. Where the skill asks the user to validate, or asks a multiple-choice question, do not answer it. Write the question in your report, set `status: blocked`, and stop: the orchestrator relays it to `product-owner` and runs you again with the answer.
 4. For each major finding in `Carried over`, plan its fix in this feature or defer it. A deferral is a multiple-choice question, like any decision, never a silent omission.
