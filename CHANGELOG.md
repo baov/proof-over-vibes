@@ -6,7 +6,8 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ### Fixed
 
-- **The Planner and the Developer load their skills:** run as subagents, with the detailed prompt the Orchestrator writes, the Planner skipped `plan-driven-dev`, and the Developer skipped `plan-driven-dev` and `behavior-driven-testing`. Loading them is now the first action of both roles. Measured on one small story, 6 runs per role: 0 of 6 before, 6 of 6 after, for each role. The other roles were not measured. The Developer still writes most of its tests in one block (5 runs of 6) instead of one failing test at a time.
+- **The Planner and the Developer load their skills:** run as subagents, with the detailed prompt the Orchestrator writes, the Planner skipped `plan-driven-dev`, and the Developer skipped `plan-driven-dev` and `behavior-driven-testing`. Loading them is now the first action of both roles. Measured on one small story, 6 runs per role: 0 of 6 before, 6 of 6 after, for each role. The other roles were not measured.
+- **The Developer takes the business rules one at a time:** its role said how many tests to write, not when, so it wrote them all in one block (5 to 7 tests), even with the loop of `plan-driven-dev` loaded. They then all failed because the method did not exist, which proves nothing about each rule. The role now states the cycle, and its hand-off note carries a "Red seen" line per test. Measured on one small story, 6 runs before and 6 after: the first block went from 6 or 7 tests in 5 runs of 6 to the first rule alone in 6 of 6, and each rule that needed code was seen failing for its own reason before that code. Tests that pass at once are still often written two or three together, then seen red by breaking the code. A run costs about 40% more ($0.35 instead of $0.25).
 
 ## [0.6.0] — 2026-12-23
 

@@ -2,6 +2,8 @@
 
 Run as a subagent with a detailed prompt, the Planner and the Developer skipped
 the skills their introduction named, and loaded only the one tied to an action.
+Told only how many tests to write, the Developer wrote them all in one block,
+even with the loop of `plan-driven-dev` in its context.
 """
 
 import re
@@ -24,6 +26,11 @@ class RoleSkillsTest(unittest.TestCase):
                 order = re.search(r"Before you read the work folder, load ([^:]*):", steps)
                 self.assertIsNotNone(order, "no loading step")
                 self.assertEqual(set(re.findall(r"`([^`]+)`", order[1])), skills)
+
+    def test_the_developer_takes_the_rules_one_at_a_time_and_records_each_failure(self):
+        steps = (AGENTS / "developer.md").read_text().partition("## What you do")[2]
+        self.assertRegex(steps, r"one at a time[^.]*write the test of one rule[^.]*then write the test of the next rule")
+        self.assertRegex(steps, r'"Red seen" heading, write one line per test')
 
 
 if __name__ == "__main__":
