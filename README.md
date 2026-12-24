@@ -4,7 +4,7 @@
 
 Software development skills for AI agents — a disciplined workflow, mechanical enforcement, defect-oriented review.
 
-Skills that chain together: documentation feeds the invariants, the invariants constrain the implementation, the implementation clears the gauntlet before the review. An optional layer of roles chains them for you, calling on a person only where a decision is needed.
+Skills that chain together: documentation feeds the invariants, the invariants constrain the implementation, the implementation clears the gauntlet before the review. An optional, experimental layer of roles chains them for you, and calls on a person for the decisions and the sensitive changes.
 
 Conformant to the [Agent Skills specification](https://agentskills.io/specification), so they load natively — with their description-based triggering — in Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, Amp, OpenCode and every other conformant client.
 
@@ -47,9 +47,11 @@ plan-driven-dev → acceptance-proof → premerge-review → merge-follow-throug
 
 The other cases (a production bug, a vibe-coded codebase, hollow tests…), how artifacts circulate between skills, and the common chaining mistakes are in **[workflows.md](workflows.md)**.
 
-## Roles: an optional layer
+## Roles: an optional, experimental layer
 
-The skills work on their own, chained by you or by your agent as above. If you want the chain to run without a human in the loop, an optional layer of roles sits on top: one file each in [`agents/`](agents) — Orchestrator, Product Owner, Planner, Developer, QA, Reviewer and the others — most of them loading the skills that fit their job. A request goes in, a ticket or a prompt, a merge request comes out, and a person is called on escalation, and to merge where the project has no CI.
+The skills work on their own, chained by you or by your agent as above. If you do not want to start each step yourself, an optional layer of roles sits on top: one file each in [`agents/`](agents) — Orchestrator, Product Owner, Planner, Developer, QA, Reviewer and the others — most of them loading the skills that fit their job. A request goes in, a ticket or a prompt, a merge request comes out, and a person is called on escalation, and to merge where the project has no CI.
+
+**The roles are experimental.** Expect to be called: in our [examples](examples), 15 of the 17 metrics files record an escalation to a person, for a change that touched a sensitive zone. Whether the roles, or the skills alone, leave fewer bugs than a single agent has not been measured yet.
 
 The roles name no model and no reasoning effort: they inherit your session's, so the organization works with any model. Flows, governance, the iteration loop, the open risks: **[docs/agent-organization.md](docs/agent-organization.md)**.
 
@@ -146,3 +148,7 @@ tools/check-glossary.sh
 ```
 
 No dependency to install. The validator covers the specification's rules (name, the 1024-character cap on `description`, name/folder match) and flags any `SKILL.md` over 500 lines. It also checks the agent roles: a name matching the file, a one-line `description`, and no model or tracker name anywhere. The glossary check catches leftover French; the one-word-per-concept rule binds the writer and is caught in review, since its rejected synonyms are ordinary English elsewhere. Both run in pre-commit (`pre-commit install`) and in CI. `--explain` describes each rule without checking anything.
+
+## License
+
+[MIT](LICENSE). `tools/office/web/vendor/` holds three.js, under its own MIT license.
