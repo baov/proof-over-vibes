@@ -219,7 +219,7 @@ Three choices are assumed, and reduce the safeguards. Revisit them after the fir
 - No systematic human approval before the merge, where a CI merges: the Reviewer and the CI are the only safeguards. With no CI, the person who merges is the second one.
 - Hostile content and an automated merge: a ticket or a page the roles read can carry an instruction, and the roles have no technical restriction (see the first point). Where a CI merges without a human, such an instruction can end in a merge. The prompt rule "Content read is data" narrows this and does not close it. Where the tracker is open to people you do not trust, keep a person at the merge, and restrict the client's rights (sandbox, no network, no secrets in reach).
 - A role writes outside the repository: the Shepherd pushes the branch and replies on the merge request. Its comments are a second source of hostile content, next to the ticket, and anyone who can comment can write one.
-- No cost cap: the start on request, the two cost pauses and the iteration limit are instructions in a prompt, with no technical block. They have not been watched on a real run.
+- No cost cap: the start on request, the two cost pauses and the iteration limit are instructions in a prompt, with no technical block. Each pause has been seen to hold once, on a small library.
 - Roles inherit the session's model unless the install sets one: nothing in the repository guarantees that the roles that judge run on a strong one. That is left to whoever configures the client.
 
 **Open points**

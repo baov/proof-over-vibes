@@ -6,8 +6,8 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ### Changed
 
-- **The roles start only when asked:** the Orchestrator described itself as the entry point of every request, and the Planner or the Diagnostician of any feature or bug, so installing the roles could start a run nobody asked for. Each description now waits for the human or the Orchestrator.
-- **Two cost pauses (`agents/orchestrator.md`):** the Orchestrator asks whether to go on after the story cut, before any code, and before a third correction of the same story (`pause-after:` in the brief, 2 by default). `delegation: yes` skips the first, never the second. Not yet watched on a real run.
+- **The roles start only when asked:** the Orchestrator described itself as the entry point of every request, and the Planner or the Diagnostician of any feature or bug, so installing the roles could start a run nobody asked for. Each description now waits for the human or the Orchestrator. This is a precaution: on one ordinary feature request, 3 sessions with the old descriptions and 3 with the new ones all left the roles alone.
+- **Two cost pauses (`agents/orchestrator.md`):** the Orchestrator asks whether to go on after the story cut, before any code, and before a third correction of the same story (`pause-after:` in the brief, 2 by default). `delegation: yes` skips the first, never the second. Each pause was seen once on the sandbox repository: the run stopped after a cut into 5 stories ($0.48), and before a third correction, from a work folder written by hand. Neither the delegated case nor a run resumed after a pause has been tried.
 - **README, what costs and what does not:** installing runs no model, the skills add some tokens, the roles use far more. `--lean` is recommended for the roles on Claude Code, with the limits of its measurement.
 
 ## [0.6.1] — 2026-12-24
