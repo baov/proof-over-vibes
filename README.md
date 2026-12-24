@@ -57,7 +57,7 @@ To watch the roles work, [`tools/office/`](tools/office) draws a run live on an 
 
 ## Installation
 
-Installing runs no model: the script only puts files in place. Using the skills adds some tokens to your sessions. The agent roles (`--with-agents`) are optional and use far more, because several agents work on each request. Start with the skills alone.
+Start with the skills alone; the agent roles are optional.
 
 ```bash
 ./install.sh                    # for you, on this machine
@@ -80,7 +80,7 @@ To install the agent roles as well, add `--with-agents`. They are written for Cl
 ./install.sh --scope project --into ~/projects/my-app --with-agents
 ```
 
-A run starts only when you ask for it, for example "run the orchestrator on this ticket". It asks you whether to go on once the request is cut into stories, and again when a story still fails after two corrections. These are instructions the roles follow, not a spending cap.
+A run uses many tokens, because several agents work on each request. It starts only when you ask for it, for example "run the orchestrator on this ticket". It asks you whether to go on once the request is cut into stories, and again when a story still fails after two corrections. These are instructions the roles follow, not a spending cap.
 
 For Claude Code, two options change what a run costs. `--lean` is the one we recommend: it cost about half as much on one small story (one or two runs per setup), though equal quality is not established. It starts each role with the file and shell tools and its own skills only, instead of every tool, MCP server and skill of your session. A role then has no MCP tool unless you name it:
 
@@ -100,7 +100,7 @@ Everything together, with your own values in place of the `<...>`. An effort is 
   --other-model <lighter-model> --other-effort <level>
 ```
 
-Off by default, because of what a run costs. The Codex and Gemini CLI adapters are written from their documentation and have not been run end to end: report what you find.
+The roles are off by default. The Codex and Gemini CLI adapters are written from their documentation and have not been run end to end: report what you find.
 
 By hand, if you prefer: skills are folders, so just put them where the client looks for them.
 
