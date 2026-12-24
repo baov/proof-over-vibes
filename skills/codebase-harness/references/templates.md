@@ -68,7 +68,7 @@ To be inserted at the top of every `docs/business/test-cases/[feature]/[name].md
 
 ```yaml
 ---
-feature: panier
+feature: cart
 type: nominal              # nominal | error | edge-case
 priority: critical         # critical | important | nice-to-have
 automated_test: tests/test_cart.py::test_add_product   # or null

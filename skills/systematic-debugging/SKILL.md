@@ -85,15 +85,15 @@ The cause is established once all three conditions hold:
 
 Record the conclusion in the investigation file.
 
-### Phase 6 — Handoff
+### Phase 6 — Hand-off
 
-Produce a handoff summary (dedicated section of the investigation file), written in the target project's language:
+Produce a hand-off summary (dedicated section of the investigation file), written in the target project's language:
 - Root cause and mechanism (3-5 lines)
 - The repro / the failing test (reference to the test file)
 - Possible fix approaches with their trade-offs (without picking one)
 - Related regression risks spotted during the investigation
 
-Then ask the user: "Root cause proven. Shall I move on to the fix via `plan-driven-dev`?" (or hand back to the pipeline in progress, e.g. a post-analysis human checkpoint). Clean up any temporary instrumentation before the handoff.
+Then ask the user: "Root cause proven. Shall I move on to the fix via `plan-driven-dev`?" (or hand back to the pipeline in progress, e.g. a post-analysis human checkpoint). Clean up any temporary instrumentation before the hand-off.
 
 ## Investigation file template
 
@@ -130,7 +130,7 @@ Date: <date> | Status: in progress | cause proven | abandoned
 - Demonstration:
 - Facts explained: F1 ✔ F2 ✔
 
-## Handoff
+## Hand-off
 - Fix approaches & trade-offs:
 - Related risks:
 ```

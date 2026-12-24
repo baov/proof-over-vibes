@@ -1,6 +1,6 @@
 # Block A — Executable invariants
 
-Loaded by `codebase-harness` only if this block was retained in the scoping multiple-choice question (step 2). The other blocks live in the neighbouring `block-*.md` files.
+Loaded by `codebase-harness` only if this block was retained in the framing multiple-choice question (step 2). The other blocks live in the neighboring `block-*.md` files.
 
 ---
 

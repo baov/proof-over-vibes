@@ -31,6 +31,7 @@ Invoked by a request:
 | `plan-driven-dev` | implement or fix |
 | `acceptance-proof` | prove a behavior in the running app |
 | `premerge-review` | review a branch before merge |
+| `merge-follow-through` | open the merge request after a GO, then follow it |
 | `systematic-debugging` | find a root cause, and do not fix it here |
 | `ai-code-remediation` | cold audit of a codebase |
 | `code-assimilation-quiz` | quiz on a diff. Explicit request only, never on your own |

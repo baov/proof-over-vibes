@@ -26,7 +26,7 @@ Three consequences govern everything that follows:
 2. **What is not reviewed must be verified some other way.** The rarer human review gets on an artifact, the stronger the mechanical verification of that artifact has to be. That is block D's reason to exist: tests nobody reviews need a check that is not review.
 3. **Depth is calibrated on criticality, not on whether the tool happens to be available.** Stacking every check onto every task is easy to automate and rarely justified. Every block must be restrictable to a scope.
 
-> **Companion skill**: this skill works best after [`codebase-cartographer`](#), which produces the ADRs, the documented architecture and the test-cases. But it can also run in degraded mode on a project without that documentation — it adapts to what it finds and asks the missing questions directly.
+> **Companion skill**: this skill works best after `codebase-cartographer`, which produces the ADRs, the documented architecture and the test-cases. But it can also run in degraded mode on a project without that documentation — it adapts to what it finds and asks the missing questions directly.
 
 ## The four blocks
 
@@ -48,7 +48,7 @@ The skill offers four independent blocks. The user can enable one, several, all 
 ```
 [First run]
 1. Context detection (has cartographer run? which artifacts are there?)
-2. Scoping question: which blocks to enable among A, B, D, C?
+2. Framing question: which blocks to enable among A, B, D, C?
 3. For each enabled block:
    a. Analysis + targeted multiple-choice question
    b. Artifact production (md, scripts, config, scheduled task)
@@ -91,7 +91,7 @@ Multiple-choice question with two options: "continue in degraded mode" / "stop, 
 
 ---
 
-## Step 2 — Scoping question
+## Step 2 — Framing question
 
 The agent presents the four blocks with a one-sentence summary each and asks which ones to enable. Typical format:
 
@@ -134,7 +134,7 @@ If the user enables D without B, say so once: the mutation scope will have to be
 
 ## Steps 3 to 6 — The blocks
 
-Each block kept at the scoping question runs in its own file.
+Each block kept at the framing question runs in its own file.
 **Read only the ones that were enabled**: the fixed execution order stays
 A → B → D → C.
 
@@ -364,7 +364,6 @@ If every check passes and there is no delta, the agent simply says "Harness OK, 
 
 ## Reference
 
-- `references/block-a-invariants.md`, `-b-test-case-bridge`, `-c-doc-gardening`, `-d-mutation` — the detailed procedure for each block. Read only the ones kept at the scoping question: that is the whole point of the split
+- `references/block-a-invariants.md`, `-b-test-case-bridge`, `-c-doc-gardening`, `-d-mutation` — the detailed procedure for each block. Read only the ones kept at the framing question: that is the whole point of the split
 - `references/templates.md` — seven sections: (1) `invariants.md` and its writing rules, (2) test-case front-matter, (3) a typical mutation threshold entry with its baseline, (4) the scheduled task prompt, (5) the Harness section of `AGENTS.md`, (6) script writing conventions and the golden rule for messages, (7) the CI workflow for the gauntlet, on GitHub Actions and on GitLab CI
-- `references/harness-starters/` — reference implementations. Contains `README.md` (the contract shared by every script) and `check_test_coverage.py` (block B, complete and generic). Deliberately free of per-stack linters: the skill generates those from the conventions, which ages better than a frozen directory
-- `references/harness-starters/mutation/` — optional. Block D **generates** its wrapper and its config from the detected stack (see `references/block-d-mutation.md`, sections 5.3.a and 5.3.b); this directory only freezes examples already proven internally, never a source of truth. The normalized output contract described in 5.3.b of that file takes precedence over any starter that departs from it.
+- `references/harness-starters/` — reference implementations. Contains `README.md` (the contract shared by every script) and `check_test_coverage.py` (block B, complete and generic). Deliberately free of per-stack linters: the skill generates those from the conventions, which ages better than a frozen directory. No mutation starter either: block D generates its wrapper and its config from the detected stack (`references/block-d-mutation.md`, sections 5.3.a and 5.3.b)

@@ -2,6 +2,13 @@
 
 Notable changes to this repository. Format based on [Keep a Changelog](https://keepachangelog.com/1.1.0/), versioning follows [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **The Failure Analyst reads QA's reports:** a `NO-GO` from QA counts toward the iteration limit, but the role's input named the review reports only, so it could miss why the loop failed.
+- **Contradictions between the documents:** the README and `workflows.md` name the file `systematic-debugging` writes (`.debug/`) and list `ux-redesign` among the skills that load `clarify-with-choices`; `session-start` lists `merge-follow-through` as an entry point; the artifact table of `workflows.md` covers `docs/product/`, the design document and `.debug/`; stale section references, model names in `plan-driven-dev` and words the glossary rejects are gone. The open points of `docs/agent-organization.md` say what the real runs showed.
+
 ## [0.7.0] — 2026-12-24
 
 The roles cost less and start only when asked. A run pauses for the human before it gets expensive, and QA and the Reviewer no longer run again on unchanged code after a `GO`. The first story of a feature, up to the merge request, went from $7.28 to $2.93 and $3.29 in two more runs. Those two also ran the roles that do not judge on a mid-sized model and delegated decisions earlier, so the saving does not come from this version alone. Equal quality is not established: the three runs did not build exactly the same story, and only one easy defect was planted (figures and limits in `docs/run-costs.md`). Later stories of a feature and larger plans have not been measured.

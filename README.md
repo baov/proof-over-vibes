@@ -22,7 +22,7 @@ Conformant to the [Agent Skills specification](https://agentskills.io/specificat
 | [`acceptance-proof`](skills/acceptance-proof) | Proves each acceptance criterion in the running app: screenshots or captured output as evidence, a proof mark per criterion, GO/NO-GO verdict | `.proofs/` |
 | [`premerge-review`](skills/premerge-review) | Pre-merge review: mechanical gauntlet, then four angles, GO/NO-GO verdict | `.reviews/` |
 | [`merge-follow-through`](skills/merge-follow-through) | After a GO, opens the merge request and follows it: failing checks, conflicts and review comments, sorted into a fix, a question or a declined comment (an argued refusal) | `.shepherd/` |
-| [`systematic-debugging`](skills/systematic-debugging) | Diagnosis down to a proven root cause — no fix | — |
+| [`systematic-debugging`](skills/systematic-debugging) | Diagnosis down to a proven root cause — no fix | `.debug/` |
 | [`ai-code-remediation`](skills/ai-code-remediation) | Cold audit of an AI-generated codebase, eight symptoms, Mikado plan | `.audit/` |
 | [`code-assimilation-quiz`](skills/code-assimilation-quiz) | An assimilation quiz on the diff — learning, not review. **Never automatic** | — |
 | [`session-start`](skills/session-start) | On request, or at the start of a session where the project turned it on: the entry points and the chaining order | nothing (a reminder) |
@@ -33,7 +33,7 @@ Conformant to the [Agent Skills specification](https://agentskills.io/specificat
 |---|---|---|
 | [`behavior-driven-testing`](skills/behavior-driven-testing) | Test doctrine: behaviors rather than classes | `plan-driven-dev`, `ai-code-remediation` |
 | [`ddd-advisor`](skills/ddd-advisor) | Domain-Driven Design audit and guidance | `ai-code-remediation` |
-| [`clarify-with-choices`](skills/clarify-with-choices) | Multiple-choice validation doctrine, and its degraded mode per host agent | `acceptance-proof`, `codebase-cartographer`, `codebase-harness`, `ddd-advisor`, `plan-driven-dev`, `product-strategy`, `merge-follow-through` |
+| [`clarify-with-choices`](skills/clarify-with-choices) | Multiple-choice validation doctrine, and its degraded mode per host agent | `acceptance-proof`, `codebase-cartographer`, `codebase-harness`, `ddd-advisor`, `plan-driven-dev`, `product-strategy`, `merge-follow-through`, `ux-redesign` |
 | [`isolated-worktree`](skills/isolated-worktree) | Dedicated branch in a worktree before implementation; the baseline script checks a clean tree and a green start, and removes the worktree after the merge | `plan-driven-dev` |
 
 ## How to chain them
