@@ -47,6 +47,10 @@ class MergeFollowThroughTest(unittest.TestCase):
         orchestrator = (REPOSITORY / "agents" / "orchestrator.md").read_text()
         self.assertIn("review-stale", orchestrator)
 
+    def test_the_decision_log_added_after_a_go_keeps_it(self):
+        self.assertIn("git diff --numstat <head> HEAD -- docs/business/decisions.md", self.skill)
+        self.assertIn("removes no line", self.skill)
+
     def test_a_diagnosis_proof_is_not_a_go_on_the_diff(self):
         self.assertIn("-proof.md` is a verdict on a diagnosis", self.skill)
 

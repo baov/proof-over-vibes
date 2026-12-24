@@ -17,7 +17,8 @@
 #   5  cleanup refused; the worktree is left in place
 #
 # The script never stashes, discards, or deletes a worktree that still holds
-# work. Untracked files do not block prepare. They do block cleanup.
+# work. Untracked files do not block prepare, nor does an unstaged change to the
+# decision log (docs/business/decisions.md) alone. Both block cleanup.
 
 set -euo pipefail
 
@@ -130,9 +131,15 @@ untracked_present() {
   return 1
 }
 
+# New entries of the decision log are written in the starting checkout during a
+# run, before the worktree exists: on their own, and unstaged, they do not block.
+only_decision_log_modified() {
+  [ "$(git -C "$1" status --porcelain=v1 --untracked-files=no)" = " M docs/business/decisions.md" ]
+}
+
 refuse_if_tracked_dirty() {
   local repo="$1" where="$2"
-  if tracked_dirty "$repo"; then
+  if tracked_dirty "$repo" && ! only_decision_log_modified "$repo"; then
     print_tracked "$repo"
     die 1 "tracked files are modified; worktree ${where}"
   fi

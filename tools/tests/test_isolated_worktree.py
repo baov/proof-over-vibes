@@ -120,6 +120,32 @@ class BaselineTest(unittest.TestCase):
                 self.assert_no_worktree(root, "add-export")
                 self.assertFalse((root / "tests-ran").exists())
 
+    def test_new_entries_of_the_decision_log_do_not_block_prepare(self):
+        root = self.make_repo(makefile=0)
+        log = root / "docs" / "business" / "decisions.md"
+        log.parent.mkdir(parents=True)
+        log.write_text("### D-1\n")
+        git(root, "add", "docs")
+        git(root, "commit", "-m", "log")
+        log.write_text("### D-1\n### D-2\n")
+        result = baseline(root, "prepare", "--branch", "topic")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(log.read_text(), "### D-1\n### D-2\n")
+
+        for change in ("staged", "deleted", "with another file"):
+            with self.subTest(change=change):
+                git(root, "reset", "--hard")
+                log.write_text("### D-1\n### D-2\n")
+                if change == "staged":
+                    git(root, "add", "docs")
+                elif change == "deleted":
+                    log.unlink()
+                else:
+                    (root / "README.md").write_text("edited\n")
+                refused = baseline(root, "prepare", "--branch", "other")
+                self.assertEqual(refused.returncode, 1, refused.stdout + refused.stderr)
+                self.assertFalse(worktree_dir(root, "other").exists())
+
     def test_untracked_files_do_not_block_prepare(self):
         root = self.make_repo(makefile=0)
         (root / "notes.txt").write_text("local only\n")

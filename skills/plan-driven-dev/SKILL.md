@@ -128,7 +128,7 @@ Section 5 says where the solution goes. Every step names the files or symbols it
 
 ### Reviewed lines
 
-A merge request is one sitting of reading. The size is **aim 200, cap 400**. 400 is inside the cap; 401 is over it. Reviewed lines are the insertions plus the deletions a person has to read. Generated files, lockfiles, mechanical renames, `.plans/` and `.metrics/` do not count.
+A merge request is one sitting of reading. The size is **aim 200, cap 400**. 400 is inside the cap; 401 is over it. Reviewed lines are the insertions plus the deletions a person has to read. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/` and `docs/business/decisions.md` do not count.
 
 Count a diff from the merge base of the branch it targets (`main` unless the project says otherwise):
 
@@ -144,6 +144,7 @@ Sum the two counts on each row. Drop a row when:
 - It is generated, and you can point at the mark. The mark is a line of the project's instruction file that names that path, or a directory it lies under, as generated (a directory mark is that directory's path with a trailing `/`), or a line of the file that says it is generated and names the generator. Name the mark next to the count. With no mark, the lines count. Either path of a rename is enough to drop the row.
 - The counts are `-` (a binary). It has no lines to read.
 - A path component is `.plans` or `.metrics`. Those folders ship in the merge request as the record of the run. Counting them would put a later review over the cap with nothing left to slice. Either path of a rename is enough to drop the row. A source file whose name merely contains `plans` still counts.
+- It is the decision log, `docs/business/decisions.md`: the record of the decisions of the run, which ships with it. Any other documentation counts.
 
 The same rows, and what they count as. The last column is a generated mark for that row only; empty means no mark:
 
@@ -161,6 +162,8 @@ reviewed-lines
 18	0	.metrics/add-export.md	0
 12	0	examples/shop/.plans/done/cart/plan.md	0
 5	0	src/plans.py	5
+186	0	docs/business/decisions.md	0
+5	0	docs/business/rules.md	5
 -	-	assets/logo.png	0
 ```
 
@@ -375,7 +378,7 @@ Do not remove the worktree in this closing: the branch is not merged yet. `isola
 ## Notes on using this skill well
 
 - **The plan is sacred**: it is the anchor that prevents drift. If you move away from the plan, either you update it with validation, or you do not do it. The one exception is a reorder of the TDD loop, noted in section 8, which does not ask for validation.
-- **The cap is measured.** Aim 200, cap 400. 400 is inside the cap; 401 is over it. A plan over the cap is sliced before it is validated, and a slice over the cap is split before it is called done. Generated files, lockfiles, mechanical renames, `.plans/` and `.metrics/` do not count. The estimate is a promise; the measured count is the check.
+- **The cap is measured.** Aim 200, cap 400. 400 is inside the cap; 401 is over it. A plan over the cap is sliced before it is validated, and a slice over the cap is split before it is called done. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/` and `docs/business/decisions.md` do not count. The estimate is a promise; the measured count is the check.
 - **The plan is the bridge between models**: it is designed so that an Opus planning session can be picked up by a Sonnet execution session. Step 4.5 is the guardrail that blocks that handover when the plan is not explicit enough.
 - **The harness constrains the design, not just the result**: invariants are loaded at step 1 and checked inside the TDD loop, not discovered at closing. A plan written while ignoring an applicable invariant is a plan to redo.
 - **An acknowledged dependency**: this skill relies on `behavior-driven-testing` for its test doctrine (steps 5 and 6), on `isolated-worktree` before the first test of step 5, and on `clarify-with-choices` when a business rule is not settled. When an example map exists, section 4 points at it instead of copying it. The test boundaries recorded in section 4 do, however, let an execution session test in the right place even when `behavior-driven-testing` is not loaded. The baseline command in step 5 is enough to create the worktree when `isolated-worktree` itself is not open.

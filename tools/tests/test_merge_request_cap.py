@@ -20,7 +20,7 @@ SKILLS = (
 SENTENCES = (
     "aim 200, cap 400",
     "400 is inside the cap; 401 is over it.",
-    "Generated files, lockfiles, mechanical renames, `.plans/` and `.metrics/` do not count.",
+    "Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/` and `docs/business/decisions.md` do not count.",
 )
 SENTENCE_FILES = (
     *SKILLS,
@@ -80,8 +80,8 @@ def reviewed_lines(numstat, generated=()):
 
     ``generated`` holds exact paths and directory marks (a path ending in ``/``).
     A lockfile the skills name, a pure rename, a marked generated path, a
-    binary row (``-``), and a path under ``.plans/`` or ``.metrics/``
-    contribute nothing. Any other basename, including a lockfile the text
+    binary row (``-``), a path under ``.plans/`` or ``.metrics/``, and the
+    decision log contribute nothing. Any other basename, including a lockfile the text
     calls "the same kind under another name", counts: that drop is a
     judgment, and the named list is the part a machine can apply.
     """
@@ -108,9 +108,10 @@ def reviewed_lines(numstat, generated=()):
 
 
 def _record(path):
-    """True when a path component is the run record: ``.plans`` or ``.metrics``."""
+    """The run record: ``.plans`` or ``.metrics`` as a component, or the decision log."""
     parts = path.split("/")
-    return ".plans" in parts or ".metrics" in parts
+    return (".plans" in parts or ".metrics" in parts
+            or parts[-3:] == ["docs", "business", "decisions.md"])
 
 
 def _fences(text):
@@ -196,3 +197,8 @@ class MergeRequestCapTest(unittest.TestCase):
         renamed = "2\t1\t.plans/done/a/plan.md => .plans/done/b/plan.md"
         self.assertEqual(reviewed_lines(renamed), 0)
         self.assertEqual(reviewed_lines("5\t0\tsrc/plans.py"), 5)
+
+    def test_the_decision_log_does_not_count(self):
+        # A real run: 245 lines of code, and a log of 186 that put it over the cap.
+        self.assertEqual(reviewed_lines("186\t0\tdocs/business/decisions.md\n245\t0\tsrc/app.py"), 245)
+        self.assertEqual(reviewed_lines("5\t0\tdocs/business/rules.md"), 5)

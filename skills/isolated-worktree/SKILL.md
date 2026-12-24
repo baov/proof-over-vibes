@@ -49,7 +49,7 @@ flowchart TD
   clean -->|yes| remove[Remove the worktree and the branch]
 ```
 
-Untracked files do not block prepare. A tracked modification does, including a staged one and a deletion. The script does not stash and does not discard.
+Untracked files do not block prepare. A tracked modification does, including a staged one and a deletion. One exception: an unstaged change to the decision log, `docs/business/decisions.md`, alone. Its entries are written during the run, before the worktree exists. The script does not stash and does not discard.
 
 Tests must exit 0. The gauntlet is `bash tools/harness/run_all.sh` when that file exists. Exit 0 passes. Exit 2 is the harness warn convention: the script says so and still creates the worktree. Any other gauntlet exit refuses. When the file is absent, the script says `no gauntlet` and continues. That is the degraded mode for a project with no harness, and it is stated, not implied.
 
@@ -57,7 +57,7 @@ The worktree is a sibling of the repository: `<parent>/<repository name>.worktre
 
 The script records the path, the branch, the start branch and the start commit in the git directory, one record per branch. Cleanup reads that record. A second `prepare` for the same branch reuses the worktree and prints its path again, with no check: the work in it may be unfinished, and the green start was checked when it was created. Another branch gets its own worktree.
 
-The work folder (`.plans/in-progress/<slug>/`) stays in the checkout the session started from. It is git-ignored, so the worktree does not contain it. Read the plan from that folder. Write code, run tests, and commit in the worktree. Do not edit `.gitignore` in the starting checkout before `prepare`: that edit is a tracked modification, and the script refuses it. Add the ignore lines in the worktree after it exists. `.reviews/` and `.shepherd/` stay in the starting checkout too: removing a worktree deletes its ignored files. The archived plan ships with the change, so it moves into the worktree and is committed there. Do not leave a copy in the starting checkout: git refuses to bring the merge in over it. The metrics are written in the worktree.
+The work folder (`.plans/in-progress/<slug>/`) stays in the checkout the session started from. It is git-ignored, so the worktree does not contain it. Read the plan from that folder. Write code, run tests, and commit in the worktree. Do not edit `.gitignore` in the starting checkout before `prepare`: that edit is a tracked modification, and the script refuses it. Add the ignore lines in the worktree after it exists. `.reviews/` and `.shepherd/` stay in the starting checkout too: removing a worktree deletes its ignored files. The archived plan ships with the change, so it moves into the worktree and is committed there. Do not leave a copy in the starting checkout: git refuses to bring the merge in over it. The new entries of the decision log move the same way. The metrics are written in the worktree.
 
 | Exit | Meaning | What you do |
 |---|---|---|
