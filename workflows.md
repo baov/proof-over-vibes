@@ -19,7 +19,7 @@ Everything below is the chain run by hand. To run it with a team of agents — a
 | `codebase-cartographer` | "document the project" | `docs/business/`, `docs/technical/`, a section in `AGENTS.md` |
 | `codebase-harness` | "set up the guardrails" | `tools/harness/`, `docs/technical/invariants.md`, a CI workflow running the gauntlet |
 | `ai-code-remediation` | "audit this codebase" | `.audit/<project>-<date>.md` + a remediation plan |
-| `systematic-debugging` | "why does this crash" | A proven root cause (no file) |
+| `systematic-debugging` | "why does this crash" | `.debug/INVESTIGATION-<slug>.md`: a proven root cause, no fix |
 | `plan-driven-dev` | "implement", "fix" | `.plans/done/<slug>/plan.md`, `.plans/FEEDBACK.md` |
 | `acceptance-proof` | "prove the feature works", "validate the acceptance criteria with screenshots" | `.proofs/<slug>-<date>/REPORT.md` + screenshots + a verdict |
 | `premerge-review` | "review my branch" | `.reviews/<branch>-<date>.md` + a verdict |
@@ -33,7 +33,7 @@ Everything below is the chain run by hand. To run it with a team of agents — a
 |---|---|---|
 | `behavior-driven-testing` | `plan-driven-dev` (steps 5-6), `ai-code-remediation` (S3) | Test doctrine |
 | `ddd-advisor` | `ai-code-remediation` (when S8 dominates) | Design qualification |
-| `clarify-with-choices` | `acceptance-proof`, `codebase-cartographer`, `codebase-harness`, `ddd-advisor`, `plan-driven-dev`, `product-strategy`, `merge-follow-through` | Shapes the validation multiple-choice questions, and the degraded mode when the host agent has no question tool |
+| `clarify-with-choices` | `acceptance-proof`, `codebase-cartographer`, `codebase-harness`, `ddd-advisor`, `plan-driven-dev`, `product-strategy`, `merge-follow-through`, `ux-redesign` | Shapes the validation multiple-choice questions, and the degraded mode when the host agent has no question tool |
 | `isolated-worktree` | `plan-driven-dev` (before the TDD loop) | Dedicated branch in a worktree; the baseline script checks a green start; cleanup after the merge |
 
 ---
@@ -153,7 +153,9 @@ This table is what makes the whole coherent: every file one skill produces is re
 
 | Artifact | Written by | Read by |
 |---|---|---|
-| `docs/business/glossary.md` | cartographer | premerge-review (angle 3), ddd-advisor |
+| `docs/product/**` | product-strategy | ux-redesign (a new project, from its PRD), plan-driven-dev (the PRD gives the goal and the acceptance criteria) |
+| `.plans/<slug>-ux.md` | ux-redesign | plan-driven-dev (once a direction is chosen) |
+| `docs/business/glossary.md` | cartographer | premerge-review (angle 3), ddd-advisor, product-strategy, ux-redesign |
 | `docs/business/test-cases/**` | cartographer | harness (B decorates), premerge-review (phase 4) |
 | `docs/technical/adr/**` | cartographer | harness (A extracts), premerge-review (angle 3) |
 | `docs/technical/invariants.md` | harness | plan-driven-dev (step 1), premerge-review (phase 1) |
@@ -162,7 +164,8 @@ This table is what makes the whole coherent: every file one skill produces is re
 | `.proofs/<slug>-<date>/REPORT.md` | acceptance-proof | premerge-review (phase 4, as evidence of the criteria), systematic-debugging (a DISPROVEN criterion is the symptom) |
 | `.reviews/<branch>-<date>.md` | premerge-review | plan-driven-dev (input to the fix), merge-follow-through (the GO it requires before opening) |
 | `.shepherd/<branch>-<date>.md` | merge-follow-through | the person following the merge request; plan-driven-dev (each `fix`) |
-| `.audit/<project>.md` | ai-code-remediation | plan-driven-dev (one worksite per pass) |
+| `.debug/INVESTIGATION-<slug>.md` | systematic-debugging | plan-driven-dev (the proven cause is the input to step 2) |
+| `.audit/<project>-<date>.md` | ai-code-remediation | plan-driven-dev (one worksite per pass) |
 
 **Degraded mode**: every skill works without these files, but says so. In `premerge-review`, a missing reference **increases** the review depth instead of reducing it.
 

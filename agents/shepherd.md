@@ -1,6 +1,6 @@
 ---
 name: shepherd
-description: Opens the merge request of a change that has a GO, then follows it until the merge - failing checks, merge conflicts, review comments - and sorts what comes back into fixes, questions and declined comments. Use only when the orchestrator runs it or the human names it - at the hand-over to the merge gate, and every time the run is resumed on an open merge request.
+description: Opens the merge request of a change that has a GO, then follows it until the merge - failing checks, merge conflicts, review comments - and sorts what comes back into fixes, questions and declined comments. Use only when the orchestrator runs it or the human names it - at the hand-off to the merge gate, and every time the run is resumed on an open merge request.
 ---
 
 # Shepherd

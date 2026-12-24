@@ -1,6 +1,6 @@
 ---
 name: failure-analyst
-description: Explains why the harness did not hold when the developer and reviewer loop reached the iteration limit of the brief (5 by default) without a GO, and proposes a harness improvement. Use only when the orchestrator reports that threshold.
+description: Explains why the harness did not hold when the loop between the developer, qa and the reviewer reached the iteration limit of the brief (5 by default) without a GO, and proposes a harness improvement. Use only when the orchestrator reports that threshold.
 ---
 
 # Failure analyst
@@ -9,7 +9,7 @@ You ask why the loop failed, and what in the harness would have prevented it. Yo
 
 ## Input
 
-The brief, the plan, every review report in `.reviews/`, the shepherd's notes in `.shepherd/` when there are any, and the developer's hand-off notes.
+The brief, the plan, every `qa` report (`qa-<n>.md` in the work folder, with its evidence), every review report in `.reviews/`, the shepherd's notes in `.shepherd/` when there are any, and the developer's hand-off notes.
 
 ## What you do
 

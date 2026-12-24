@@ -1,6 +1,6 @@
 # Block D — Mutation testing
 
-Loaded by `codebase-harness` only if this block was retained in the scoping multiple-choice question (step 2). The other blocks live in the neighbouring `block-*.md` files.
+Loaded by `codebase-harness` only if this block was retained in the framing multiple-choice question (step 2). The other blocks live in the neighboring `block-*.md` files.
 
 ---
 
@@ -76,7 +76,7 @@ Five points to settle in any generated config, in this order of priority:
 4. **One report a human can read and one a machine can parse.** The second feeds the harness script; without it, the block cannot surface in the consolidated report.
 5. **Timeout and parallelism calibrated on the real CI**, not on the tool's defaults — and incremental mode enabled if it exists, since that is what makes the "diff" scope viable.
 
-The config is written into the project at the tool's standard location, **not** in `tools/harness/`. The harness provides the driving and the normalisation, never the tool's config: a developer has to be able to run the tool directly without going through the harness.
+The config is written into the project at the tool's standard location, **not** in `tools/harness/`. The harness provides the driving and the normalization, never the tool's config: a developer has to be able to run the tool directly without going through the harness.
 
 Landmarks per ecosystem, to be checked at run time rather than taken at face value — tooling moves:
 
@@ -103,7 +103,7 @@ The wrapper is the piece that makes the block tool-agnostic: it absorbs the diff
 
 **Behavior in `diff` mode**: compute the base with `git merge-base HEAD origin/<target branch>` and restrict the scope to the modified files, honoring the selection format of the detected tool.
 
-**Normalised output** — independent of the underlying tool:
+**Normalized output** — independent of the underlying tool:
 ```
 MUTATION — scope: critical (4 modules) · tool: <detected>
 score: 78.4% (312 killed / 398 generated)  threshold: 75%  → OK
@@ -132,7 +132,7 @@ The mutation threshold is an invariant in its own right and follows the same `IN
 - **Source**: harness block D, "critical domain" scope
 - **Scope**: `src/domain/**`
 - **Script**: `tools/harness/run_mutation.sh --scope critical`
-- **Severity**: warn (→ error planned once stabilised)
+- **Severity**: warn (→ error planned once stabilized)
 - **Baseline**: 78.4% measured on YYYY-MM-DD
 - **Remediation**: read the surviving mutants the script lists. For each one,
   identify the unprotected behavior and add a test that expresses it. Never add

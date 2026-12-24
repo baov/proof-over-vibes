@@ -112,7 +112,7 @@ Roles share no context. Everything passes through files of the repository: the o
 | ADR (`docs/technical/adr/`) | Architect, Cartographer | Harness Engineer, Planner |
 | Plan (`plan.md`) | Planner | Orchestrator, Developer, QA, Reviewer, Shepherd, Failure Analyst |
 | Proof of the cause (`diagnostician.md`) | Diagnostician | Reviewer, Developer, QA |
-| Acceptance-proof report (`qa-<n>.md`, evidence in `qa-<n>/`) | QA | Orchestrator, Developer, Reviewer, Shepherd |
+| Acceptance-proof report (`qa-<n>.md`, evidence in `qa-<n>/`) | QA | Orchestrator, Developer, Reviewer, Shepherd, Failure Analyst |
 | Hand-off note (`<role>.md`, `developer-<n>.md` for the Developer) | Cartographer, Harness Engineer, Product Manager, Developer | Orchestrator |
 | Improvement plan (`<slug>-harness-improvement/plan.md`) | Failure Analyst | the human, Orchestrator |
 | Review report (`.reviews/<branch>-<date>-<n>.md`) | Reviewer | Orchestrator, Developer, Shepherd, Failure Analyst |

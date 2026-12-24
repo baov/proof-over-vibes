@@ -25,7 +25,7 @@ All remediation obeys three disciplines, none of them negotiable:
 2. **Mikado method** — every remediation goal is broken down into a graph of prerequisites. Attempt the change; when it breaks, write down what is missing, revert, and go after the leaves of the graph first. Never leave an open worksite that does not compile.
 3. **Micro-iteration** — steps so small they look ridiculous: each one leaves the codebase green, committable, shippable. A refactoring you cannot stop at any moment is a badly sliced refactoring.
 
-## Phase 0 — Scoping
+## Phase 0 — Framing
 
 1. Set the scope: the whole repo, or a subset (a module, a service)? On a large codebase (>~50k lines), offer to split the audit by area rather than skim everything.
 2. Collect the minimum context from the user — ask in the language of the project: how much of the code is generated, since when, what already hurts (recurring bugs, areas nobody dares touch, slow builds)? Lived pain drives the final prioritization.

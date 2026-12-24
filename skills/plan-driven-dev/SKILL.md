@@ -224,8 +224,8 @@ Run section 5 (Steps) and section 4 (Expected behaviors) through these determini
 > *"The plan is validated on substance, but rereading it for execution I spot [N] areas that would need a judgment call along the way: [list the failed criteria with the relevant excerpt].*
 >
 > *Two options:*
-> *(a) **Refine the plan here** until it can be run mechanically (I can do it now if you are on a strong model such as Opus).*
-> *(b) **Switch to a strong model for execution** if you are currently on a lighter one (Sonnet/Haiku): open a new chat on Opus, and I will pick up at step 5 with the existing plan in `.plans/in-progress/<slug>/plan.md`.*
+> *(a) **Refine the plan here** until it can be run mechanically (I can do it now if you are on a strong model).*
+> *(b) **Switch to a strong model for execution** if you are currently on a lighter one: open a new chat on the stronger model, and I will pick up at step 5 with the existing plan in `.plans/in-progress/<slug>/plan.md`.*
 >
 > *Which do you prefer?"*
 
@@ -309,7 +309,7 @@ Do not remove the worktree in this closing: the branch is not merged yet. `isola
 3. **Measure the slice, then read the diff**
    - Count the reviewed lines of this slice the way step 3 states, from the merge base to `HEAD`. Write the measured number in section 9. 400 is inside the cap; 401 is over it. Over the cap, stop: the slice is not done, even when the suite is green. Split it and leave the extra steps unticked.
    - At or under the cap, run a `git diff` (or equivalent) and read it actively
-   - Run the tests you added through the "wrong direction signals" of the `behavior-driven-testing` skill (tests mirroring the implementation, mocks everywhere, a test with no clear behavior to protect...) — rewrite or delete the tests concerned before going further
+   - Run the tests you added through the "Signs of a wrong turn" section of the `behavior-driven-testing` skill (tests mirroring the implementation, mocks everywhere, a test with no clear behavior to protect...) — rewrite or delete the tests concerned before going further
    - Fill in section 9 of the plan with:
      - Risky areas of the diff (complex logic, shared state, security...)
      - Debt added (TODOs, hacks, shortcuts taken knowingly)
@@ -379,7 +379,7 @@ Do not remove the worktree in this closing: the branch is not merged yet. `isola
 
 - **The plan is sacred**: it is the anchor that prevents drift. If you move away from the plan, either you update it with validation, or you do not do it. The one exception is a reorder of the TDD loop, noted in section 8, which does not ask for validation.
 - **The cap is measured.** Aim 200, cap 400. 400 is inside the cap; 401 is over it. A plan over the cap is sliced before it is validated, and a slice over the cap is split before it is called done. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/` and `docs/business/decisions.md` do not count. The estimate is a promise; the measured count is the check.
-- **The plan is the bridge between models**: it is designed so that an Opus planning session can be picked up by a Sonnet execution session. Step 4.5 is the guardrail that blocks that handover when the plan is not explicit enough.
+- **The plan is the bridge between models**: it is designed so that a planning session on a strong model can be picked up by an execution session on a lighter one. Step 4.5 is the guardrail that blocks that switch when the plan is not explicit enough.
 - **The harness constrains the design, not just the result**: invariants are loaded at step 1 and checked inside the TDD loop, not discovered at closing. A plan written while ignoring an applicable invariant is a plan to redo.
 - **An acknowledged dependency**: this skill relies on `behavior-driven-testing` for its test doctrine (steps 5 and 6), on `isolated-worktree` before the first test of step 5, and on `clarify-with-choices` when a business rule is not settled. When an example map exists, section 4 points at it instead of copying it. The test boundaries recorded in section 4 do, however, let an execution session test in the right place even when `behavior-driven-testing` is not loaded. The baseline command in step 5 is enough to create the worktree when `isolated-worktree` itself is not open.
 - **The plan names behaviors, and the loop writes the assertions.** One failing behavior at a time. A value nobody sourced is a question. The name of a test cites the business rule it comes from.

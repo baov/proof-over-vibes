@@ -14,7 +14,7 @@ This folder holds reference implementations of the scripts the skill generates. 
 
 **Per-stack linters (block A).** A layer isolation check is written in ArchUnit on the JVM, in dependency-cruiser on JS/TS, in AST on Python — three implementations with no code in common. Freezing them here would produce a folder that ages faster than the stacks do. The skill generates them from the conventions of `templates.md` § 6.
 
-**Mutation configs (block D).** See SKILL.md § 5.3.a: the five-point specification is the source of truth, the tooling is detected at run time.
+**Mutation configs (block D).** See `block-d-mutation.md` § 5.3.a: the five-point specification is the source of truth, the tooling is detected at run time.
 
 If you freeze a starter here that has proven itself internally, add it to the table above and note the stack it targets. An undocumented starter is a starter nobody will reuse.
 

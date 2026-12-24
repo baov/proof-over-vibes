@@ -1,6 +1,6 @@
 # Block C — Automated doc-gardening
 
-Loaded by `codebase-harness` only if this block was retained in the scoping multiple-choice question (step 2). The other blocks live in the neighbouring `block-*.md` files.
+Loaded by `codebase-harness` only if this block was retained in the framing multiple-choice question (step 2). The other blocks live in the neighboring `block-*.md` files.
 
 ---
 
@@ -37,7 +37,7 @@ The agent detects what the project has available and proposes **a single** host,
 | **Scheduled GitHub Actions** | `.github/` present | Versioned with the code, visible to the team, no secret required |
 | **Scheduled GitLab pipeline** | `.gitlab-ci.yml` present | Same; the schedule is configured under *CI/CD → Schedules* |
 | **The host agent's scheduler** | The host exposes a scheduled-task mechanism | The only host able to add interpretation (see 6.4) |
-| **Local cron** | None of the above | Fallback. Runs only on the machine it was set up on — say so to the user. |
+| **Local cron** | None of the above | Last resort. Runs only on the machine it was set up on — say so to the user. |
 
 Never install two of them: two reports for the same drift is noise, and noise ends up ignored.
 
