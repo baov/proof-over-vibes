@@ -2,7 +2,9 @@
 
 Notable changes to this repository. Format based on [Keep a Changelog](https://keepachangelog.com/1.1.0/), versioning follows [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.7.0] — 2026-12-24
+
+The roles cost less and start only when asked. A run pauses for the human before it gets expensive, and QA and the Reviewer no longer run again on unchanged code after a `GO`. The first story of a feature, up to the merge request, went from $7.28 to $2.93 and $3.29 in two more runs. Those two also ran the roles that do not judge on a mid-sized model and delegated decisions earlier, so the saving does not come from this version alone. Equal quality is not established: the three runs did not build exactly the same story, and only one easy defect was planted (figures and limits in `docs/run-costs.md`). Later stories of a feature and larger plans have not been measured.
 
 ### Changed
 
@@ -217,6 +219,9 @@ Supporting skills, loaded by another skill:
 - `docs/glossary.md` — the binding vocabulary, mechanically enforced
 - `AGENTS.md` — the contribution conventions
 
+[0.7.0]: https://github.com/baov/proof-over-vibes/releases/tag/v0.7.0
+[0.6.1]: https://github.com/baov/proof-over-vibes/releases/tag/v0.6.1
+[0.6.0]: https://github.com/baov/proof-over-vibes/releases/tag/v0.6.0
 [0.5.0]: https://github.com/baov/proof-over-vibes/releases/tag/v0.5.0
 [0.4.0]: https://github.com/baov/proof-over-vibes/releases/tag/v0.4.0
 [0.3.0]: https://github.com/baov/proof-over-vibes/releases/tag/v0.3.0
