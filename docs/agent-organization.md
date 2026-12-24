@@ -1,6 +1,6 @@
 # Agent organization
 
-The skills of this repository can be chained by hand ([workflows.md](../workflows.md)). This organization chains them without a human in the loop: a request goes in, a merged merge request (MR; a pull request on some platforms) comes out, and a person is called on escalation, and to merge where the project has no CI.
+The skills of this repository can be chained by hand ([workflows.md](../workflows.md)). This organization chains them without a person starting each step: a request goes in, a merged merge request (MR; a pull request on some platforms) comes out. A person is called on escalation, which is frequent as soon as a change touches a sensitive zone, and to merge where the project has no CI. It is experimental: whether it leaves fewer bugs than a single agent has not been measured.
 
 A request is either a prompt, which is the request itself, or a ticket in whatever tracker the project uses. The organization names no tracker: the Orchestrator reads a ticket with the access the client gives it, or asks the human to paste it.
 

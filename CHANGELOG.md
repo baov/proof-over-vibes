@@ -4,6 +4,14 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+
+- **License:** the repository is under the MIT license. It was public without one, which left nobody a clear right to reuse the skills.
+
+### Changed
+
+- **The roles are presented as experimental:** the README and `docs/agent-organization.md` no longer promise a chain without a human in the loop. In the examples, 15 of the 17 metrics files record an escalation to a person.
+
 ### Fixed
 
 - **The Failure Analyst reads QA's reports:** a `NO-GO` from QA counts toward the iteration limit, but the role's input named the review reports only, so it could miss why the loop failed.
