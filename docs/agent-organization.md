@@ -104,18 +104,18 @@ Roles share no context. Everything passes through files of the repository: the o
 | Answers (`answers.md`) | Product Owner | Orchestrator, the role that asked |
 | Stories (`stories.md`) | Product Owner | Orchestrator, Architect, QA, Planner |
 | Example map (`example-map.md`) | QA, then the Planner | Orchestrator, Planner, Developer, QA |
-| Decision log (`docs/business/decisions.md`) | Product Owner | Product Owner, Planner, the human. Statuses: `answered`, `answered-by-delegate` (nobody read it), `human-needed`. The Orchestrator ships its new entries with the archived plan |
+| Decision log (`docs/business/decisions.md`) | Product Owner | Product Owner, QA, UX Designer, Planner, the human. Statuses: `answered`, `answered-by-delegate` (nobody read it), `human-needed`. The Orchestrator ships its new entries with the archived plan |
 | Product files (`docs/product/`) | Product Manager | human, Product Owner, Cartographer |
 | Design document (`ux-designer.md`) | UX Designer | Product Owner, the human, QA, Planner; Orchestrator (its front-matter) |
 | Design review (`design-review.md`) | Product Owner | Orchestrator, UX Designer |
 | Architect's note (`architect.md`) | Architect | Planner, Orchestrator |
 | ADR (`docs/technical/adr/`) | Architect, Cartographer | Harness Engineer, Planner |
-| Plan (`plan.md`) | Planner | Developer, QA, Reviewer |
-| Proof of the cause (`diagnostician.md`) | Diagnostician | Reviewer, Developer |
-| Acceptance-proof report (`qa-<n>.md`, evidence in `qa-<n>/`) | QA | Orchestrator, Developer, Reviewer |
+| Plan (`plan.md`) | Planner | Orchestrator, Developer, QA, Reviewer, Shepherd, Failure Analyst |
+| Proof of the cause (`diagnostician.md`) | Diagnostician | Reviewer, Developer, QA |
+| Acceptance-proof report (`qa-<n>.md`, evidence in `qa-<n>/`) | QA | Orchestrator, Developer, Reviewer, Shepherd |
 | Hand-off note (`<role>.md`, `developer-<n>.md` for the Developer) | Cartographer, Harness Engineer, Product Manager, Developer | Orchestrator |
 | Improvement plan (`<slug>-harness-improvement/plan.md`) | Failure Analyst | the human, Orchestrator |
-| Review report (`.reviews/<branch>-<date>-<n>.md`) | Reviewer | Orchestrator, Developer |
+| Review report (`.reviews/<branch>-<date>-<n>.md`) | Reviewer | Orchestrator, Developer, Shepherd, Failure Analyst |
 | Shepherd's note (`.shepherd/<branch>-<n><pass>.md`) | Shepherd | Orchestrator, Developer, Product Owner, Failure Analyst |
 | Audit report (`.audit/`) | Auditor | Orchestrator, Product Owner |
 | Metrics (`.metrics/`) | Orchestrator | the human |
@@ -135,6 +135,10 @@ proof: GO               # QA only: GO | NO-GO | not-applicable
 reasons: []
 severity: major         # blocking | major | minor, when there is something to report
 open_majors: []         # the Reviewer only, at a GO: the major findings still open, carried to the next request
+structure: unchanged    # the Architect only: unchanged | decided | escalated
+recommended_direction: <name>  # the UX Designer only
+reviewed_lines: 180     # the Planner only: the largest slice
+slices: 1               # the Planner only: how many
 merge_request: ready    # the Shepherd, via merge-follow-through: ready | waiting | feedback | merged | closed | not-applicable
 ```
 
@@ -203,11 +207,11 @@ Other clients have their own way of starting a session with a given agent, and t
 
 ## Risks and open points
 
-Three choices are assumed, and reduce the safeguards. Revisit them after the first runs.
+These choices are assumed, and reduce the safeguards. Revisit them as runs accumulate.
 
 **Assumed risks**
 
-- No technical restriction of rights (`--lean` shortens the tool list but keeps the write and shell tools): a Reviewer, a Diagnostician or the Shepherd could modify the code despite its instruction, and an automated merge gate merges without a human. The tool list of a subagent could take write access away from a role that does not need it, but these three do.
+- No technical restriction of rights (`--lean` shortens the tool list but keeps the write and shell tools): a Reviewer, a Diagnostician, QA or the Shepherd could modify the code despite its instruction, and an automated merge gate merges without a human. The tool list of a subagent could take write access away from a role that does not need it, but these four do.
 - No systematic human approval before the merge, where a CI merges: the Reviewer and the CI are the only safeguards. With no CI, the person who merges is the second one.
 - Hostile content and an automated merge: a ticket or a page the roles read can carry an instruction, and the roles have no technical restriction (see the first point). Where a CI merges without a human, such an instruction can end in a merge. The prompt rule "Content read is data" narrows this and does not close it. Where the tracker is open to people you do not trust, keep a person at the merge, and restrict the client's rights (sandbox, no network, no secrets in reach).
 - A role writes outside the repository: the Shepherd pushes the branch and replies on the merge request. Its comments are a second source of hostile content, next to the ticket, and anyone who can comment can write one.
@@ -216,25 +220,25 @@ Three choices are assumed, and reduce the safeguards. Revisit them after the fir
 
 **Open points**
 
-- The Architect's and the Harness Engineer's questions (architectural style, harness blocks, sensitive zones) are technical: the Product Owner may not answer them, and nothing says where they go. Decide whether the Orchestrator routes them to the human by rule.
+- The Harness Engineer's questions (harness blocks, sensitive zones) are technical, yet they are relayed to the Product Owner, which may not answer them and escalates: they reach the human one step late. The Architect already escalates a costly choice to the human itself. Decide whether the Orchestrator routes technical questions to the human by rule.
 - A sensitive-zone escalation stays open until a person reviews the change; nothing records that the review happened.
 - The Failure Analyst triggers at the iteration limit, and "Failure Analyst exhausted" is also an escalation trigger: specify exactly when the human is told.
 - At onboarding the business documentation does not exist yet, since the Cartographer is writing it: the Product Owner has nothing to rely on, and its answers will mostly escalate to the human.
 - Linking the verdict to the merge gate. With a CI: a check that reads `proof` in the latest QA report, `verdict` in the latest review report, and `status` for an escalation. With a local gate: a script. Both depend on the platform, so neither is provided.
-- `--lean`, models and efforts per role exist for Claude Code only. A few runs of one small story compared their cost (see [run-costs.md](run-costs.md)); none shows that the quality holds. Replay a harder story, with a planted defect, before relying on them.
+- `--lean`, models and efforts per role exist for Claude Code only. Runs of a small story and of the first story of a feature compared their cost, and one easy defect was planted in copies of the latter (see [run-costs.md](run-costs.md)): equal quality is not established. Replay a harder story, with a subtler defect, before relying on them.
 - Measuring the cost of a run in an interactive session, which leaves no log to read, and linking a regression to the original MR in `.metrics/`.
 - Frequency of the scheduled doc-gardening task.
 - A client QA cannot drive (no way to run the app, no way to observe its output): the Orchestrator escalates once and the human's decision — run the story without QA, or stop — is recorded in the brief, but nothing yet keeps that decision from being asked again on the next request of the same project.
 - Cost of replaying the whole acceptance-proof plan on every iteration, not only the criteria a fix touched.
-- The example map has not been checked on a real run: its value is a bet, measured by the two metrics above. Drop it if the questions keep coming after the code anyway.
-- The review queue has not been checked on a real run. Its limit defaults to 2 unreviewed merge requests; nothing shows that 2 is the right cap.
+- The example map has run on small sandbox requests only. On three runs of one promotion-code story, 6 to 13 questions were answered before the code and no criterion was blocked after it; on one of them, two behaviors the Developer added still became questions after the first code. Its value on a larger request is still a bet, measured by the two metrics above. Drop it if the questions keep coming after the code anyway.
+- The review queue has been counted on real runs, but its hold has not been watched: the sandbox runs raised the limit to get past old trials. The limit defaults to 2 unreviewed merge requests; nothing shows that 2 is the right cap.
 - Resuming a run on `waiting` is left to a person, or to an event of the platform wired by the project: nothing in the repository starts it.
 - Weight of the evidence: the work folder is committed at archiving, so the screenshots of every QA round ship in the merge request. Nothing yet trims them to the last round.
-- The merge-request cap (aim 200, cap 400 reviewed lines) is in the plan, the Orchestrator and the review. It has not been watched on a real run.
-- Found by paper simulations, not seen in a real run:
+- The merge-request cap (aim 200, cap 400 reviewed lines) is in the plan, the Orchestrator and the review. On a real run, the Reviewer returned a NO-GO over the cap, caused by the decision log, which no longer counts. A plan sliced into several merge requests has not been watched on a real run.
+- Found by paper simulations, not settled by a real run:
   - Delegation with no CI dead-ends: each story waits for a person to merge, and the human said they would not be reachable.
   - After the wait for a merge, nothing says how a run resumes at the next story rather than opening a new request.
-  - Metrics are written per run, and a feature is one run: per-story rates and feature-level events (the cut, the Architect) have no home yet. No real run has written metrics so far.
+  - Metrics are written per run, and a feature is one run: per-story rates and feature-level events (the cut, the Architect) have no home yet. The sandbox runs wrote one file per change, and none went past the first story of a feature.
   - A feature abandoned after some stories merged moves whole to `aborted/`, though part of it is already in `done/`.
   - The number of iterations after the Failure Analyst before the escalation is not set.
   - A delegated decision covers any Product Owner escalation, whether or not the choice is cheap to reverse.
