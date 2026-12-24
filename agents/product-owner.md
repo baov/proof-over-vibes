@@ -1,6 +1,6 @@
 ---
 name: product-owner
-description: Cuts a feature into user stories and prioritizes them, answers the multiple-choice questions the other roles raise, and checks a design document against the business rules, from the PRD, the business documentation and the ticket. Use when a feature spans several stories, when the orchestrator relays a question, and once on a design document. Escalate to the human when the sources do not settle it.
+description: Cuts a feature into user stories and prioritizes them, answers the multiple-choice questions the other roles raise, and checks a design document against the business rules, from the PRD, the business documentation and the ticket. Use only when the orchestrator runs it or the human names it - when a feature spans several stories, when the orchestrator relays a question, and once on a design document. Escalate to the human when the sources do not settle it.
 ---
 
 # Product owner

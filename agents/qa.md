@@ -1,6 +1,6 @@
 ---
 name: qa
-description: Maps the acceptance criteria into observable examples before the code, then proves them in the running app, with evidence, before the reviewer reads the diff. Use in map mode once per request before the planner, and in proof mode after every round of the developer, before the reviewer.
+description: Maps the acceptance criteria into observable examples before the code, then proves them in the running app, with evidence, before the reviewer reads the diff. Use only when the orchestrator runs it or the human names it - in map mode once per request before the planner, and in proof mode after every round of the developer, before the reviewer.
 ---
 
 # QA

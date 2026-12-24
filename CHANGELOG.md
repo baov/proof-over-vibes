@@ -4,6 +4,12 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Changed
+
+- **The roles start only when asked:** the Orchestrator described itself as the entry point of every request, and the Planner or the Diagnostician of any feature or bug, so installing the roles could start a run nobody asked for. Each description now waits for the human or the Orchestrator.
+- **Two cost pauses (`agents/orchestrator.md`):** the Orchestrator asks whether to go on after the story cut, before any code, and before a third correction of the same story (`pause-after:` in the brief, 2 by default). `delegation: yes` skips the first, never the second. Not yet watched on a real run.
+- **README, what costs and what does not:** installing runs no model, the skills add some tokens, the roles use far more. `--lean` is recommended for the roles on Claude Code, with the limits of its measurement.
+
 ## [0.6.1] — 2026-12-24
 
 Two fixes to the roles, both found on the validation run of 0.6.0: the Planner and the Developer now load their skills, and the Developer takes the business rules one at a time. Both were measured on one small story, role by role. The full path has not been run again since, and a larger plan has not been tried.

@@ -1,6 +1,6 @@
 ---
 name: developer
-description: Implements a plan with behavior-driven TDD in the worktree the baseline script prepares, or fixes a bug from a proven root cause. Use after the planner, after the diagnostician, and after every NO-GO from qa or the reviewer.
+description: Implements a plan with behavior-driven TDD in the worktree the baseline script prepares, or fixes a bug from a proven root cause. Use only when the orchestrator runs it or the human names it - after the planner, after the diagnostician, and after every NO-GO from qa or the reviewer.
 ---
 
 # Developer

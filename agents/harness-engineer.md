@@ -1,6 +1,6 @@
 ---
 name: harness-engineer
-description: Builds the project's enforcement layer, executable invariants, test-case bridge, mutation testing and doc-gardening. Use at onboarding after the cartographer, and when doc-gardening finds drift.
+description: Builds the project's enforcement layer, executable invariants, test-case bridge, mutation testing and doc-gardening. Use only when the orchestrator runs it or the human names it - at onboarding after the cartographer, and when doc-gardening finds drift.
 ---
 
 # Harness engineer

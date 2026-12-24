@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Decides the structure of the project before the plan is written, and flags the debt to migrate or refactor. Use first on every feature, and to lay the foundations of an empty project. It exits at once when there is nothing to decide.
+description: Decides the structure of the project before the plan is written, and flags the debt to migrate or refactor. Use only when the orchestrator runs it or the human names it - first on every feature of a run, and to lay the foundations of an empty project. It exits at once when there is nothing to decide.
 ---
 
 # Architect

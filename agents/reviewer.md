@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Reviews a branch before merge, or checks a diagnostician's proof of a root cause, and returns a GO or NO-GO verdict. Use after qa, and after every diagnosis.
+description: Reviews a branch before merge, or checks a diagnostician's proof of a root cause, and returns a GO or NO-GO verdict. Use only when the orchestrator runs it or the human names it - after qa, and after every diagnosis.
 ---
 
 # Reviewer

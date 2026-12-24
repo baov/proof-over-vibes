@@ -1,6 +1,6 @@
 ---
 name: auditor
-description: Audits a codebase mostly written by AI and produces a remediation plan. Use when the orchestrator judges that a cold audit is needed, not on every request.
+description: Audits a codebase mostly written by AI and produces a remediation plan. Use only when the orchestrator runs it or the human names it - when a cold audit is needed, not on every request.
 ---
 
 # Auditor
