@@ -32,7 +32,7 @@ class RunCosts(unittest.TestCase):
         self.assertEqual(self.record("noise", self.result(1.0), self.result(2.5)), 0)
         text = self.page.read_text(encoding="utf-8")
         self.assertIn("| a / b | trial | finished | $2.50 | 1.0M | m |", text)
-        self.assertIn("- `trial`: 1 finished, median $2.50, from $2.50 to $2.50", text)
+        self.assertIn("- a / b, `trial`: 1 finished, median $2.50, from $2.50 to $2.50", text)
 
     def test_a_log_without_a_cost_changes_nothing(self):
         before = self.page.read_text(encoding="utf-8")

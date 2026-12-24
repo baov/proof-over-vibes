@@ -5,9 +5,10 @@ Costs measured on our own runs, on small sandbox projects. They depend on the re
 ## Summary
 
 <!-- summary: written by tools/record-run-cost.py -->
-- `default`: 1 finished, median $1.87, from $1.87 to $1.87
-- `lean`: 2 finished, median $0.89, from $0.83 to $0.95
-- `lean, stronger judges`: 1 finished, median $1.42, from $1.42 to $1.42
+- first story of a feature, full path to the merge request, `lean`: 1 finished, median $7.28, from $7.28 to $7.28
+- small story, empty a cart, `default`: 1 finished, median $1.87, from $1.87 to $1.87
+- small story, empty a cart, `lean`: 2 finished, median $0.89, from $0.83 to $0.95
+- small story, empty a cart, `lean, stronger judges`: 1 finished, median $1.42, from $1.42 to $1.42
 <!-- /summary -->
 
 ## Runs
@@ -21,13 +22,14 @@ Costs measured on our own runs, on small sandbox projects. They depend on the re
 | before 2026-12-23 | small story, empty a cart | lean | finished | $0.95 | 1.5M to 1.6M | mid-sized |
 | before 2026-12-23 | small story, empty a cart | lean, stronger judges | finished | $1.42 | 2.0M | mid-sized and stronger |
 | before 2026-12-23 | redesign of a one-page shop, up to the example map | unknown | stopped | $22.69 | unknown | unknown |
-| 2026-12-24 | feature of 5 stories, up to the story cut | lean | paused | $0.48 | 0.3M | claude-opus-5-5 |
 | 2026-12-24 | same feature, delegated, one story, up to the plan | lean | stopped | $1.40 | 1.0M | claude-opus-5-5 |
+| 2026-12-24 | first story of a feature, full path to the merge request | lean | finished | $7.28 | 8.4M | claude-opus-5-5 |
 <!-- rows: add one with tools/record-run-cost.py -->
 
 ## Limits
 
-- One or two runs per setup: too few to compare them firmly.
+- One or two runs per request and setup: too few to compare them firmly.
+- The first story of a feature also pays for the story cut, the architecture and the example map; later stories should cost less, which is not measured.
 - On the small story, every finished run ended on a `GO` from QA and from the Reviewer, but the `lean` runs added fewer tests (5, against 9 on the default install) and recorded no decision. Equal quality is not established.
 
 ## Add a run

@@ -6,6 +6,10 @@ The figures come from the log of the run, never from memory:
     claude -p "<request>" --agent orchestrator --output-format stream-json --verbose > run.jsonl
     python3 tools/record-run-cost.py run.jsonl --request "small story" --setup lean --outcome finished
 
+Record a run once, at its end: the log of a resumed session already counts the
+sessions before it. The summary groups the runs by request and setup, so name the
+same request the same way.
+
 It adds one row and rewrites the summary above the table. `--dry-run` prints the
 row and writes nothing. No dependency to install.
 """
@@ -55,11 +59,11 @@ def summarize(page):
     for line in page.splitlines():
         cells = [c.strip() for c in line.strip("|").split("|")]
         if line.startswith("| ") and len(cells) == 7 and cells[3] == "finished":
-            costs.setdefault(cells[2], []).append(float(cells[4].lstrip("$")))
+            costs.setdefault((cells[1], cells[2]), []).append(float(cells[4].lstrip("$")))
     return "\n".join(
-        f"- `{setup}`: {len(values)} finished, median ${statistics.median(values):.2f}, "
+        f"- {request}, `{setup}`: {len(values)} finished, median ${statistics.median(values):.2f}, "
         f"from ${min(values):.2f} to ${max(values):.2f}"
-        for setup, values in sorted(costs.items())) or "- No finished run recorded."
+        for (request, setup), values in sorted(costs.items())) or "- No finished run recorded."
 
 
 def update(page, row=None):
