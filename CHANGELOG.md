@@ -4,6 +4,12 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Changed
+
+- **The roles start only when asked:** the Orchestrator described itself as the entry point of every request, and the Planner or the Diagnostician of any feature or bug, so installing the roles could start a run nobody asked for. Each description now waits for the human or the Orchestrator. This is a precaution: on one ordinary feature request, 3 sessions with the old descriptions and 3 with the new ones all left the roles alone.
+- **Two cost pauses (`agents/orchestrator.md`):** the Orchestrator asks whether to go on after the story cut, before any code, and before a third correction of the same story (`pause-after:` in the brief, 2 by default). `delegation: yes` skips the first, never the second. Each pause was seen once on the sandbox repository: the run stopped after a cut into 5 stories ($0.48), and before a third correction, from a work folder written by hand. After the second pause, "go on" started the Developer again; after the first, the run took the one story asked for as far as the example map. The second pause held under `delegation: yes`. One run was then taken to its end, on the first story of that feature: merge request opened, 14 criteria proven, no correction round, $7.28. It stopped three times for questions before any code.
+- **Cost figures in one place:** `docs/run-costs.md` holds what our runs cost, and `tools/record-run-cost.py` adds a run from its log and recomputes the summary. The README says that a run uses more than a single session and links there; its Installation section starts with the skills alone and recommends `--lean` for the roles on Claude Code.
+
 ## [0.6.1] — 2026-12-24
 
 Two fixes to the roles, both found on the validation run of 0.6.0: the Planner and the Developer now load their skills, and the Developer takes the business rules one at a time. Both were measured on one small story, role by role. The full path has not been run again since, and a larger plan has not been tried.

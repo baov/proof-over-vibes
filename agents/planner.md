@@ -1,6 +1,6 @@
 ---
 name: planner
-description: Understands the context of a feature and writes its plan. Use for a feature request, before any code is written.
+description: Understands the context of a feature and writes its plan. Use only when the orchestrator runs it or the human names it - for a feature request, before any code is written.
 ---
 
 # Planner

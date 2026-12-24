@@ -74,6 +74,7 @@ used once, in one file, does not need an entry.
 | human owner | assignee, accountable party | The person who answers for a change, named by `Owner` in the brief and the merge request; `unset` when nobody is named. Not the Product Owner, which is a role |
 | escalation | handover to a human, bubble-up | A run stopping to call a person |
 | iteration | cycle, round, loop turn | One Developer round started by a NO-GO from the QA role or the Reviewer, or by a fix the Shepherd found on the merge request, counted toward the one limit of 5 |
+| cost pause | budget stop, checkpoint | A moment where the Orchestrator asks the human whether to go on: after the story cut, and before the correction that would exceed the brief's `pause-after:` (2 by default). Not an escalation |
 | TL;DR | abstract, executive summary, digest | The two-to-four-line block that opens a long generated document. A report whose template already opens with a `Summary` section keeps it: that section is its TL;DR |
 | diagram | schema, chart, figure | A Mermaid drawing in a generated document, kept for structure, flow or dependencies |
 | declined | rejection, dismissal | A comment `merge-follow-through` sorts aside. The note tags it `declined` and carries the reason and the source. A trigger may call that an argued refusal; the tag stays `declined`. |

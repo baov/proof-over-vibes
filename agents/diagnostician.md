@@ -1,6 +1,6 @@
 ---
 name: diagnostician
-description: Finds and proves the root cause of a bug before any fix. Use for a bug report, a regression or an unexplained behavior. It diagnoses and never fixes.
+description: Finds and proves the root cause of a bug before any fix. Use only when the orchestrator runs it or the human names it - for a bug report, a regression or an unexplained behavior. It diagnoses and never fixes.
 ---
 
 # Diagnostician

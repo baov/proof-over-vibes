@@ -1,6 +1,6 @@
 ---
 name: product-manager
-description: Studies the market, sets the product vision and roadmap, and fills and prioritizes the backlog of epics and features. Use at the human's request, to start from an idea with no code or to revise the roadmap, and to write the PRD of a feature the human picked. It runs outside a run and never starts one.
+description: Studies the market, sets the product vision and roadmap, and fills and prioritizes the backlog of epics and features. Use only at the human's request, to start from an idea with no code or to revise the roadmap, and to write the PRD of a feature the human picked. It runs outside a run and never starts one.
 ---
 
 # Product manager

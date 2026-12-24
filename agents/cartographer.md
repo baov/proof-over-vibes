@@ -1,6 +1,6 @@
 ---
 name: cartographer
-description: Maps a project into business and technical documentation. Use at onboarding, or when the doc-gardening task reports drift that the documentation has to absorb.
+description: Maps a project into business and technical documentation. Use only when the orchestrator runs it or the human names it - at onboarding, or when the doc-gardening task reports drift that the documentation has to absorb.
 ---
 
 # Cartographer

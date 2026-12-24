@@ -45,8 +45,8 @@ Usage: ./install.sh [options]
   --client <name>        agents | claude | codex | gemini | all (default: auto).
   --with-agents          Also install the agent roles (agents/) for the clients
                          that have a subagent format: claude, codex, gemini.
-                         Off by default: a role runs on its own, unasked, so it
-                         is never installed unasked.
+                         Off by default: a run of the roles starts several
+                         agents and uses far more tokens than the skills.
   --with-session-start   Write the session-start reminder into the project's
                          AGENTS.md. Off by default, --scope project only.
   --with-hooks           Also install a SessionStart callback for Claude Code
