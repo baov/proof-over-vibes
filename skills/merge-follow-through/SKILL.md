@@ -30,9 +30,10 @@ If none is open, read the review report before you open anything:
 3. A `GO` is a front-matter line `verdict: GO`, or a line `**Verdict: GO**` as `premerge-review` writes it. `NO-GO`, a missing verdict, or no report at all is not a `GO`.
 4. The `GO` holds for the commit it was given on: the second commit of the `<base>..<head>` range in the report's header, whatever language the labels are in. Check both, and quote what git answers:
    - `git merge-base --is-ancestor <head> HEAD` succeeds. It fails after a rebase.
-   - `git diff --name-only <head> HEAD` lists nothing outside `.plans/`, `.metrics/`, `.reviews/` and `.gitignore`: the files committed after a `GO` to archive the plan.
+   - `git diff --name-only <head> HEAD` lists nothing outside `.plans/`, `.metrics/`, `.reviews/`, `.gitignore` and `docs/business/decisions.md`: the files committed after a `GO` to archive the plan.
+   - When it lists `docs/business/decisions.md`, `git diff --numstat <head> HEAD -- docs/business/decisions.md` removes no line (its second number is `0`): a decision log only grows. A rewritten entry was never reviewed.
 
-A `GO` that fails either check, or a report that names no commit, is stale: the commits added since were never reviewed. Stop, list the files that changed, and point at `premerge-review`. A person who wants to open anyway says so, and the description then says which commits were not reviewed.
+A `GO` that fails one of these checks, or a report that names no commit, is stale: the commits added since were never reviewed. Stop, list the files that changed, and point at `premerge-review`. A person who wants to open anyway says so, and the description then says which commits were not reviewed.
 
 No `GO` on file: stop. Name what you looked for. Do not open the merge request, and point at `premerge-review`. A spoken "it is fine" is not a verdict.
 

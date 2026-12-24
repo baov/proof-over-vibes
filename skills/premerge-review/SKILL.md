@@ -31,7 +31,7 @@ Before any analysis, pin down exactly what is under review:
    git diff --stat $BASE..HEAD
    git log --oneline $BASE..HEAD
    ```
-3. Count the reviewed lines and announce them, with the files and the commits. The cap is the one the plan was written against: **aim 200, cap 400**. 400 is inside the cap; 401 is over it. Reviewed lines are the insertions plus the deletions a person has to read. Generated files, lockfiles, mechanical renames, `.plans/` and `.metrics/` do not count.
+3. Count the reviewed lines and announce them, with the files and the commits. The cap is the one the plan was written against: **aim 200, cap 400**. 400 is inside the cap; 401 is over it. Reviewed lines are the insertions plus the deletions a person has to read. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/` and `docs/business/decisions.md` do not count.
 
    Sum the two counts on each row of `git diff --numstat -M "$BASE"..HEAD`. Drop a row when:
 
@@ -40,6 +40,7 @@ Before any analysis, pin down exactly what is under review:
    - It is generated, and you can point at the mark. The mark is a line of the project's instruction file that names that path, or a directory it lies under, as generated (a directory mark is that directory's path with a trailing `/`), or a line of the file that says it is generated and names the generator. Name the mark next to the count. With no mark, the lines count. Either path of a rename is enough to drop the row.
    - The counts are `-` (a binary). It has no lines to read.
    - A path component is `.plans` or `.metrics`. Those folders ship in the merge request as the record of the run. Counting them would put a later review over the cap with nothing left to slice. Either path of a rename is enough to drop the row. A source file whose name merely contains `plans` still counts.
+   - It is the decision log, `docs/business/decisions.md`: the record of the decisions of the run, which ships with it. Any other documentation counts.
 
    The same rows, and what they count as. The last column is a generated mark for that row only; empty means no mark:
 
@@ -57,6 +58,8 @@ Before any analysis, pin down exactly what is under review:
    18	0	.metrics/add-export.md	0
    12	0	examples/shop/.plans/done/cart/plan.md	0
    5	0	src/plans.py	5
+   186	0	docs/business/decisions.md	0
+   5	0	docs/business/rules.md	5
    -	-	assets/logo.png	0
    ```
 

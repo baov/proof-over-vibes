@@ -70,7 +70,7 @@ used once, in one file, does not need an entry.
 | hand-off | handover, relay, transfer | A role passing its result to the next through a file |
 | merge gate | CI merge, merge check, release gate | The last step before the merge, outside the agents: a CI, or a person where there is none |
 | merge request | pull request, PR | The change open on the platform that hosts the repository; MR once it is spelled out. "pull request" appears only in parentheses, for a reader who knows only that word |
-| reviewed lines | diff size, LOC, line budget | Insertions plus deletions a person must read in one merge request: aim 200, cap 400. 400 is inside the cap; 401 is over it. Generated files, lockfiles, mechanical renames, `.plans/` and `.metrics/` do not count. |
+| reviewed lines | diff size, LOC, line budget | Insertions plus deletions a person must read in one merge request: aim 200, cap 400. 400 is inside the cap; 401 is over it. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/` and `docs/business/decisions.md` do not count. |
 | human owner | assignee, accountable party | The person who answers for a change, named by `Owner` in the brief and the merge request; `unset` when nobody is named. Not the Product Owner, which is a role |
 | escalation | handover to a human, bubble-up | A run stopping to call a person |
 | iteration | cycle, round, loop turn | One Developer round started by a NO-GO from the QA role or the Reviewer, or by a fix the Shepherd found on the merge request, counted toward the one limit of 5 |

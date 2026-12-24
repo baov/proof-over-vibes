@@ -71,7 +71,7 @@ code-assimilation-quiz   (optional, on explicit request)
 
 **The point that matters**: step 6 of `plan-driven-dev` replays exactly the gauntlet of phase 3 of `premerge-review`. A review stopped by a mechanical check means step 6 was rushed. `merge-follow-through` comes after the verdict: it opens only on a GO given on the current commit, and the checks it reads are the platform's.
 
-Step 3 slices a plan whose reviewed lines exceed the cap into sequential merge requests, each independently verifiable. The size is aim 200, cap 400. 400 is inside the cap; 401 is over it. Generated files, lockfiles, mechanical renames, `.plans/` and `.metrics/` do not count. Phase 0 of `premerge-review` measures the same count and stops on a diff over the cap. A review stopped by the cap means the plan was not sliced.
+Step 3 slices a plan whose reviewed lines exceed the cap into sequential merge requests, each independently verifiable. The size is aim 200, cap 400. 400 is inside the cap; 401 is over it. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/` and `docs/business/decisions.md` do not count. Phase 0 of `premerge-review` measures the same count and stops on a diff over the cap. A review stopped by the cap means the plan was not sliced.
 
 ---
 
