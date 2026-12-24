@@ -4,6 +4,10 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.6.1] — 2026-12-24
+
+Two fixes to the roles, both found on the validation run of 0.6.0: the Planner and the Developer now load their skills, and the Developer takes the business rules one at a time. Both were measured on one small story, role by role. The full path has not been run again since, and a larger plan has not been tried.
+
 ### Fixed
 
 - **The Planner and the Developer load their skills:** run as subagents, with the detailed prompt the Orchestrator writes, the Planner skipped `plan-driven-dev`, and the Developer skipped `plan-driven-dev` and `behavior-driven-testing`. Loading them is now the first action of both roles. Measured on one small story, 6 runs per role: 0 of 6 before, 6 of 6 after, for each role. The other roles were not measured.
