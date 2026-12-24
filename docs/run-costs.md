@@ -22,6 +22,7 @@ Costs measured on our own runs, on small sandbox projects. They depend on the re
 | before 2026-12-23 | small story, empty a cart | lean, stronger judges | finished | $1.42 | 2.0M | mid-sized and stronger |
 | before 2026-12-23 | redesign of a one-page shop, up to the example map | unknown | stopped | $22.69 | unknown | unknown |
 | 2026-12-24 | feature of 5 stories, up to the story cut | lean | paused | $0.48 | 0.3M | claude-opus-5-5 |
+| 2026-12-24 | same feature, delegated, one story, up to the plan | lean | stopped | $1.40 | 1.0M | claude-opus-5-5 |
 <!-- rows: add one with tools/record-run-cost.py -->
 
 ## Limits
