@@ -22,7 +22,7 @@ Costs measured on our own runs, on small sandbox projects. They depend on the re
 | before 2026-12-23 | small story, empty a cart | lean | finished | $0.95 | 1.5M to 1.6M | mid-sized |
 | before 2026-12-23 | small story, empty a cart | lean, stronger judges | finished | $1.42 | 2.0M | mid-sized and stronger |
 | before 2026-12-23 | redesign of a one-page shop, up to the example map | unknown | stopped | $22.69 | unknown | unknown |
-| 2026-12-24 | same feature, delegated, one story, up to the plan | lean | stopped | $1.40 | 1.0M | claude-opus-5-5 |
+| 2026-12-24 | feature cut into one story, delegated, up to the plan | lean | stopped | $1.40 | 1.0M | claude-opus-5-5 |
 | 2026-12-24 | first story of a feature, full path to the merge request | lean | finished | $7.28 | 8.4M | claude-opus-5-5 |
 <!-- rows: add one with tools/record-run-cost.py -->
 
