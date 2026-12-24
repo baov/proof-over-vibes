@@ -6,6 +6,7 @@ Costs measured on our own runs, on small sandbox projects. They depend on the re
 
 <!-- summary: written by tools/record-run-cost.py -->
 - first story of a feature, full path to the merge request, `lean`: 1 finished, median $7.28, from $7.28 to $7.28
+- first story of a feature, full path to the merge request, `lean, stronger judges`: 2 finished, median $3.11, from $2.93 to $3.29
 - small story, empty a cart, `default`: 1 finished, median $1.87, from $1.87 to $1.87
 - small story, empty a cart, `lean`: 2 finished, median $0.89, from $0.83 to $0.95
 - small story, empty a cart, `lean, stronger judges`: 1 finished, median $1.42, from $1.42 to $1.42
@@ -24,6 +25,8 @@ Costs measured on our own runs, on small sandbox projects. They depend on the re
 | before 2026-12-23 | redesign of a one-page shop, up to the example map | unknown | stopped | $22.69 | unknown | unknown |
 | 2026-12-24 | feature cut into one story, delegated, up to the plan | lean | stopped | $1.40 | 1.0M | claude-opus-5-5 |
 | 2026-12-24 | first story of a feature, full path to the merge request | lean | finished | $7.28 | 8.4M | claude-opus-5-5 |
+| 2026-12-24 | first story of a feature, full path to the merge request | lean, stronger judges | finished | $2.93 | 3.3M | claude-opus-5-5, claude-sonnet-5-6 |
+| 2026-12-24 | first story of a feature, full path to the merge request | lean, stronger judges | finished | $3.29 | 4.7M | claude-opus-5-6, claude-sonnet-5-6 |
 <!-- rows: add one with tools/record-run-cost.py -->
 
 ## Limits
@@ -31,6 +34,8 @@ Costs measured on our own runs, on small sandbox projects. They depend on the re
 - One or two runs per request and setup: too few to compare them firmly.
 - The first story of a feature also pays for the story cut, the architecture and the example map; later stories should cost less, which is not measured.
 - On the small story, every finished run ended on a `GO` from QA and from the Reviewer, but the `lean` runs added fewer tests (5, against 9 on the default install) and recorded no decision. Equal quality is not established.
+- On the first story of a feature, the two `lean, stronger judges` runs also came after a fix that stopped QA and the Reviewer from running again on unchanged code, and decisions were delegated earlier: the saving is not due to the models alone. The three runs did not build exactly the same story.
+- A rounding defect was planted in copies of those three changes, with the tests edited to stay green. QA found it all three times (twice on the mid-sized model), and so did the Reviewer on the two copies it was given. One easy defect, in a commit of its own: it does not establish equal quality either.
 
 ## Add a run
 
