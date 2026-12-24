@@ -80,9 +80,9 @@ To install the agent roles as well, add `--with-agents`. They are written for Cl
 ./install.sh --scope project --into ~/projects/my-app --with-agents
 ```
 
-A run uses many tokens, because several agents work on each request. It starts only when you ask for it, for example "run the orchestrator on this ticket". It asks you whether to go on once the request is cut into stories, and again when a story still fails after two corrections. These are instructions the roles follow, not a spending cap.
+A run starts when you ask for it, for example "run the orchestrator on this ticket". It checks with you once the request is cut into stories, and again if a story still fails after two corrections. Several agents work on each request, so a run uses more than a single session: [what our runs cost](docs/run-costs.md).
 
-For Claude Code, two options change what a run costs. `--lean` is the one we recommend: it cost about half as much on one small story (one or two runs per setup), though equal quality is not established. It starts each role with the file and shell tools and its own skills only, instead of every tool, MCP server and skill of your session. A role then has no MCP tool unless you name it:
+For Claude Code, we recommend `--lean`, the lighter install. It starts each role with the file and shell tools and its own skills only, instead of every tool, MCP server and skill of your session. A role then has no MCP tool unless you name it:
 
 ```bash
 ./install.sh --client claude --scope project --into ~/projects/my-app --with-agents --lean \

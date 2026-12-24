@@ -19,6 +19,8 @@ tools/check-glossary.sh
 
 The pre-commit hook already runs both (`pre-commit install`). What the validator checks, and why each rule exists: `python3 tools/validate-skills.py --explain`.
 
+After a real run of the roles, record its cost with `python3 tools/record-run-cost.py`. The figures live in [docs/run-costs.md](docs/run-costs.md) only: the README and the other pages link to it.
+
 ## Writing rules
 
 - **English.** Bodies, descriptions, error messages, script comments and identifiers.
