@@ -17,3 +17,6 @@ venv/
 .superpowers/
 graphify-out/
 .graphifyignore
+
+# Review reports: working state of a run, never committed
+.reviews/
