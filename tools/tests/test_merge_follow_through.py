@@ -36,6 +36,10 @@ class MergeFollowThroughTest(unittest.TestCase):
         self.assertIn("verdict: GO", self.skill)
         self.assertIn("premerge-review", self.skill)
 
+    def test_the_description_points_only_to_committed_files(self):
+        self.assertIn("git cat-file -e HEAD:<path>", self.skill)
+        self.assertIn("give no path to it", self.skill)
+
     def test_the_skill_names_no_client_and_no_tool(self):
         for token in ("Claude", "Codex", "Cursor", "Gemini", "Copilot", "mcp__"):
             self.assertNotIn(token, self.skill)

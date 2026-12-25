@@ -1,12 +1,13 @@
 # What runs of the roles cost
 
-Costs measured on our own runs, on small sandbox projects. They depend on the request, the model and the project: read them as an order of magnitude. The skills alone are not measured here.
+Costs measured on our own runs, on small sandbox projects. They depend on the request, the model and the project: read them as an order of magnitude. The skills alone were measured once, [below](#compared-with-a-short-instruction).
 
 ## Summary
 
 <!-- summary: written by tools/record-run-cost.py -->
 - first story of a feature, full path to the merge request, `lean`: 1 finished, median $7.28, from $7.28 to $7.28
 - first story of a feature, full path to the merge request, `lean, stronger judges`: 2 finished, median $3.11, from $2.93 to $3.29
+- small feature, return uncollected parcels, `lean`: 1 finished, median $2.80, from $2.80 to $2.80
 - small story, empty a cart, `default`: 1 finished, median $1.87, from $1.87 to $1.87
 - small story, empty a cart, `lean`: 2 finished, median $0.89, from $0.83 to $0.95
 - small story, empty a cart, `lean, stronger judges`: 1 finished, median $1.42, from $1.42 to $1.42
@@ -27,7 +28,18 @@ Costs measured on our own runs, on small sandbox projects. They depend on the re
 | 2026-12-24 | first story of a feature, full path to the merge request | lean | finished | $7.28 | 8.4M | claude-opus-5-5 |
 | 2026-12-24 | first story of a feature, full path to the merge request | lean, stronger judges | finished | $2.93 | 3.3M | claude-opus-5-5, claude-sonnet-5-6 |
 | 2026-12-24 | first story of a feature, full path to the merge request | lean, stronger judges | finished | $3.29 | 4.7M | claude-opus-5-6, claude-sonnet-5-6 |
+| 2026-12-24 | small feature, return uncollected parcels | lean | finished | $2.80 | 3.6M | claude-sonnet-5-6 |
 <!-- rows: add one with tools/record-run-cost.py -->
+
+## Compared with a short instruction
+
+The same small feature, once per setup, all on `claude-sonnet-5-6`. What came out of it: [end-to-end-trial.md](end-to-end-trial.md).
+
+| Setup | Cost | Tokens |
+|---|---|---|
+| Five-line instruction, no skill | $0.47 | 0.4M |
+| Skills | $0.92 | 1.7M |
+| Roles, `lean` | $2.80 | 3.6M |
 
 ## Limits
 

@@ -7,13 +7,16 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 ### Added
 
 - **License:** the repository is under the MIT license. It was public without one, which left nobody a clear right to reuse the skills.
+- **One end-to-end trial:** `docs/end-to-end-trial.md` compares a five-line instruction, the skills and the roles on one small feature. All three reached a merge request with a proof of each result that could be proven; the short instruction did it for less. The limits are stated.
 
 ### Changed
 
+- **The README states the promise:** a feature goes from the request to the merge request, with a method and proof of each expected result. The sentence about the number of bugs is gone: the repository never promised fewer.
 - **The roles are presented as experimental:** the README and `docs/agent-organization.md` no longer promise a chain without a human in the loop. In the examples, 15 of the 17 metrics files record an escalation to a person.
 
 ### Fixed
 
+- **No dead link to the review report:** the merge request could point to a report in `.reviews/`, which git ignores. `merge-follow-through` now writes the verdict, the reviewed commits and the findings count in the description, and gives a path only to a committed file.
 - **The Failure Analyst reads QA's reports:** a `NO-GO` from QA counts toward the iteration limit, but the role's input named the review reports only, so it could miss why the loop failed.
 - **Contradictions between the documents:** the README and `workflows.md` name the file `systematic-debugging` writes (`.debug/`) and list `ux-redesign` among the skills that load `clarify-with-choices`; `session-start` lists `merge-follow-through` as an entry point; the artifact table of `workflows.md` covers `docs/product/`, the design document and `.debug/`; stale section references, model names in `plan-driven-dev` and words the glossary rejects are gone. The open points of `docs/agent-organization.md` say what the real runs showed.
 
