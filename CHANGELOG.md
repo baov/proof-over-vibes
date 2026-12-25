@@ -13,6 +13,7 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 - **The README states the promise:** a feature goes from the request to the merge request, with a method and proof of each expected result. The sentence about the number of bugs is gone: the repository never promised fewer.
 - **The plan keeps the rest of the request (`plan-driven-dev`):** when a request holds parts left for later, section 7 copies them word for word, so the next session does not ask for them again. The closing step also names the skills that come next.
+- **The brief keeps it too (Orchestrator):** a `Later parts` section holds the parts left for later word for word, and the next run reads them there.
 - **The roles are presented as experimental:** the README and `docs/agent-organization.md` no longer promise a chain without a human in the loop. In the examples, 15 of the 17 metrics files record an escalation to a person.
 
 ### Removed
