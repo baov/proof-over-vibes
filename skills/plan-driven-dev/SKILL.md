@@ -107,6 +107,7 @@ Create the file `.plans/in-progress/<slug>/plan.md` (slug = short kebab-case ide
 
 ## 7. Out of scope
 <what we are NOT doing — the anti-drift section>
+<the request holds parts left for later: copy them here word for word, with what applies to all parts, never a summary. The next session has only this file. A link is enough when the request lives in a ticket>
 
 ## 8. Deviations
 <empty for now — a log to fill in if we depart from the plan>
@@ -290,7 +291,7 @@ For each deviation except a reorder of the loop:
 
 ## Step 6 — Closing
 
-Once every step of the current slice is ticked (every step of section 5, when the plan is one slice):
+Once every step of the current slice is ticked (every step of section 5, when the plan is one slice), close it as below. Then the chain goes on: `acceptance-proof` when the feature has a behavior someone can observe, `premerge-review`, and `merge-follow-through` when the verdict is GO. A role that runs this skill stops at its own hand-off instead.
 
 Do not remove the worktree in this closing: the branch is not merged yet. `isolated-worktree` removes it after the merge.
 

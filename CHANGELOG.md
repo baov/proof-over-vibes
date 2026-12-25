@@ -12,13 +12,18 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 ### Changed
 
 - **The README states the promise:** a feature goes from the request to the merge request, with a method and proof of each expected result. The sentence about the number of bugs is gone: the repository never promised fewer.
+- **The plan keeps the rest of the request (`plan-driven-dev`):** when a request holds parts left for later, section 7 copies them word for word, so the next session does not ask for them again. The closing step also names the skills that come next.
 - **The roles are presented as experimental:** the README and `docs/agent-organization.md` no longer promise a chain without a human in the loop. In the examples, 15 of the 17 metrics files record an escalation to a person.
+
+### Removed
+
+- **`session-start`, with `install.sh --with-session-start` and `--with-hooks`:** `plan-driven-dev` now names the skills that follow it, and `workflows.md` holds every order. If you had turned the reminder on, remove from your project the `proof-over-vibes:session-start` block of `AGENTS.md`, the `session-callback: ran` entry of `.claude/settings.json` or `.codex/hooks.json`, and the `session-start` folder or link among the installed skills.
 
 ### Fixed
 
 - **No dead link to the review report:** the merge request could point to a report in `.reviews/`, which git ignores. `merge-follow-through` now writes the verdict, the reviewed commits and the findings count in the description, and gives a path only to a committed file.
 - **The Failure Analyst reads QA's reports:** a `NO-GO` from QA counts toward the iteration limit, but the role's input named the review reports only, so it could miss why the loop failed.
-- **Contradictions between the documents:** the README and `workflows.md` name the file `systematic-debugging` writes (`.debug/`) and list `ux-redesign` among the skills that load `clarify-with-choices`; `session-start` lists `merge-follow-through` as an entry point; the artifact table of `workflows.md` covers `docs/product/`, the design document and `.debug/`; stale section references, model names in `plan-driven-dev` and words the glossary rejects are gone. The open points of `docs/agent-organization.md` say what the real runs showed.
+- **Contradictions between the documents:** the README and `workflows.md` name the file `systematic-debugging` writes (`.debug/`) and list `ux-redesign` among the skills that load `clarify-with-choices`; the artifact table of `workflows.md` covers `docs/product/`, the design document and `.debug/`; stale section references, model names in `plan-driven-dev` and words the glossary rejects are gone. The open points of `docs/agent-organization.md` say what the real runs showed.
 
 ## [0.7.0] — 2026-12-24
 
