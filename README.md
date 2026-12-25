@@ -4,6 +4,8 @@
 
 Software development skills for AI agents — a disciplined workflow, mechanical enforcement, defect-oriented review.
 
+**The promise:** take a feature from the request to the merge request, with a method, and with proof of each expected result.
+
 Skills that chain together: documentation feeds the invariants, the invariants constrain the implementation, the implementation clears the gauntlet before the review. An optional, experimental layer of roles chains them for you, and calls on a person for the decisions and the sensitive changes.
 
 Conformant to the [Agent Skills specification](https://agentskills.io/specification), so they load natively — with their description-based triggering — in Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, Amp, OpenCode and every other conformant client.
@@ -51,11 +53,15 @@ The other cases (a production bug, a vibe-coded codebase, hollow tests…), how 
 
 The skills work on their own, chained by you or by your agent as above. If you do not want to start each step yourself, an optional layer of roles sits on top: one file each in [`agents/`](agents) — Orchestrator, Product Owner, Planner, Developer, QA, Reviewer and the others — most of them loading the skills that fit their job. A request goes in, a ticket or a prompt, a merge request comes out, and a person is called on escalation, and to merge where the project has no CI.
 
-**The roles are experimental.** Expect to be called: in our [examples](examples), 15 of the 17 metrics files record an escalation to a person, for a change that touched a sensitive zone. Whether the roles, or the skills alone, leave fewer bugs than a single agent has not been measured yet.
+**The roles are experimental.** Expect to be called: in our [examples](examples), 15 of the 17 metrics files record an escalation to a person, for a change that touched a sensitive zone. They also cost more than the skills alone ([run costs](docs/run-costs.md)).
 
 The roles name no model and no reasoning effort: they inherit your session's, so the organization works with any model. Flows, governance, the iteration loop, the open risks: **[docs/agent-organization.md](docs/agent-organization.md)**.
 
 To watch the roles work, [`tools/office/`](tools/office) draws a run live on an isometric office floor: `python3 tools/office/serve.py`.
+
+## Does it keep its promise?
+
+On [one trial](docs/end-to-end-trial.md), yes: the skills and the roles each took a small feature to a merge request, with a proof of each result that could be proven, and said what was not proven. A five-line instruction without any skill did it too, for less. It was one small feature, one run per setup, on one model: an indication, not a proof.
 
 ## Installation
 

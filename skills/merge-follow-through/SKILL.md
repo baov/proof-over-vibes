@@ -47,7 +47,9 @@ You make one pass and you return. You never wait or poll inside a pass: a check 
 
 Push the change's branch when it is ahead of its remote. The commits you push are already made. This skill adds none: a pass that brings no fix adds no commit, because every push restarts the checks and moves the commit that was reviewed.
 
-When no merge request is open, open one against the base branch. Its description says what the change does, links the request (the ticket, or the prompt quoted), and names the plan, the qa report and the review report. Name each of those that exists, and say when the plan or the qa report is absent. A draft only when the brief, or the user, asks for one.
+When no merge request is open, open one against the base branch. Its description says what the change does, links the request (the ticket, or the prompt quoted), and names the plan, the qa report and the review. Name each of those that exists, and say when the plan or the qa report is absent. A draft only when the brief, or the user, asks for one.
+
+A reader of the merge request sees only what is committed. Link to a file, or give its path, only when `git cat-file -e HEAD:<path>` finds it on the branch. The review report is usually git-ignored: write its verdict, the `<base>..<head>` it was given on and how many findings of each severity it holds, and give no path to it. The same goes for any plan or proof that is not committed: say in words what it holds.
 
 When the merge request is already open and this pass changes what the description should say (a decision superseded, a behavior added, another report), rewrite the description so it describes the change as it now stands.
 
