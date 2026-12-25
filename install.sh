@@ -465,5 +465,9 @@ if [ "$LEAN" = "yes" ]; then
 fi
 
 echo
+echo "The skills may not start on their own. Add this line to the project's AGENTS.md:"
+echo
+echo '  A feature or a bug fix in this project goes through the `plan-driven-dev` skill, then through the skills it names. A role that is running follows its own instructions instead.'
+echo
 echo "Done. To verify:"
 echo "    python3 tools/validate-skills.py --root ."

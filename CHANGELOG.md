@@ -18,7 +18,7 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ### Removed
 
-- **`session-start`, with `install.sh --with-session-start` and `--with-hooks`:** `plan-driven-dev` now names the skills that follow it, and `workflows.md` holds every order. If you had turned the reminder on, remove from your project the `proof-over-vibes:session-start` block of `AGENTS.md`, the `session-callback: ran` entry of `.claude/settings.json` or `.codex/hooks.json`, and the `session-start` folder or link among the installed skills.
+- **`session-start`, with `install.sh --with-session-start` and `--with-hooks`:** one line in the project's `AGENTS.md` starts the skills instead. The README and the end of `install.sh` give it. `plan-driven-dev` now names the skills that follow it, and `workflows.md` holds every order. If you had turned the reminder on, remove from your project the `proof-over-vibes:session-start` block of `AGENTS.md`, the `session-callback: ran` entry of `.claude/settings.json` or `.codex/hooks.json`, and the `session-start` folder or link among the installed skills.
 
 ### Fixed
 

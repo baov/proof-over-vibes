@@ -73,6 +73,12 @@ Start with the skills alone; the agent roles are optional.
 
 The script lays down symlinks — repository updates are picked up without reinstalling. `--copy` produces independent copies, `--help` details the options.
 
+**Then add this line to the project's `AGENTS.md`.** Without it, the agent may code without starting any skill unless you name one:
+
+```markdown
+A feature or a bug fix in this project goes through the `plan-driven-dev` skill, then through the skills it names. A role that is running follows its own instructions instead.
+```
+
 To install the agent roles as well, add `--with-agents`. They are written for Claude Code (`.claude/agents/`), Codex (`.codex/agents/`, generated as TOML) and Gemini CLI (`.gemini/agents/`):
 
 ```bash
