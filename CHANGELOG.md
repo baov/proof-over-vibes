@@ -7,7 +7,7 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 ### Added
 
 - **License:** the repository is under the MIT license. It was public without one, which left nobody a clear right to reuse the skills.
-- **One end-to-end trial:** `docs/end-to-end-trial.md` compares a five-line instruction, the skills and the roles on one small feature. All three reached a merge request with a proof of each result that could be proven; the short instruction did it for less. The limits are stated.
+- **Two end-to-end trials:** `docs/end-to-end-trial.md` compares a five-line instruction, the skills and the roles on a small feature and on a large one in three parts. What each delivered came with a proof of each result that could be proven; the short instruction did it for less. The limits are stated.
 
 ### Changed
 

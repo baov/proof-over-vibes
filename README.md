@@ -60,7 +60,7 @@ To watch the roles work, [`tools/office/`](tools/office) draws a run live on an 
 
 ## Does it keep its promise?
 
-On [one trial](docs/end-to-end-trial.md), yes: the skills and the roles each took a small feature to a merge request, with a proof of each result that could be proven, and said what was not proven. A five-line instruction without any skill did it too, for less. It was one small feature, one run per setup, on one model: an indication, not a proof.
+On [two trials](docs/end-to-end-trial.md), mostly. The skills took a small feature and a large one to the merge request, with a proof of each result that could be proven. The roles did it on the small one, and on two parts of the large one before the run was cut short. A five-line instruction without any skill did it too, for less. It was one run per setup, on one model: an indication, not a proof.
 
 ## Installation
 

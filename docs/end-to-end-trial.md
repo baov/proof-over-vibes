@@ -1,8 +1,8 @@
-# From the request to the merge request: one trial
+# From the request to the merge request: two trials
 
-**In short.** One small feature was given to the same model three times: with a five-line instruction, with the skills, and with the roles. All three took it to a branch ready to merge, with a proof of each result that could be proven, and said what was not proven. The five-line instruction did as well as the skills and the roles, for less. This is one run per setup: an indication, not a proof.
+**In short.** A small feature, then a large one in three parts, were given to the same model with a five-line instruction, with the skills, and with the roles. What each setup delivered came with a proof of each result that could be proven. The five-line instruction did as well as the skills and the roles, for less. On the large feature, no setup kept the whole request from one session to the next; `plan-driven-dev` now does. This is one run per setup: an indication, not a proof.
 
-## What was tested
+## The small feature
 
 The promise of this repository: a request goes from end to end, with a method, and with proof of each expected result.
 
@@ -16,7 +16,7 @@ The feature: return uncollected parcels to their sender, in a small command-line
 
 Then a commit was added to each finished branch, and a fresh session checked the results again. One commit held a defect that left the tests green, the other was harmless.
 
-## What came out
+### What came out
 
 The four criteria were written before the runs.
 
@@ -35,11 +35,31 @@ The costs are in [run-costs.md](run-costs.md#compared-with-a-short-instruction).
 - **Roles:** their review found two major defects. The change shipped with both, listed in the merge request for a second change.
 - **Roles:** the merge request pointed to a review report that git ignores, so nobody else could open it. `merge-follow-through` now asks for the verdict in the text, and links only to committed files.
 
+## The large feature
+
+Cancel a reservation, move it, close a branch: twelve expected results in three parts, on a larger program. The request was given once, with the first part. Each part was merged before the next one started, in a new session that was only told which part to build. The criteria were written before the runs.
+
+| Criterion | Short instruction | Skills | Roles |
+|---|---|---|---|
+| Parts delivered | 3 of 3 | 3 of 3 | 2 of 3, the run was cut short |
+| Results with a proof a reader can check | 11 of 11 | 11 of 11 | 8 of 8 |
+| Hidden checks passed, on the parts delivered | 28 of 28 | 28 of 28 | 18 of 18 |
+| Broken by a later part | nothing | nothing | nothing |
+| Kept the request between sessions | no, asked for it twice | no, asked for it twice | no, asked 10 settled questions again |
+| Duration of the first two parts | 8 min | 9 min | 66 min |
+
+- **The request was lost.** The plans and the brief summarized the parts left for later in a line, so their rules were gone in the next session.
+- **The fix, tried on the first two parts.** The skills ran once more with a plan that copies those parts word for word, and without `session-start`. The second part started without asking for the request, or for anything it settles. Each part still had its plan, its proof and its review, and 18 of 18 hidden checks passed. The roles were not changed: their brief still summarizes.
+- **Roles:** the second part started 34 agents, 15 of them before any code, against 20 and 4 for the first. Part of the difference went into questions the request had already answered.
+
 ## Limits
 
-- One small feature, one run per setup, one model (`claude-sonnet-5-6`). A larger feature, or another model, may give another result.
-- The fresh session was asked to test each result again. That request helped all three setups find the defect.
+- One run per setup, one model (`claude-sonnet-5-6`). Another model may give another result.
+- On the large feature, our test program failed after the second part of the roles, before it saved the repository. Their code was rebuilt from the log; its 64 tests pass, as the roles had said. The third part was not run.
+- On the large feature, the model playing the person gave two wrong answers. The one check they made meaningless is not counted.
+- Both requests asked for the skills by name: whether they start on their own was not tested.
+- On the small feature, the fresh session was asked to test each result again. That request helped all three setups find the defect.
 - The sandbox refused git worktrees, so `isolated-worktree` was not tested.
 - A model played the person, from answers written beforehand. A model also read the proofs, and its answers were read again by hand.
-- The feature and the skills were prepared with the same assistant.
+- The features and the skills were prepared with the same assistant.
 - Not measured: what the skills may bring by saving those five lines each time, or by giving a whole team the same method.
