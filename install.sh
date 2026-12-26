@@ -315,6 +315,7 @@ role_judges() {  # role_judges <role>
 # `clarify-with-choices` comes with the skills that defer to it for their questions.
 role_skills() {  # role_skills <role>
   case "$1" in
+    orchestrator)     echo "plan-driven-dev behavior-driven-testing acceptance-proof clarify-with-choices" ;;
     cartographer)     echo "codebase-cartographer clarify-with-choices" ;;
     harness-engineer) echo "codebase-harness clarify-with-choices" ;;
     product-manager)  echo "product-strategy clarify-with-choices" ;;
