@@ -7,7 +7,7 @@ The structure stays as below; headings and content go in the target project's la
 **Verdict: GO | NO-GO**
 
 ## Summary
-<Two to four lines: what was run, how many criteria are PROVEN / DISPROVEN / UNPROVEN, and what the reader has to decide.>
+<Two to four lines: what was run, how many criteria are PROVEN / DISPROVEN / UNPROVEN, what the reader has to decide, and any result outside the app that is not proven.>
 
 ## Environment
 - Application: <address or command> | version or commit: <id>
@@ -29,6 +29,7 @@ The structure stays as below; headings and content go in the target project's la
 
 ## Checks not performed
 - <criterion or surface left out, and why> (or: none)
+- Not proven: <result that happens outside the app>; observed only: <what the app handed over>
 
 ## Other observations
 - <something seen while running that no criterion covers (a broken area, a stray warning), stated as seen and not diagnosed> (or: none)

@@ -19,7 +19,6 @@ from test_install import REPOSITORY, ROLES, documented_roles  # noqa: E402
 class ReviewQueueTest(unittest.TestCase):
     def setUp(self):
         self.org = (REPOSITORY / "docs" / "agent-organization.md").read_text()
-        self.orchestrator = (REPOSITORY / "agents" / "orchestrator.md").read_text()
         self.shepherd = (REPOSITORY / "agents" / "shepherd.md").read_text()
 
     def test_role_table_keeps_backtick_skill_lists(self):
@@ -41,25 +40,11 @@ class ReviewQueueTest(unittest.TestCase):
             self.assertTrue(named, f"{role}: skill names must stay in backticks")
             self.assertTrue(set(named) <= skills, f"{role}: {named}")
 
-    def test_metrics_record_the_review_bottleneck(self):
-        metrics = self.org.split("## Metrics", 1)[1].split("\n## ", 1)[0]
-        for line in (
-            "open-merge-requests:",
-            "oldest-open-merge-request:",
-            "go-to-merge:",
-        ):
-            self.assertIn(line, metrics)
-        self.assertIn("or 2 when the line is absent", self.org)
-        self.assertIn("review-wip:", self.org)
-
-    def test_both_roles_hold_a_new_merge_request_at_the_limit(self):
+    def test_the_shepherd_holds_a_new_merge_request_at_the_limit(self):
         self.assertIn("do not open", self.shepherd)
         self.assertIn("`merge_request: waiting`", self.shepherd)
         self.assertIn("no merge request was opened", self.shepherd)
-        self.assertIn("Resume a held change", self.orchestrator)
-        self.assertIn("Before the first run of `developer`", self.orchestrator)
-        self.assertIn("review-queue: held", self.orchestrator)
-        for text in (self.orchestrator, self.shepherd, self.org):
+        for text in (self.shepherd, self.org):
             self.assertIn("review-wip:", text)
             self.assertIn("review-wip-override: yes", text)
             self.assertIn("review-queue", text)

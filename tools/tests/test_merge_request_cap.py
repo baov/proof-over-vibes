@@ -20,11 +20,10 @@ SKILLS = (
 SENTENCES = (
     "aim 200, cap 400",
     "400 is inside the cap; 401 is over it.",
-    "Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/` and `docs/business/decisions.md` do not count.",
+    "Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.",
 )
 SENTENCE_FILES = (
     *SKILLS,
-    "agents/orchestrator.md",
     "agents/planner.md",
     "agents/developer.md",
     "agents/product-owner.md",
@@ -80,8 +79,8 @@ def reviewed_lines(numstat, generated=()):
 
     ``generated`` holds exact paths and directory marks (a path ending in ``/``).
     A lockfile the skills name, a pure rename, a marked generated path, a
-    binary row (``-``), a path under ``.plans/`` or ``.metrics/``, and the
-    decision log contribute nothing. Any other basename, including a lockfile the text
+    binary row (``-``), a path under ``.plans/`` or ``.metrics/``, the
+    decision log and the merge-request text contribute nothing. Any other basename, including a lockfile the text
     calls "the same kind under another name", counts: that drop is a
     judgment, and the named list is the part a machine can apply.
     """
@@ -108,10 +107,11 @@ def reviewed_lines(numstat, generated=()):
 
 
 def _record(path):
-    """The run record: ``.plans`` or ``.metrics`` as a component, or the decision log."""
+    """The run record: ``.plans``, ``.metrics``, the decision log or the merge-request text."""
     parts = path.split("/")
     return (".plans" in parts or ".metrics" in parts
-            or parts[-3:] == ["docs", "business", "decisions.md"])
+            or parts[-3:] == ["docs", "business", "decisions.md"]
+            or parts[-1] == "MERGE_REQUEST.md")
 
 
 def _fences(text):
@@ -157,11 +157,6 @@ class MergeRequestCapTest(unittest.TestCase):
         self.assertNotIn("2000", text)
         self.assertNotIn("2,000", text)
         self.assertIn("do not run the gauntlet or the four angles", text)
-
-    def test_the_orchestrator_does_not_start_the_developer_unsliced(self):
-        text = (ROOT / "agents/orchestrator.md").read_text()
-        self.assertIn("do not start `developer`", text)
-        self.assertIn("each independently verifiable", text)
 
     def test_the_plan_slices_before_it_is_validated(self):
         text = (ROOT / "skills/plan-driven-dev/SKILL.md").read_text()

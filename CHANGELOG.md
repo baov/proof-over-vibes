@@ -4,21 +4,32 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Merge-request cap
+
+- **The text of the merge request no longer counts:** on a trial run it put a change over the cap and stopped it for a human decision. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.
+
 ### Added
 
 - **License:** the repository is under the MIT license. It was public without one, which left nobody a clear right to reuse the skills.
-- **One end-to-end trial:** `docs/end-to-end-trial.md` compares a five-line instruction, the skills and the roles on one small feature. All three reached a merge request with a proof of each result that could be proven; the short instruction did it for less. The limits are stated.
+- **Two end-to-end trials:** `docs/end-to-end-trial.md` compares a five-line instruction, the skills and the roles on a small feature and on a large one in three parts. What each delivered came with a proof of each result that could be proven; the short instruction did it for less. The limits are stated.
 
 ### Changed
 
 - **The README states the promise:** a feature goes from the request to the merge request, with a method and proof of each expected result. The sentence about the number of bugs is gone: the repository never promised fewer.
-- **The roles are presented as experimental:** the README and `docs/agent-organization.md` no longer promise a chain without a human in the loop. In the examples, 15 of the 17 metrics files record an escalation to a person.
+- **The plan keeps the rest of the request (`plan-driven-dev`):** when a request holds parts left for later, section 7 copies them word for word, so the next session does not ask for them again. The closing step also names the skills that come next.
+- **The Orchestrator does the work itself:** it plans, builds and proves with the skills in its own session, and starts only the Reviewer on a risky change and the Diagnostician on a hard bug. The other roles run when you ask. On a small feature it cost about a quarter of the former chain ($0.54 and $0.57 against $2.31). It no longer cuts stories, keeps a brief, writes `.metrics/`, pauses for cost, holds the review queue or follows an open merge request on its own. `--lean` preloads its skills. `docs/agent-organization.svg`, the diagram of the former flows, is gone.
+- **The roles are presented as experimental:** the README and `docs/agent-organization.md` no longer promise a chain without a human in the loop.
+
+### Removed
+
+- **`session-start`, with `install.sh --with-session-start` and `--with-hooks`:** one line in the project's `AGENTS.md` starts the skills instead. The README and the end of `install.sh` give it. `plan-driven-dev` now names the skills that follow it, and `workflows.md` holds every order. If you had turned the reminder on, remove from your project the `proof-over-vibes:session-start` block of `AGENTS.md`, the `session-callback: ran` entry of `.claude/settings.json` or `.codex/hooks.json`, and the `session-start` folder or link among the installed skills.
 
 ### Fixed
 
+- **A result outside the app is not called proven (`acceptance-proof`):** the report and the merge request name it as not proven, when only the message the app sent was observed. In one trial run out of two, a payment by the bank passed for proven.
 - **No dead link to the review report:** the merge request could point to a report in `.reviews/`, which git ignores. `merge-follow-through` now writes the verdict, the reviewed commits and the findings count in the description, and gives a path only to a committed file.
 - **The Failure Analyst reads QA's reports:** a `NO-GO` from QA counts toward the iteration limit, but the role's input named the review reports only, so it could miss why the loop failed.
-- **Contradictions between the documents:** the README and `workflows.md` name the file `systematic-debugging` writes (`.debug/`) and list `ux-redesign` among the skills that load `clarify-with-choices`; `session-start` lists `merge-follow-through` as an entry point; the artifact table of `workflows.md` covers `docs/product/`, the design document and `.debug/`; stale section references, model names in `plan-driven-dev` and words the glossary rejects are gone. The open points of `docs/agent-organization.md` say what the real runs showed.
+- **Contradictions between the documents:** the README and `workflows.md` name the file `systematic-debugging` writes (`.debug/`) and list `ux-redesign` among the skills that load `clarify-with-choices`; the artifact table of `workflows.md` covers `docs/product/`, the design document and `.debug/`; stale section references, model names in `plan-driven-dev` and words the glossary rejects are gone. The open points of `docs/agent-organization.md` say what the real runs showed.
 
 ## [0.7.0] — 2026-12-24
 

@@ -28,7 +28,8 @@ Phrase that message in the target project's language, as with every question thi
 4. **A mark rests on what was observed in the running app**, never on a reading of the code, the tests or the diff.
 5. **The code under test stays untouched.** Proving never edits it (no silent auto-fix), and a failure is explained by `systematic-debugging`, not here.
 6. **Test environment, test data.** The app runs locally or in a test environment, with data created for the run. Any step that deletes or sends something outside that environment is confirmed with the user first.
-7. **Everything is a file.** Report, evidence and steps live in the repository so that someone else can replay the run cold.
+7. **The proof stops where the app stops.** When a result happens outside the app (a bank pays, a printer prints, a mail arrives), the criterion is what the app hands over, and that is what the mark covers. The result outside gets no mark and does not change the verdict: name it as not proven in the summary of the report, under "Checks not performed", and in the text of the merge request, so that nobody takes the message sent for the result obtained.
+8. **Everything is a file.** Report, evidence and steps live in the repository so that someone else can replay the run cold.
 
 ## Workflow
 

@@ -163,6 +163,19 @@ def _reports_in(folder: Path) -> list[Report]:
     return found
 
 
+def _works_alone(reports: list[Report], has_brief: bool) -> bool:
+    """A run where the Orchestrator does the work itself: no brief, and a plan no Planner signed.
+
+    That plan is then the Orchestrator's page.
+    """
+    plans = [r for r in reports if r.role == "planner"]
+    if has_brief or not plans or any(r.front.get("role") == "planner" for r in plans):
+        return False
+    for plan in plans:
+        plan.role = "orchestrator"
+    return True
+
+
 def _newest_inside(folder: Path) -> float:
     times = [_mtime(p) for p in folder.rglob("*") if p.is_file()]
     return max([t for t in times if t is not None], default=_mtime(folder) or 0.0)
@@ -423,6 +436,7 @@ def _run_view(root: Path, stage: str, run_dir: Path, reviews: list[Report]) -> t
     has_brief = (run_dir / "brief.md").exists() or (sub is not None and (sub / "brief.md").exists())
     if not reports and not has_brief:
         return None
+    alone = _works_alone(reports, has_brief)
     iteration, limit = parse_brief(brief_text or "")
     chosen = parse_direction(brief_text or "") or parse_direction(_read(run_dir / "brief.md") or "")
     _settle_direction(reports, chosen)
@@ -462,8 +476,12 @@ def _run_view(root: Path, stage: str, run_dir: Path, reviews: list[Report]) -> t
             ready = decision[2]
             active = None if decision[0] == "shepherd" else active  # archived before the shepherd's first pass
             ready = ready or decision[0] == "shepherd"
+        if alone:  # no other role takes the folder after it
+            active, human, ready = ("orchestrator" if live else None), False, not live and stage == "done"
     elif stage == "in-progress":
         active = "orchestrator"
+    if alone and not live:
+        roles["orchestrator"]["state"] = "done"
     links = _neighbours(shown, active)
     for role in roles:
         roles[role]["reports"] = [_summary(rep, took, links) for rep in _history(shown, role)]
@@ -486,7 +504,7 @@ def _run_view(root: Path, stage: str, run_dir: Path, reviews: list[Report]) -> t
         "iteration": iteration, "limit": limit,
         "active_role": active, "human_needed": human, "ready_to_merge": ready,
         "merge_request": max(shepherd, key=lambda r: r.mtime).merge_request if shepherd else None,
-        "updated": updated, "route": _route(kind, reports), "decisions": decisions, "roles": roles,
+        "updated": updated, "route": ["orchestrator", "reviewer"] if alone else _route(kind, reports), "decisions": decisions, "roles": roles,
     }
     return view, shown
 

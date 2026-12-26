@@ -1,4 +1,4 @@
-"""The roles start only when asked, and a run pauses before it gets expensive.
+"""The roles start only when asked, and a run starts few of them.
 
 These are prompt rules: the tests lock their text, not what a model does with it.
 """
@@ -17,7 +17,6 @@ def description(role):
 class CostPauses(unittest.TestCase):
     def setUp(self):
         self.orchestrator = (ROOT / "agents/orchestrator.md").read_text(encoding="utf-8")
-        self.organization = (ROOT / "docs/agent-organization.md").read_text(encoding="utf-8")
 
     def test_no_role_starts_unasked(self):
         for file in sorted((ROOT / "agents").glob("*.md")):
@@ -28,16 +27,10 @@ class CostPauses(unittest.TestCase):
         self.assertIn("Use only when the human explicitly asks", description("orchestrator"))
         self.assertNotIn("every request", description("orchestrator"))
 
-    def test_the_run_pauses_after_the_story_cut_and_after_two_corrections(self):
-        for text in (self.orchestrator, self.organization):
-            self.assertIn("cost pause", text.lower())
-            self.assertIn("`pause-after:`", text)
-        self.assertIn("**Pause after the story cut.**", self.orchestrator)
-
-    def test_delegation_skips_only_the_first_pause(self):
-        self.assertIn("Under `delegation: yes`, give the same figures and go on without asking",
-                      self.orchestrator)
-        self.assertIn("Delegation does not cover this pause", self.orchestrator)
+    def test_the_orchestrator_works_itself_and_bounds_the_reviews(self):
+        self.assertIn("You do the work yourself", self.orchestrator)
+        self.assertIn("After a second `NO-GO`, ask the human", self.orchestrator)
+        self.assertIn("Any other role only when the human asks for it", self.orchestrator)
 
 
 if __name__ == "__main__":
