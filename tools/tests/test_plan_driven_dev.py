@@ -1,4 +1,4 @@
-"""What a later session needs from the plan and from the brief, and what follows the plan."""
+"""What a later session needs from the plan, and what follows the plan."""
 
 import unittest
 from pathlib import Path
@@ -20,9 +20,9 @@ class PlanDrivenDevTest(unittest.TestCase):
         section = self.part("## 7. Out of scope\n", "## 8.")
         self.assertIn("parts left for later: copy them here word for word", section)
 
-    def test_the_brief_copies_the_parts_left_for_later(self):
+    def test_the_orchestrator_copies_the_parts_left_for_later(self):
         role = (ROOT / "agents" / "orchestrator.md").read_text(encoding="utf-8")
-        self.assertIn("`Later parts` section that copies them word for word", role)
+        self.assertIn("copy them word for word into the plan", role)
 
     def test_the_readme_and_the_installer_give_the_same_line(self):
         for name in ("README.md", "install.sh"):

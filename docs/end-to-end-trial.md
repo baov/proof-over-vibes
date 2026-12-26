@@ -63,3 +63,14 @@ Cancel a reservation, move it, close a branch: twelve expected results in three 
 - A model played the person, from answers written beforehand. A model also read the proofs, and its answers were read again by hand.
 - The features and the skills were prepared with the same assistant.
 - Not measured: what the skills may bring by saving those five lines each time, or by giving a whole team the same method.
+
+## The lighter Orchestrator
+
+After these trials, the Orchestrator was changed to do the work itself and to start a Reviewer only on a risky change. Same model, same requests.
+
+| Request | Former roles | Lighter roles | Skills alone |
+|---|---|---|---|
+| Small feature (medium effort) | $2.31, 12 agents | $0.54 and $0.57, 1 agent | not measured at this effort |
+| Large feature, three parts | $13.18 for two parts | $4.07, 3 of 3, 10 of 11 proofs | $3.16 to $3.66, 3 of 3, 11 of 11 |
+
+On the large feature, one result of the lighter roles was checked by an automated test only, not shown in the program, and part C left one product question open in its merge request. Its hidden checks all passed (29 of 29), the four rules given at the start were kept, and the request was never asked for again. One run of the large feature: an indication, not a proof.

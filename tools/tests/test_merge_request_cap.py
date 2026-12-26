@@ -24,7 +24,6 @@ SENTENCES = (
 )
 SENTENCE_FILES = (
     *SKILLS,
-    "agents/orchestrator.md",
     "agents/planner.md",
     "agents/developer.md",
     "agents/product-owner.md",
@@ -157,11 +156,6 @@ class MergeRequestCapTest(unittest.TestCase):
         self.assertNotIn("2000", text)
         self.assertNotIn("2,000", text)
         self.assertIn("do not run the gauntlet or the four angles", text)
-
-    def test_the_orchestrator_does_not_start_the_developer_unsliced(self):
-        text = (ROOT / "agents/orchestrator.md").read_text()
-        self.assertIn("do not start `developer`", text)
-        self.assertIn("each independently verifiable", text)
 
     def test_the_plan_slices_before_it_is_validated(self):
         text = (ROOT / "skills/plan-driven-dev/SKILL.md").read_text()

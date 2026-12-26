@@ -13,8 +13,8 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 - **The README states the promise:** a feature goes from the request to the merge request, with a method and proof of each expected result. The sentence about the number of bugs is gone: the repository never promised fewer.
 - **The plan keeps the rest of the request (`plan-driven-dev`):** when a request holds parts left for later, section 7 copies them word for word, so the next session does not ask for them again. The closing step also names the skills that come next.
-- **The brief keeps it too (Orchestrator):** a `Later parts` section holds the parts left for later word for word, and the next run reads them there.
-- **The roles are presented as experimental:** the README and `docs/agent-organization.md` no longer promise a chain without a human in the loop. In the examples, 15 of the 17 metrics files record an escalation to a person.
+- **The Orchestrator does the work itself:** it plans, builds and proves with the skills in its own session, and starts only the Reviewer on a risky change and the Diagnostician on a hard bug. The other roles run when you ask. On a small feature it cost about a quarter of the former chain ($0.54 and $0.57 against $2.31). It no longer cuts stories, keeps a brief, writes `.metrics/`, pauses for cost, holds the review queue or follows an open merge request on its own. `--lean` preloads its skills. `docs/agent-organization.svg`, the diagram of the former flows, is gone.
+- **The roles are presented as experimental:** the README and `docs/agent-organization.md` no longer promise a chain without a human in the loop.
 
 ### Removed
 

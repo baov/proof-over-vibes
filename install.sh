@@ -53,7 +53,7 @@ Claude Code roles only, with --with-agents:
                          tools, MCP servers or skill list. It costs less.
   --role-tools <role>=<tool>[,<tool>...]
                          With --lean, adds tools to one role: what drives your
-                         app for qa, what comments on your tracker. Repeatable.
+                         app for the orchestrator, what comments on your tracker. Repeatable.
   --judge-model <name>   Model and reasoning effort (low, medium, high, xhigh,
   --judge-effort <level> max) of the roles that judge, and of the others. What
   --other-model <name>   you leave out is inherited from your session.
@@ -461,7 +461,7 @@ fi
 
 if [ "$LEAN" = "yes" ]; then
   echo
-  echo "Lean roles have no MCP tool of yours: without --role-tools, qa cannot drive"
+  echo "Lean roles have no MCP tool of yours: without --role-tools, the orchestrator cannot drive"
   echo "an app through one, and no role can read or comment on a ticket through one."
 fi
 

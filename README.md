@@ -50,17 +50,17 @@ The other cases (a production bug, a vibe-coded codebase, hollow tests…), how 
 
 ## Roles: an optional, experimental layer
 
-The skills work on their own, chained by you or by your agent as above. If you do not want to start each step yourself, an optional layer of roles sits on top: one file each in [`agents/`](agents) — Orchestrator, Product Owner, Planner, Developer, QA, Reviewer and the others — most of them loading the skills that fit their job. A request goes in, a ticket or a prompt, a merge request comes out, and a person is called on escalation, and to merge where the project has no CI.
+The skills work on their own, chained by you or by your agent as above. If you want one request to run the whole chain, an optional layer of roles sits on top: one file each in [`agents/`](agents). The Orchestrator does the work itself with the skills, and starts another role only where a fresh pair of eyes is worth it: the Reviewer on a risky change, the Diagnostician on a hard bug. A request goes in, a ticket or a prompt, a merge request comes out.
 
-**The roles are experimental.** Expect to be called: in our [examples](examples), 15 of the 17 metrics files record an escalation to a person, for a change that touched a sensitive zone. They also cost more than the skills alone ([run costs](docs/run-costs.md)).
+**The roles are experimental.** On our trials they cost about what the skills alone cost, or a little more, and did not do better ([run costs](docs/run-costs.md)). What they add is a review by an agent that did not write the code.
 
-The roles name no model and no reasoning effort: they inherit your session's, so the organization works with any model. Flows, governance, the iteration loop, the open risks: **[docs/agent-organization.md](docs/agent-organization.md)**.
+The roles name no model and no reasoning effort: they inherit your session's. What a run does and its open risks: **[docs/agent-organization.md](docs/agent-organization.md)**.
 
 To watch the roles work, [`tools/office/`](tools/office) draws a run live on an isometric office floor: `python3 tools/office/serve.py`.
 
 ## Does it keep its promise?
 
-On [two trials](docs/end-to-end-trial.md), mostly. The skills took a small feature and a large one to the merge request, with a proof of each result that could be proven. The roles did it on the small one, and on two parts of the large one before the run was cut short. A five-line instruction without any skill did it too, for less. It was one run per setup, on one model: an indication, not a proof.
+On [two trials](docs/end-to-end-trial.md), mostly. The skills took a small feature and a large one to the merge request, with a proof of each result that could be proven. The roles did it on the small one; on the large one, their lighter version built the three parts and showed 10 of the 11 results that could be proven. A five-line instruction without any skill did it too, for less. It was one run per setup, on one model: an indication, not a proof.
 
 ## Installation
 
@@ -85,13 +85,13 @@ To install the agent roles as well, add `--with-agents`. They are written for Cl
 ./install.sh --scope project --into ~/projects/my-app --with-agents
 ```
 
-A run starts when you ask for it, for example "run the orchestrator on this ticket". It checks with you once the request is cut into stories, and again if a story still fails after two corrections. Several agents work on each request, so a run uses more than a single session: [what our runs cost](docs/run-costs.md).
+A run starts when you ask for it, for example "run the orchestrator on this ticket". It asks its questions in one round before the code. A risky change also pays for a review by a second agent: [what our runs cost](docs/run-costs.md).
 
 For Claude Code, we recommend `--lean`, the lighter install. It starts each role with the file and shell tools and its own skills only, instead of every tool, MCP server and skill of your session. A role then has no MCP tool unless you name it:
 
 ```bash
 ./install.sh --client claude --scope project --into ~/projects/my-app --with-agents --lean \
-  --role-tools qa=mcp__<your-browser-server>
+  --role-tools orchestrator=mcp__<your-browser-server>
 ```
 
 `--judge-model`, `--judge-effort`, `--other-model` and `--other-effort` give the roles that judge and the others their own model and reasoning effort; see [Models and cost](docs/agent-organization.md#models-and-cost). Roles installed with any of these options are generated files: run the script again to pick up repository updates.
@@ -100,7 +100,7 @@ Everything together, with your own values in place of the `<...>`. An effort is 
 
 ```bash
 ./install.sh --client claude --scope project --into ~/projects/my-app --with-agents --lean \
-  --role-tools qa=mcp__<your-browser-server> \
+  --role-tools orchestrator=mcp__<your-browser-server> \
   --judge-model <strong-model> --judge-effort <level> \
   --other-model <lighter-model> --other-effort <level>
 ```
