@@ -129,7 +129,7 @@ Section 5 says where the solution goes. Every step names the files or symbols it
 
 ### Reviewed lines
 
-A merge request is one sitting of reading. The size is **aim 200, cap 400**. 400 is inside the cap; 401 is over it. Reviewed lines are the insertions plus the deletions a person has to read. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/` and `docs/business/decisions.md` do not count.
+A merge request is one sitting of reading. The size is **aim 200, cap 400**. 400 is inside the cap; 401 is over it. Reviewed lines are the insertions plus the deletions a person has to read. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.
 
 Count a diff from the merge base of the branch it targets (`main` unless the project says otherwise):
 
@@ -164,6 +164,7 @@ reviewed-lines
 12	0	examples/shop/.plans/done/cart/plan.md	0
 5	0	src/plans.py	5
 186	0	docs/business/decisions.md	0
+44	0	MERGE_REQUEST.md	0
 5	0	docs/business/rules.md	5
 -	-	assets/logo.png	0
 ```
@@ -379,7 +380,7 @@ Do not remove the worktree in this closing: the branch is not merged yet. `isola
 ## Notes on using this skill well
 
 - **The plan is sacred**: it is the anchor that prevents drift. If you move away from the plan, either you update it with validation, or you do not do it. The one exception is a reorder of the TDD loop, noted in section 8, which does not ask for validation.
-- **The cap is measured.** Aim 200, cap 400. 400 is inside the cap; 401 is over it. A plan over the cap is sliced before it is validated, and a slice over the cap is split before it is called done. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/` and `docs/business/decisions.md` do not count. The estimate is a promise; the measured count is the check.
+- **The cap is measured.** Aim 200, cap 400. 400 is inside the cap; 401 is over it. A plan over the cap is sliced before it is validated, and a slice over the cap is split before it is called done. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count. The estimate is a promise; the measured count is the check.
 - **The plan is the bridge between models**: it is designed so that a planning session on a strong model can be picked up by an execution session on a lighter one. Step 4.5 is the guardrail that blocks that switch when the plan is not explicit enough.
 - **The harness constrains the design, not just the result**: invariants are loaded at step 1 and checked inside the TDD loop, not discovered at closing. A plan written while ignoring an applicable invariant is a plan to redo.
 - **An acknowledged dependency**: this skill relies on `behavior-driven-testing` for its test doctrine (steps 5 and 6), on `isolated-worktree` before the first test of step 5, and on `clarify-with-choices` when a business rule is not settled. When an example map exists, section 4 points at it instead of copying it. The test boundaries recorded in section 4 do, however, let an execution session test in the right place even when `behavior-driven-testing` is not loaded. The baseline command in step 5 is enough to create the worktree when `isolated-worktree` itself is not open.

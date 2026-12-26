@@ -4,6 +4,10 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Merge-request cap
+
+- **The text of the merge request no longer counts:** on a trial run it put a change over the cap and stopped it for a human decision. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.
+
 ### Added
 
 - **License:** the repository is under the MIT license. It was public without one, which left nobody a clear right to reuse the skills.

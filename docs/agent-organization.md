@@ -19,7 +19,7 @@ flowchart LR
   Rv -->|NO-GO| P
 ```
 
-1. **Plan and build** with `plan-driven-dev` and `behavior-driven-testing`, on a branch of its own. The open questions about the product and the approval of the plan come in one round, before the code. The merge-request cap is the plan's: aim 200, cap 400 reviewed lines. 400 is inside the cap; 401 is over it. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/` and `docs/business/decisions.md` do not count.
+1. **Plan and build** with `plan-driven-dev` and `behavior-driven-testing`, on a branch of its own. The open questions about the product and the approval of the plan come in one round, before the code. The merge-request cap is the plan's: aim 200, cap 400 reviewed lines. 400 is inside the cap; 401 is over it. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.
 2. **Prove** each acceptance criterion with `acceptance-proof`, on the committed code. What could not be tried for real is written as not proven.
 3. **Fresh eyes.** `reviewer`, once, on a risky change: a sensitive zone (security, data and migration when the project declares none), or an effect that cannot be undone. A second review only after a `NO-GO`; after a second `NO-GO`, the human is asked. `diagnostician` on a bug whose first reproduction does not explain the cause.
 4. **Hand over** with the text of the merge request: what changed, what was proven, what was not, and the review.
