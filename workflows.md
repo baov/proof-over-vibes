@@ -4,10 +4,6 @@ Two families of skills, and one rule: artifacts circulate, and skills are never 
 
 Everything below is the chain run by hand. To run it with a team of agents — a Planner, a Developer, QA, a Reviewer, and the roles around them — see [docs/agent-organization.md](docs/agent-organization.md).
 
-## Session start
-
-`session-start` recalls the entry points and the chaining order below. It applies when someone asks for it, or at the start of every session once the project turned it on (`install.sh --with-session-start` or `--with-hooks`). The orders in the scenarios do not change.
-
 ## Two families
 
 **Entry points** — invoked by a user request.
@@ -25,7 +21,6 @@ Everything below is the chain run by hand. To run it with a team of agents — a
 | `premerge-review` | "review my branch" | `.reviews/<branch>-<date>.md` + a verdict |
 | `merge-follow-through` | "open the PR", "the checks failed", "address the review comments" | `.shepherd/<branch>-<date>.md` + a merge-request state |
 | `code-assimilation-quiz` | "quiz me" — **never automatic** | Nothing (learning) |
-| `session-start` | "which skill do I use", or the start of a session where the project turned it on | Nothing (a reminder of the chain) |
 
 **Supporting skills** — loaded by another skill, rarely requested directly.
 
@@ -71,7 +66,7 @@ code-assimilation-quiz   (optional, on explicit request)
 
 **The point that matters**: step 6 of `plan-driven-dev` replays exactly the gauntlet of phase 3 of `premerge-review`. A review stopped by a mechanical check means step 6 was rushed. `merge-follow-through` comes after the verdict: it opens only on a GO given on the current commit, and the checks it reads are the platform's.
 
-Step 3 slices a plan whose reviewed lines exceed the cap into sequential merge requests, each independently verifiable. The size is aim 200, cap 400. 400 is inside the cap; 401 is over it. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/` and `docs/business/decisions.md` do not count. Phase 0 of `premerge-review` measures the same count and stops on a diff over the cap. A review stopped by the cap means the plan was not sliced.
+Step 3 slices a plan whose reviewed lines exceed the cap into sequential merge requests, each independently verifiable. The size is aim 200, cap 400. 400 is inside the cap; 401 is over it. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count. Phase 0 of `premerge-review` measures the same count and stops on a diff over the cap. A review stopped by the cap means the plan was not sliced.
 
 ---
 

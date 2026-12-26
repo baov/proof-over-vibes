@@ -31,7 +31,7 @@ Before any analysis, pin down exactly what is under review:
    git diff --stat $BASE..HEAD
    git log --oneline $BASE..HEAD
    ```
-3. Count the reviewed lines and announce them, with the files and the commits. The cap is the one the plan was written against: **aim 200, cap 400**. 400 is inside the cap; 401 is over it. Reviewed lines are the insertions plus the deletions a person has to read. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/` and `docs/business/decisions.md` do not count.
+3. Count the reviewed lines and announce them, with the files and the commits. The cap is the one the plan was written against: **aim 200, cap 400**. 400 is inside the cap; 401 is over it. Reviewed lines are the insertions plus the deletions a person has to read. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.
 
    Sum the two counts on each row of `git diff --numstat -M "$BASE"..HEAD`. Drop a row when:
 
@@ -59,6 +59,7 @@ Before any analysis, pin down exactly what is under review:
    12	0	examples/shop/.plans/done/cart/plan.md	0
    5	0	src/plans.py	5
    186	0	docs/business/decisions.md	0
+44	0	MERGE_REQUEST.md	0
    5	0	docs/business/rules.md	5
    -	-	assets/logo.png	0
    ```
