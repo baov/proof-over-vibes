@@ -22,6 +22,7 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ### Fixed
 
+- **A result outside the app is not called proven (`acceptance-proof`):** the report and the merge request name it as not proven, when only the message the app sent was observed. In one trial run out of two, a payment by the bank passed for proven.
 - **No dead link to the review report:** the merge request could point to a report in `.reviews/`, which git ignores. `merge-follow-through` now writes the verdict, the reviewed commits and the findings count in the description, and gives a path only to a committed file.
 - **The Failure Analyst reads QA's reports:** a `NO-GO` from QA counts toward the iteration limit, but the role's input named the review reports only, so it could miss why the loop failed.
 - **Contradictions between the documents:** the README and `workflows.md` name the file `systematic-debugging` writes (`.debug/`) and list `ux-redesign` among the skills that load `clarify-with-choices`; the artifact table of `workflows.md` covers `docs/product/`, the design document and `.debug/`; stale section references, model names in `plan-driven-dev` and words the glossary rejects are gone. The open points of `docs/agent-organization.md` say what the real runs showed.
