@@ -63,6 +63,46 @@ class DurationTest(unittest.TestCase):
         self.assertIsNone(self.roles()["planner"]["reports"][0]["duration"])
 
 
+class OrchestratorAloneTest(unittest.TestCase):
+    """The Orchestrator does the work itself: no brief, and a plan that no Planner signed."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        self.addCleanup(self._tmp.cleanup)
+
+    def run_view(self) -> dict:
+        return build_snapshot(self.root)["runs"][0]
+
+    def test_its_plan_is_its_own_page(self):
+        put(self.root, f"{RUN}/plan.md", "# Plan", 100)
+        run = self.run_view()
+        self.assertEqual(run["active_role"], "orchestrator")
+        self.assertEqual(run["roles"]["orchestrator"]["state"], "working")
+        self.assertEqual(run["roles"]["planner"]["state"], "idle")
+        self.assertEqual(run["route"], ["orchestrator", "reviewer"])
+        self.assertEqual(run["roles"]["orchestrator"]["reports"][0]["name"], "plan.md")
+
+    def test_it_goes_on_after_the_review(self):
+        put(self.root, f"{RUN}/plan.md", "# Plan", 100)
+        put(self.root, ".reviews/feat-1.md", report("reviewer", verdict="GO"), 200)
+        run = self.run_view()
+        self.assertEqual(run["active_role"], "orchestrator")
+        self.assertEqual(run["roles"]["reviewer"]["state"], "done")
+        self.assertEqual(run["roles"]["shepherd"]["state"], "idle")
+
+    def test_an_archived_run_is_done_and_ready_to_merge(self):
+        put(self.root, ".plans/done/feat/plan.md", "# Plan", 100)
+        run = self.run_view()
+        self.assertIsNone(run["active_role"])
+        self.assertTrue(run["ready_to_merge"])
+        self.assertEqual(run["roles"]["orchestrator"]["state"], "done")
+
+    def test_a_plan_the_planner_signed_stays_the_planners(self):
+        put(self.root, f"{RUN}/plan.md", report("planner"), 100)
+        self.assertEqual(self.run_view()["roles"]["planner"]["state"], "done")
+
+
 class SnapshotTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()

@@ -99,6 +99,7 @@ A role is only visible through the files it writes, so the page shows which role
 
 | File | Role |
 |---|---|
+| `plan.md` in a run with no `brief.md`, when no Planner signed it | Orchestrator, doing the work itself |
 | `.plans/<stage>/<slug>/brief.md` | Orchestrator, and the iteration counter and limit (`Iteration counter: N`, `Iteration limit: M`; `0` and `5` when absent) |
 | `stories.md`, `architect.md`, `plan.md` | Product Owner, Architect, Planner |
 | `ux-designer.md`, `design-review.md` | UX Designer, Product Owner (its review of the design document) |
