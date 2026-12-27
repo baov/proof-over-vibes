@@ -31,7 +31,7 @@ Before any analysis, pin down exactly what is under review:
    git diff --stat $BASE..HEAD
    git log --oneline $BASE..HEAD
    ```
-3. Count the reviewed lines and announce them, with the files and the commits. The cap is the one the plan was written against: **aim 200, cap 400**. 400 is inside the cap; 401 is over it. Reviewed lines are the insertions plus the deletions a person has to read. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.
+3. Count the reviewed lines and announce them, with the files and the commits. The cap is the one the plan was written against: **aim 200, cap 400**. 400 is inside the cap; 401 is over it. Reviewed lines are the insertions plus the deletions a person has to read. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `.reviews/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.
 
    Sum the two counts on each row of `git diff --numstat -M "$BASE"..HEAD`. Drop a row when:
 
@@ -39,7 +39,7 @@ Before any analysis, pin down exactly what is under review:
    - It is a mechanical rename: both counts are `0` and the path contains `=>`. Lines edited in a renamed file count. A rewrite is not a rename.
    - It is generated, and you can point at the mark. The mark is a line of the project's instruction file that names that path, or a directory it lies under, as generated (a directory mark is that directory's path with a trailing `/`), or a line of the file that says it is generated and names the generator. Name the mark next to the count. With no mark, the lines count. Either path of a rename is enough to drop the row.
    - The counts are `-` (a binary). It has no lines to read.
-   - A path component is `.plans` or `.metrics`. Those folders ship in the merge request as the record of the run. Counting them would put a later review over the cap with nothing left to slice. Either path of a rename is enough to drop the row. A source file whose name merely contains `plans` still counts.
+   - A path component is `.plans`, `.metrics` or `.reviews`. Those folders are the record of the run, and ship in the merge request when the project commits them. Counting them would put a later review over the cap with nothing left to slice. Either path of a rename is enough to drop the row. A source file whose name merely contains `plans` still counts.
    - It is the decision log, `docs/business/decisions.md`: the record of the decisions of the run, which ships with it. Any other documentation counts.
 
    The same rows, and what they count as. The last column is a generated mark for that row only; empty means no mark:
@@ -56,6 +56,7 @@ Before any analysis, pin down exactly what is under review:
    9	0	src/gen/client.py	9
    40	0	.plans/done/add-export/plan.md	0
    18	0	.metrics/add-export.md	0
+   71	0	.reviews/add-export-2026-01-05.md	0
    12	0	examples/shop/.plans/done/cart/plan.md	0
    5	0	src/plans.py	5
    186	0	docs/business/decisions.md	0
@@ -259,3 +260,8 @@ Every finding cites the exact spot (`file:line`) and offers an actionable recomm
 - **NO-GO on the gauntlet**: offer to move straight on to the fix through `plan-driven-dev`, then **restart the review from phase 3** — the diff having changed, the previous review no longer holds.
 - **NO-GO on findings**: offer to move straight on to fixing the blocking and major findings through `plan-driven-dev`, with the report as input.
 - **GO**: recall the remaining major findings, if any, so that they get tracked (ticket, `.plans/FEEDBACK.md`, or backlog depending on the project's practices).
+- **Code changed after a GO**, a fix of one of its findings included: the verdict holds only for the commit it was given on. Before the merge, review the fix:
+  - Count the reviewed lines of the whole branch again (phase 0) and run the gauntlet on the new commit (phase 3). Then read only what changed, `git diff <reviewed head>..HEAD`, with the code that depends on it.
+  - Write a second report, `.reviews/<branch>-<YYYY-MM-DD>-2.md`, and keep the first. Its **Base** names the whole range, `<base>..<new head>`, and its **Scope** the commits read this time. It lists every finding still open, from both readings, and the verdict rule applies to that list.
+  - When only the record of the run changed (`.plans/`, `.metrics/`, `.reviews/`, `.gitignore`, `MERGE_REQUEST.md`, new entries of `docs/business/decisions.md`), the GO still holds.
+  - The user may merge without this second reading. The merge request then names the commits nobody reviewed.

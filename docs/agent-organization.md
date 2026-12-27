@@ -16,12 +16,12 @@ flowchart LR
   V -->|risky change| Rv[reviewer]
   V -->|otherwise| M[merge request]
   Rv -->|GO| M
-  Rv -->|NO-GO| P
+  Rv -->|NO-GO, or a fix after a GO| P
 ```
 
-1. **Plan and build** with `plan-driven-dev` and `behavior-driven-testing`, on a branch of its own. The open questions about the product and the approval of the plan come in one round, before the code. The merge-request cap is the plan's: aim 200, cap 400 reviewed lines. 400 is inside the cap; 401 is over it. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.
+1. **Plan and build** with `plan-driven-dev` and `behavior-driven-testing`, on a branch of its own. The open questions about the product and the approval of the plan come in one round, before the code. The merge-request cap is the plan's: aim 200, cap 400 reviewed lines. 400 is inside the cap; 401 is over it. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `.reviews/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.
 2. **Prove** each acceptance criterion with `acceptance-proof`, on the committed code. What could not be tried for real is written as not proven.
-3. **Fresh eyes.** `reviewer`, once, on a risky change: a sensitive zone (security, data and migration when the project declares none), or an effect that cannot be undone. A second review only after a `NO-GO`; after a second `NO-GO`, the human is asked. `diagnostician` on a bug whose first reproduction does not explain the cause.
+3. **Fresh eyes.** `reviewer`, on a risky change: a sensitive zone (security, data and migration when the project declares none), or an effect that cannot be undone. A second review when the code changed since the verdict: after a `GO`, it reads only the fix. There is no third one; after a second `NO-GO`, the human is asked. `diagnostician` on a bug whose first reproduction does not explain the cause.
 4. **Hand over** with the text of the merge request: what changed, what was proven, what was not, and the review.
 
 ## The roles
@@ -100,7 +100,7 @@ claude --agent orchestrator
 
 - No technical restriction of rights: a role could modify what its instruction forbids.
 - On a change judged not risky, nobody but the session that wrote it reviews the diff.
-- The corrections made after a `GO` with major findings are not reviewed again.
+- The second review, of a fix made after a `GO`, is a new rule: no run has tried it yet.
 - The roles you start yourself work from what you give them: a prompt, a ticket or a file. Their text was changed for that after the trials. Only the Reviewer has been run since: started alone on two small branches with a planted defect, it found the branch, numbered its report, found the defect and refused a stale proof. No run has tried the others yet, nor an Orchestrator starting the new Reviewer.
 - No run follows an open merge request unless you ask for the Shepherd.
 - The Orchestrator keeps no metrics and asks no cost question during a run.

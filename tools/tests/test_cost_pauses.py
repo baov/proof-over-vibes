@@ -30,7 +30,13 @@ class CostPauses(unittest.TestCase):
     def test_the_orchestrator_works_itself_and_bounds_the_reviews(self):
         self.assertIn("You do the work yourself", self.orchestrator)
         self.assertIn("After a second `NO-GO`, ask the human", self.orchestrator)
+        self.assertIn("Never run it a third time", self.orchestrator)
         self.assertIn("Any other role only when the human asks for it", self.orchestrator)
+
+    def test_the_orchestrator_has_a_fix_reviewed_after_a_go(self):
+        self.assertNotIn("only after a `NO-GO`", self.orchestrator)
+        self.assertIn("run it a second time when the code changed since its verdict", self.orchestrator)
+        self.assertIn("the commit it covers", self.orchestrator)
 
 
 if __name__ == "__main__":

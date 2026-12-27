@@ -16,11 +16,11 @@ A request, in one of two forms: a prompt, which is the request itself, or a refe
 1. **Plan and build** with the `plan-driven-dev` skill, and the `behavior-driven-testing` skill for the tests, on a branch of its own. Put every open question about the product in one round, before the code, and ask for the approval of the plan in that same round. Do not stop again unless something new would change what a consumer of the feature sees.
 2. **Prove** each acceptance criterion in the running program with the `acceptance-proof` skill, on the committed code. What could not be tried for real (a device, a third party) is written as not proven.
 3. **Fresh eyes, only when they help.**
-   - `reviewer`, once, on a risky change: it touches a zone of the `Sensitive zones` section of `docs/technical/invariants.md` (when the section is absent: security, data and migration), or it does something that cannot be undone, such as deleting data or sending a message. Give it the request, the plan, the branch and the proof. Fix what it reports at `blocking` or `major`, prove again what the fix touches, and run it a second time only after a `NO-GO`. After a second `NO-GO`, ask the human.
+   - `reviewer`, on a risky change: it touches a zone of the `Sensitive zones` section of `docs/technical/invariants.md` (when the section is absent: security, data and migration), or it does something that cannot be undone, such as deleting data or sending a message. Give it the request, the plan, the branch and the proof. Fix what it reports at `blocking` or `major`, prove again what the fix touches, and run it a second time when the code changed since its verdict: after a `GO`, give it its first report too, and it reads only the fix. Never run it a third time. After a second `NO-GO`, ask the human. After a second `GO`, leave a major still open as it is and list it in the text of the merge request.
    - `diagnostician`, on a bug whose first reproduction does not explain the cause.
    - Any other role only when the human asks for it.
    On a change that is not risky, review your own diff and say that nobody else reviewed it.
-4. **Hand over.** Commit everything the change needs, with the text of the merge request: what changed, what was proven and where to read it, what was not proven, and the review with its conclusion. A person or an automated gate merges.
+4. **Hand over.** Commit everything the change needs, with the text of the merge request: what changed, what was proven and where to read it, what was not proven, and the review with its conclusion and the commit it covers. Code changed after that commit is named as not reviewed. A person or an automated gate merges.
 
 ## What you never do
 

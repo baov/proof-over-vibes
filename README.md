@@ -10,6 +10,17 @@ Skills that chain together: documentation feeds the invariants, the invariants c
 
 Conformant to the [Agent Skills specification](https://agentskills.io/specification), so they load natively — with their description-based triggering — in Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, Amp, OpenCode and every other conformant client.
 
+## Is it worth it?
+
+**What the skills do better: hold a request over several sessions.** In [our trials](docs/end-to-end-trial.md), on a feature built in three parts, a five-line instruction without any skill needed the request again at each new part. The skills, as they are now, never did.
+
+- **Use them** for work spread over several sessions, or when you want a plan, proofs and a review with every change.
+- **Do without them** for a small change: [the five lines](docs/end-to-end-trial.md#the-five-lines) are enough.
+
+**What they do not bring: fewer bugs, or a lower cost.** The five lines delivered the same features and passed the same checks, [for less](docs/run-costs.md#compared-with-a-short-instruction).
+
+We only made a few trials, on small projects and with a single AI model. Your results may differ.
+
 ## Contents
 
 **Entry points** — triggered by a user request.
@@ -57,17 +68,6 @@ The skills work on their own, chained by you or by your agent as above. If you w
 The roles name no model and no reasoning effort: they inherit your session's. What a run does and its open risks: **[docs/agent-organization.md](docs/agent-organization.md)**.
 
 To watch the roles work, [`tools/office/`](tools/office) draws a run live on an isometric office floor: `python3 tools/office/serve.py`.
-
-## Is it worth it?
-
-**What the skills do better: hold a request over several sessions.** In [our trials](docs/end-to-end-trial.md), on a feature built in three parts, a five-line instruction without any skill needed the request again at each new part. The skills, as they are now, never did.
-
-- **Use them** for work spread over several sessions, or when you want a plan, proofs and a review with every change.
-- **Do without them** for a small change: [the five lines](docs/end-to-end-trial.md#the-five-lines) are enough.
-
-**What they do not bring: fewer bugs, or a lower cost.** The five lines delivered the same features and passed the same checks, [for less](docs/run-costs.md#compared-with-a-short-instruction).
-
-We only made a few trials, on small projects and with a single AI model. Your results may differ.
 
 ## Installation
 

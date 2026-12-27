@@ -80,6 +80,14 @@ class PremergeReviewDoctrineTest(unittest.TestCase):
         self.assertIn("data integrity", self.reviewer)
         self.assertIn("introduces or changes", self.reviewer)
 
+    def test_a_fix_made_after_a_go_is_reviewed(self):
+        after = self.skill.split("### After the verdict", 1)[1]
+        self.assertIn("**Code changed after a GO**", after)
+        self.assertIn("the verdict holds only for the commit it was given on", after)
+        self.assertIn("git diff <reviewed head>..HEAD", after)
+        self.assertIn("names the commits nobody reviewed", after)
+        self.assertIn("the code changed since your `GO`", self.reviewer)
+
     def test_changelog_records_the_change_under_unreleased(self):
         self.assertIn("Risk-based pre-merge review", self.unreleased)
         self.assertIn("irreversible", self.unreleased)

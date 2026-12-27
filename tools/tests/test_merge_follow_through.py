@@ -49,6 +49,14 @@ class MergeFollowThroughTest(unittest.TestCase):
         self.assertIn("git diff --name-only <head> HEAD", self.skill)
         self.assertIn("review-stale", self.skill)
 
+    def test_the_record_of_the_run_added_after_a_go_keeps_it(self):
+        # What the cap leaves out as the record of the run is committed after the
+        # review: the text of the merge request holds the verdict itself.
+        line = next(l for l in self.skill.splitlines() if "git diff --name-only <head> HEAD" in l)
+        for path in (".plans/", ".metrics/", ".reviews/", "docs/business/decisions.md", "MERGE_REQUEST.md"):
+            with self.subTest(path=path):
+                self.assertIn(f"`{path}`", line)
+
     def test_the_decision_log_added_after_a_go_keeps_it(self):
         self.assertIn("git diff --numstat <head> HEAD -- docs/business/decisions.md", self.skill)
         self.assertIn("removes no line", self.skill)
