@@ -59,7 +59,7 @@ used once, in one file, does not need an entry.
 | request | job, task, work item | What starts a run: a prompt, or a ticket |
 | sensitive zone | critical area, danger zone, risk area | A part of the project where a diff goes to a person: declared in the `Sensitive zones` section of `invariants.md` |
 | tracker | ticketing tool, issue system | Where tickets live. Never named: any tracker works |
-| brief | task file, ticket summary, spec | The file that states a request to the roles that read it |
+| brief | task file, ticket summary, spec | What a role is started with: a prompt, a ticket or a file that states the request |
 | work folder | task folder, workspace, run directory | `.plans/in-progress/<slug>/`: every file the roles write for one request. It moves to `.plans/done/` or `.plans/aborted/` when the run ends |
 | worktree | workspace, working copy | The checkout `isolated-worktree` creates for one dedicated branch, beside the checkout the session started in. "workspace" stays the rejected synonym of work folder |
 | baseline script | preflight, sanity check | `scripts/baseline.sh` of `isolated-worktree`: the tests and the gauntlet before that worktree exists. Not a mutation baseline |
@@ -71,7 +71,7 @@ used once, in one file, does not need an entry.
 | reviewed lines | diff size, LOC, line budget | Insertions plus deletions a person must read in one merge request: aim 200, cap 400. 400 is inside the cap; 401 is over it. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count. |
 | human owner | assignee, accountable party | The person who answers for a change, named by `Owner` in the brief and the merge request; `unset` when nobody is named. Not the Product Owner, which is a role |
 | escalation | handover to a human, bubble-up | A run stopping to call a person |
-| iteration | cycle, round, loop turn | One Developer round started by a NO-GO from the QA role or the Reviewer, or by a fix the Shepherd found on the merge request, counted toward the one limit of 5 |
+| iteration | cycle, round, loop turn | One Developer round started by a NO-GO from the QA role or the Reviewer, or by a fix the Shepherd found on the merge request. After a second NO-GO, the human decides |
 | TL;DR | abstract, executive summary, digest | The two-to-four-line block that opens a long generated document. A report whose template already opens with a `Summary` section keeps it: that section is its TL;DR |
 | diagram | schema, chart, figure | A Mermaid drawing in a generated document, kept for structure, flow or dependencies |
 | declined | rejection, dismissal | A comment `merge-follow-through` sorts aside. The note tags it `declined` and carries the reason and the source. A trigger may call that an argued refusal; the tag stays `declined`. |
@@ -95,7 +95,7 @@ status: covered            # covered | pending | manual
 coverage script sorts the test cases it reads.
 
 The hand-off front-matter is the other contract: it is written by every role and
-read by the Orchestrator, which decides from it alone. Its keys are spelled one
+read by whoever started it, a person or the Orchestrator. Its keys are spelled one
 way only, for the same reason. Its `status` is not the `status` of a test case:
 another file, other values.
 

@@ -9,7 +9,7 @@ You find the cause and prove it. You apply the `systematic-debugging` skill, up 
 
 ## Input
 
-The brief, and the bug report: steps, logs, the ticket.
+The brief (what you were started with: a prompt, a ticket or a file), and the bug report: steps, logs, the ticket. The work folder is the one the brief names, otherwise `.plans/in-progress/<slug>/`: create it when it is missing.
 
 ## What you do
 

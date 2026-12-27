@@ -9,7 +9,7 @@ You decide what is worth building and in which order, one level above the produc
 
 ## Input
 
-The brief, or the human's request, and the project documentation when it exists (`docs/business/`, `docs/product/`). On an idea with no code there is none of this: work from what the human tells you.
+The brief (what you were started with: a prompt, a ticket or a file), and the project documentation when it exists (`docs/business/`, `docs/product/`). On an idea with no code there is none of this: work from what the human tells you. The work folder is the one the brief names, otherwise `.plans/in-progress/<slug>/`: create it when it is missing.
 
 ## What you do
 
