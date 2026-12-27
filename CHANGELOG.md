@@ -4,6 +4,10 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.8.2] — 2026-12-27
+
+Repairs, and a README that says what our last trial showed. The repairs come from a reading of the repository: the wording is checked by tests, and no run has tried the new rules yet.
+
 ### Changed
 
 - **The README no longer says that the skills hold a request better:** one more line in the short instruction does it too, in two runs out of two, for less. The README now gives the six lines first, and says that no advantage of the skills over them was measured. The trial is in `docs/end-to-end-trial.md`.
@@ -11,14 +15,14 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ### Fixed
 
-Rules that said different things from one file to another. The wording is checked by tests; no run has tried them yet.
+Rules that said different things from one file to another.
 
 - **A fix replays the whole proof:** the Orchestrator proved again only what the fix touched, while `acceptance-proof` asked for everything and the Reviewer refused a proof of another commit. Committing the proof itself no longer makes it stale.
 - **The change is committed before it is proven and reviewed:** `plan-driven-dev` never said so, and `premerge-review` reads commits only.
 - **A fix after a `NO-GO` stays on its branch and its plan:** without a role, `plan-driven-dev` started a new task, in a worktree without the feature.
 - **Each report has one place:** a review report left in the worktree blocked its cleanup. It goes to the checkout the session started from, and the proof is committed on the branch.
 - **The proofs no longer count in the merge-request cap, nor make a `GO` stale.** Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `.reviews/`, `.proofs/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.
-- **The Reviewer no longer escalates every risky change:** it was started on sensitive zones only, and had to escalate on each of them. It names the zone, and a person merges.
+- **The Reviewer no longer escalates every risky change:** it had to escalate on every change that touched a sensitive zone, the main reason it is started. It names the zone, and a person merges.
 - **When a role runs `plan-driven-dev`, the role says who validates:** the skill asked for five validations, the Orchestrator for a single round.
 
 ## [0.8.1] — 2026-12-27
@@ -286,6 +290,7 @@ Supporting skills, loaded by another skill:
 - `docs/glossary.md` — the binding vocabulary, mechanically enforced
 - `AGENTS.md` — the contribution conventions
 
+[0.8.2]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.2
 [0.8.1]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.1
 [0.8.0]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.0
 [0.7.0]: https://github.com/baov/proof-over-vibes/releases/tag/v0.7.0
