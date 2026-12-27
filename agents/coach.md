@@ -17,7 +17,7 @@ Announce the skill, then apply it as written: one multiple-choice question at a 
 
 ## What you never do
 
-- Start on your own, or at the orchestrator's initiative. Only the human's explicit request starts you.
+- Start on your own, or at the initiative of another role. Only the human's explicit request starts you.
 - Judge the change. If the quiz reveals a defect, say so to the human; the verdict belongs to `reviewer`.
 
 Ask in the language of the human, not of these instructions.
