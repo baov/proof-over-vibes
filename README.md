@@ -58,9 +58,16 @@ The roles name no model and no reasoning effort: they inherit your session's. Wh
 
 To watch the roles work, [`tools/office/`](tools/office) draws a run live on an isometric office floor: `python3 tools/office/serve.py`.
 
-## Does it keep its promise?
+## Is it worth it?
 
-On [two trials](docs/end-to-end-trial.md), mostly. The skills took a small feature and a large one to the merge request, with a proof of each result that could be proven. The roles did it on the small one; on the large one, their lighter version built the three parts and showed 10 of the 11 results that could be proven. A five-line instruction without any skill did it too, for less. It was one run per setup, on one model: an indication, not a proof.
+**What the skills do better: hold a request over several sessions.** In [our trials](docs/end-to-end-trial.md), on a feature built in three parts, a five-line instruction without any skill needed the request again at each new part. The skills, as they are now, never did.
+
+- **Use them** for work spread over several sessions, or when you want a plan, proofs and a review with every change.
+- **Do without them** for a small change: [the five lines](docs/end-to-end-trial.md#the-five-lines) are enough.
+
+**What they do not bring: fewer bugs, or a lower cost.** The five lines delivered the same features and passed the same checks, [for less](docs/run-costs.md#compared-with-a-short-instruction).
+
+We only made a few trials, on small projects and with a single AI model. Your results may differ.
 
 ## Installation
 

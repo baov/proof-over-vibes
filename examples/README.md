@@ -1,5 +1,7 @@
 # Examples
 
+These four runs show what the skills and the roles write along the way: decisions, plans, test cases, reviews. They used the former, longer chain of roles; today the Orchestrator does the work itself ([agent organization](../docs/agent-organization.md)). None was compared with a run without the repository: for that, see [the end-to-end trials](../docs/end-to-end-trial.md).
+
 - [`professional-network/`](professional-network) — TypeScript, from a one-sentence idea to a tested module, two edge-case requests and a planted regression.
 - [`medical-appointments/`](medical-appointments) — Java, from a one-sentence idea to a tested module, with a human answering the product bets and a concurrency edge case.
 - [`meal-delivery-cart/`](meal-delivery-cart) — Kotlin, a money-heavy domain: exact rounding, amounts at the limits of the range and a pure function, with a human answering the money rules.

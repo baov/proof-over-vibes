@@ -66,9 +66,16 @@ The first two parts of the large feature of the same page, once per setup, on th
 
 The third part cost $0.84 with the instruction and $1.51 with the skills. The roles did not run it.
 
+The whole large feature, all its runs, with the skills [as corrected since](end-to-end-trial.md#the-large-feature-again-with-the-corrected-skills):
+
+| Setup | Cost of each run | Tokens |
+|---|---|---|
+| Five-line instruction, no skill | $2.27, $2.74 | 2.9M, 3.7M |
+| Corrected skills | $3.24, $3.16, $3.11 | 6.5M, 5.8M, 5.8M |
+
 ## Limits
 
-- One or two runs per request and setup: too few to compare them firmly.
+- One to three runs per request and setup: too few to compare them firmly.
 - The first story of a feature also pays for the story cut, the architecture and the example map; later stories should cost less, which is not measured.
 - On the small story, every finished run ended on a `GO` from QA and from the Reviewer, but the `lean` runs added fewer tests (5, against 9 on the default install) and recorded no decision. Equal quality is not established.
 - On the first story of a feature, the two `lean, stronger judges` runs also came after a fix that stopped QA and the Reviewer from running again on unchanged code, and decisions were delegated earlier: the saving is not due to the models alone. The three runs did not build exactly the same story.
