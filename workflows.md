@@ -2,7 +2,7 @@
 
 Two families of skills, and one rule: artifacts circulate, and skills are never called into a vacuum.
 
-Everything below is the chain run by hand. To run it with a team of agents — a Planner, a Developer, QA, a Reviewer, and the roles around them — see [docs/agent-organization.md](docs/agent-organization.md).
+Everything below is the chain run by hand. To start it from one request, with an Orchestrator that does the work itself and calls a Reviewer on a risky change, see [docs/agent-organization.md](docs/agent-organization.md).
 
 ## Two families
 

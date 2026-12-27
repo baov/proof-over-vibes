@@ -20,7 +20,7 @@ A small TypeScript module, `connections` (a member asks another to connect; the 
 | Each review | the Reviewer's report: verdict, findings with their severity, the checks behind them | [`reviews/`](reviews) |
 | A bug | a diagnosis with a replayable proof, then a fix | [`.plans/done/bug-unrelated-members-connected`](.plans/done/bug-unrelated-members-connected) |
 
-## What you would not have without the repository
+## What stands out in this run
 
 - **Rules nobody invented.** Every behavior a caller sees (who may accept, what a second request does, which reason wins when two rules apply) traces to a PRD line or a numbered decision. The Planners and the Developers stopped and asked, round after round, instead of choosing; see [`RUN-NOTES.md`](RUN-NOTES.md).
 - **Tests that are checked.** The mutation score (100% before the planted bug) says the tests catch changes; the bridge says every test belongs to a business case.

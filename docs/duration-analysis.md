@@ -1,5 +1,7 @@
 # Duration analysis of the three worked examples
 
+**In short.** This page measures the former, longer chain of roles, on the first three examples. Most of the time went to reviews and builds, and the deepest reviews came from what the Orchestrator asked for. Replayed on one story with the corrected roles, the time was cut in half, in a single attempt. Since then, the Orchestrator does the work itself: see [agent-organization.md](agent-organization.md) for the current organization and [run-costs.md](run-costs.md) for its cost.
+
 Measured on 2026-10-27 from the session logs: 64 sub-agents, 123 passes (a pass is an agent's first launch, or a resume by message), and the main session. The time counted runs from the first to the last agent of each example; the setup and the final README are outside the window. The analysis scripts lived in the session's temporary folder and are not in the repository, so the figures can be checked against the three examples' `.plans/done/` and `.metrics/` folders but not regenerated.
 
 ## Machine time per example (minutes)

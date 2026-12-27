@@ -21,7 +21,7 @@ Only the first verb (book) is built; cancelling and availability stay in the bac
 | Each change | its plan, its notes, its metrics | [`.plans/done/`](.plans/done), [`.metrics/`](.metrics) |
 | Each review | the Reviewer's report: verdict, findings with their severity, the checks behind them | [`reviews/`](reviews) |
 
-## What you would not have without the repository
+## What stands out in this run
 
 - **A person called where it matters.** About 20 questions reached the human (positioning, country, the shape of the first slice, the architectural style, a PIT download, what a valid slot is, what the loser of a race sees). Cheap technical ones were answered by the Orchestrator and logged as delegated.
 - **Rules nobody invented.** The overlap rule in the PRD contradicted itself for a zero-length slot; the Planner caught it and asked rather than picking one reading.

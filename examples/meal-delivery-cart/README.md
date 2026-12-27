@@ -21,7 +21,7 @@ Only the pricing is built; adding dishes, order handoff, tax and tip stay in the
 | Each change | its plan, its notes, its metrics | [`.plans/done/`](.plans/done), [`.metrics/`](.metrics) |
 | Each review | the Reviewer's report: verdict, findings with their severity, the checks behind them | [`reviews/`](reviews) |
 
-## What you would not have without the repository
+## What stands out in this run
 
 - **Money rules traced to a decision.** Every amount a caller sees (what is rounded, when, in which direction, which refusal wins) cites a PRD line or one of 46 decisions; where nobody had decided, an agent asked.
 - **Reviews that check numbers, not style.** The Reviewers compared rounding against an independent `BigInteger` reference over millions of cases, and redid the Developer's manual mutations of the exact arithmetic that PIT cannot see.
