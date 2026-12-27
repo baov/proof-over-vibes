@@ -66,7 +66,7 @@ code-assimilation-quiz   (optional, on explicit request)
 
 **The point that matters**: step 6 of `plan-driven-dev` replays exactly the gauntlet of phase 3 of `premerge-review`. A review stopped by a mechanical check means step 6 was rushed. `merge-follow-through` comes after the verdict: it opens only on a GO given on the current commit, and the checks it reads are the platform's.
 
-Step 3 slices a plan whose reviewed lines exceed the cap into sequential merge requests, each independently verifiable. The size is aim 200, cap 400. 400 is inside the cap; 401 is over it. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count. Phase 0 of `premerge-review` measures the same count and stops on a diff over the cap. A review stopped by the cap means the plan was not sliced.
+Step 3 slices a plan whose reviewed lines exceed the cap into sequential merge requests, each independently verifiable. The size is aim 200, cap 400. 400 is inside the cap; 401 is over it. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `.reviews/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count. Phase 0 of `premerge-review` measures the same count and stops on a diff over the cap. A review stopped by the cap means the plan was not sliced.
 
 ---
 
@@ -176,6 +176,7 @@ This table is what makes the whole coherent: every file one skill produces is re
 | `codebase-harness` before `codebase-cartographer` | It works, but the agent will have to ask every architecture question by hand. |
 | Fixing during `systematic-debugging` | The skill stops at the proven cause, by construction. |
 | Opening a merge request during `merge-follow-through` with no GO on file | The verdict is read from the review report. A promise is not a GO. |
+| Fixing a finding after a GO, then merging on that GO | The verdict holds for the commit it was given on. `premerge-review` reads the fix alone, then gives a new verdict. |
 | Fixing, merging or resolving a conflict during `merge-follow-through` | The skill sorts and replies. A fix goes through `plan-driven-dev`, in a visible commit. The merge gate merges. |
 | `code-assimilation-quiz` triggering on its own | Forbidden: explicit request only. |
 | Mutation testing inside the TDD loop | Too slow. Its place is the gauntlet and CI. |

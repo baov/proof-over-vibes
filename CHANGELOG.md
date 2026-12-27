@@ -4,6 +4,20 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.8.1] — 2026-12-27
+
+Repairs only. Two rules went wrong in our own trial runs, and a third was found while correcting them. The wording is checked by tests; no run has tried the new rules yet.
+
+### Fixed
+
+- **A fix made after a `GO` is reviewed (`premerge-review`, Orchestrator, Reviewer):** a `GO` can leave up to two major findings open. The Orchestrator fixed them and handed over without a second review, and a merge request could show a `GO` given on older code: it happened in a run of the roles and in a run of the skills alone. The verdict now holds only for the commit it was given on. A second review reads only the fix, and there is no third one in a run of the roles. Without it, the merge request names the commits nobody reviewed.
+- **The review reports no longer count in the merge-request cap:** in a trial run, a change of 395 lines reached 466 with its own reports, and was split into two merge requests. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `.reviews/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.
+- **The text of the merge request no longer makes a `GO` stale (`merge-follow-through`):** `MERGE_REQUEST.md` holds the verdict, so it is committed after the review. It is now part of the record of the run, like the plan.
+
+### Changed
+
+- **The README says first whether the skills are worth it:** the section comes before the list of skills.
+
 ## [0.8.0] — 2026-12-27
 
 The Orchestrator does the work itself and starts another role only where a fresh pair of eyes is worth it. On one small feature, a run cost $0.54 and $0.57 against $2.31 with the former chain of roles. The README says when the skills are worth it, and when a short instruction is enough. The `session-start` skill is removed. The roles stay experimental: of those rewritten here, only the Reviewer has been run since, alone, on two small branches.
@@ -255,6 +269,7 @@ Supporting skills, loaded by another skill:
 - `docs/glossary.md` — the binding vocabulary, mechanically enforced
 - `AGENTS.md` — the contribution conventions
 
+[0.8.1]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.1
 [0.8.0]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.0
 [0.7.0]: https://github.com/baov/proof-over-vibes/releases/tag/v0.7.0
 [0.6.1]: https://github.com/baov/proof-over-vibes/releases/tag/v0.6.1
