@@ -4,6 +4,10 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-27
+
+The Orchestrator does the work itself and starts another role only where a fresh pair of eyes is worth it. On one small feature, a run cost $0.54 and $0.57 against $2.31 with the former chain of roles. The README says when the skills are worth it, and when a short instruction is enough. The `session-start` skill is removed. The roles stay experimental: of those rewritten here, only the Reviewer has been run since, alone, on two small branches.
+
 ### Merge-request cap
 
 - **The text of the merge request no longer counts:** on a trial run it put a change over the cap and stopped it for a human decision. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.
@@ -31,7 +35,7 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 - **A result outside the app is not called proven (`acceptance-proof`):** the report and the merge request name it as not proven, when only the message the app sent was observed. In one trial run out of two, a payment by the bank passed for proven.
 - **No dead link to the review report:** the merge request could point to a report in `.reviews/`, which git ignores. `merge-follow-through` now writes the verdict, the reviewed commits and the findings count in the description, and gives a path only to a committed file.
-- **The Failure Analyst reads QA's reports:** a `NO-GO` from QA counts toward the iteration limit, but the role's input named the review reports only, so it could miss why the loop failed.
+- **The Failure Analyst reads QA's reports:** the role's input named the review reports only, so it could miss why a change kept coming back.
 - **Contradictions between the documents:** the README and `workflows.md` name the file `systematic-debugging` writes (`.debug/`) and list `ux-redesign` among the skills that load `clarify-with-choices`; the artifact table of `workflows.md` covers `docs/product/`, the design document and `.debug/`; stale section references, model names in `plan-driven-dev` and words the glossary rejects are gone. The open points of `docs/agent-organization.md` say what the real runs showed.
 
 ## [0.7.0] — 2026-12-24
@@ -251,6 +255,7 @@ Supporting skills, loaded by another skill:
 - `docs/glossary.md` — the binding vocabulary, mechanically enforced
 - `AGENTS.md` — the contribution conventions
 
+[0.8.0]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.0
 [0.7.0]: https://github.com/baov/proof-over-vibes/releases/tag/v0.7.0
 [0.6.1]: https://github.com/baov/proof-over-vibes/releases/tag/v0.6.1
 [0.6.0]: https://github.com/baov/proof-over-vibes/releases/tag/v0.6.0
