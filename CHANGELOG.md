@@ -4,9 +4,13 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.8.3] — 2026-12-27
+
+A test-case check that no longer passes when there is nothing to check, and a review report that says who reviewed. Both come from a field test on a small project. The tests cover the fix and the wording of the new line; no run has tried the line yet.
+
 ### Added
 
-- **A review report says who reviewed:** its header reads whether the session that wrote the code reviewed it, or a separate one. The verdict rule does not change. No run has tried it yet.
+- **A review report says who reviewed:** its header reads whether the session that wrote the code reviewed it, or a separate one. The verdict rule does not change.
 
 ### Fixed
 
@@ -298,6 +302,7 @@ Supporting skills, loaded by another skill:
 - `docs/glossary.md` — the binding vocabulary, mechanically enforced
 - `AGENTS.md` — the contribution conventions
 
+[0.8.3]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.3
 [0.8.2]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.2
 [0.8.1]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.1
 [0.8.0]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.0
