@@ -4,6 +4,10 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Changed
+
+- **The README no longer says that the skills hold a request better:** one more line in the short instruction does it too, in two runs out of two, for less. The README now gives the six lines first, and says that no advantage of the skills over them was measured. The trial is in `docs/end-to-end-trial.md`.
+
 ## [0.8.1] — 2026-12-27
 
 Repairs only. Two rules went wrong in our own trial runs, and a third was found while correcting them. The wording is checked by tests; no run has tried the new rules yet.

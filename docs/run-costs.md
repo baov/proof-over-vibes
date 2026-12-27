@@ -74,6 +74,7 @@ The whole large feature, all its runs, with the skills [as corrected since](end-
 | Setup | Cost of each run | Tokens |
 |---|---|---|
 | Five-line instruction, no skill | $2.27, $2.74 | 2.9M, 3.7M |
+| [Six-line instruction](end-to-end-trial.md#a-sixth-line), no skill | $2.12, $2.45 | 2.1M, 3.2M |
 | Corrected skills | $3.24, $3.16, $3.11 | 6.5M, 5.8M, 5.8M |
 
 ## Limits
