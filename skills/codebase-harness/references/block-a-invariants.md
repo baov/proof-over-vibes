@@ -92,7 +92,14 @@ This file is documentation of the target project: it is written in that project'
 - runs them all even after a failure, and prints their output as it is
 - exits `1` if any script exits with a code other than `0` or `2`, else `2` if any exits `2`, else `0`
 
-**d) A feedback loop into the ADRs concerned**: if the rule comes from an ADR, the agent offers to add an "Associated executable invariants: INV-NNN" field to that ADR. Always through a multiple-choice question before any change.
+**d) One negative test through the entry point**, in the project's test suite: it proves that a violation reaches the exit code of `run_all.sh`. A test that calls a `check_*` script directly leaves the wiring between the two untested. One test for the harness, not one per invariant. The test:
+- builds a temporary tree on which `bash tools/harness/run_all.sh --root <tree>` exits `0`: the smallest one the checks accept, with an empty test-cases folder when the bridge of block B is installed
+- plants one violation in it and runs the same command again
+- asserts that the exit code is now `1` or `2`, so moving the invariant from `warn` to `error` keeps the test valid, and that the output holds the `[INV-NNN]` line of the planted violation
+
+Both assertions are needed: the exit code alone can come from another check, and the line alone does not prove that the failure reaches the caller. Show the test and ask through a multiple-choice question before writing it. With no test suite, or if the answer is no, make the same two runs once by hand, report their result, and say that nothing keeps the wiring tested.
+
+**e) A feedback loop into the ADRs concerned**: if the rule comes from an ADR, the agent offers to add an "Associated executable invariants: INV-NNN" field to that ADR. Always through a multiple-choice question before any change.
 
 ## 3.4 — Integration proposal
 
