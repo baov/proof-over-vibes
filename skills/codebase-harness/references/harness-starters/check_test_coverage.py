@@ -9,7 +9,7 @@ Harness contract (see references/templates.md section 6):
   --root <path>      project root (default: current directory)
   output             path:line: [INV-NNN] message -- remediation
   code 0             everything is consistent
-  code 1             at least one covered_broken (severity error)
+  code 1             covered_broken, malformed or no test-cases folder (severity error)
   code 2             warns only (pending, orphans)
 
 No external dependency: the front-matter is parsed by hand so that the script
@@ -139,6 +139,7 @@ class Report:
     malformed: list[tuple[str, int, str]] = field(default_factory=list)
     orphans: list[str] = field(default_factory=list)
     unsourced: list[str] = field(default_factory=list)  # information only: never changes the exit code
+    missing_folder: bool = False  # nothing was checked: an error, not a warning
 
 
 def check(root: Path) -> Report:
@@ -151,6 +152,7 @@ def check(root: Path) -> Report:
             f"-- run `codebase-cartographer`, or turn block B off",
             file=sys.stderr,
         )
+        report.missing_folder = True
         return report
 
     referenced_files: set[str] = set()
@@ -268,7 +270,7 @@ def emit(report: Report) -> int:
             file=sys.stderr,
         )
 
-    if report.covered_broken or report.malformed:
+    if report.missing_folder or report.covered_broken or report.malformed:
         return 1
     if report.pending or report.orphans:
         return 2
@@ -285,7 +287,7 @@ This script checks that the reference points at a file and a test that really
 exist, and reports the test files no test-case mentions.
 
 Severities:
-  error  covered_broken (broken reference), malformed front-matter
+  error  covered_broken (broken reference), malformed front-matter, no test-cases folder
   warn   pending (scenario not automated), orphan test
   info   test-cases that name no source (a `source` key, a `## Source` section or a
          `Source:` line): counted, never an error and never a warning
