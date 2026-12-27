@@ -101,7 +101,7 @@ claude --agent orchestrator
 - No technical restriction of rights: a role could modify what its instruction forbids.
 - On a change judged not risky, nobody but the session that wrote it reviews the diff.
 - The corrections made after a `GO` with major findings are not reviewed again.
-- The roles you start yourself work from what you give them: a prompt, a ticket or a file. Their text was changed for that after the trials, and no run has tried it yet.
+- The roles you start yourself work from what you give them: a prompt, a ticket or a file. Their text was changed for that after the trials. Only the Reviewer has been run since: started alone on two small branches with a planted defect, it found the branch, numbered its report, found the defect and refused a stale proof. No run has tried the others yet, nor an Orchestrator starting the new Reviewer.
 - No run follows an open merge request unless you ask for the Shepherd.
 - The Orchestrator keeps no metrics and asks no cost question during a run.
 - Measured on two small projects, one model, one or two runs each: see [end-to-end-trial.md](end-to-end-trial.md).

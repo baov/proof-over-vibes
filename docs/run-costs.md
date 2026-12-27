@@ -12,6 +12,7 @@ Costs measured on our own runs, on small sandbox projects. They depend on the re
 - large feature, part B of three, `lean`: 1 finished, median $7.91, from $7.91 to $7.91
 - large feature, part B of three, `lean, lighter Orchestrator`: 1 finished, median $1.60, from $1.60 to $1.60
 - large feature, part C of three, `lean, lighter Orchestrator`: 1 finished, median $1.32, from $1.32 to $1.32
+- review of a small branch, proof up to date, `lean, Reviewer alone`: 1 finished, median $0.18, from $0.18 to $0.18
 - small feature, return uncollected parcels, `lean`: 1 finished, median $2.80, from $2.80 to $2.80
 - small feature, return uncollected parcels, `lean, lighter Orchestrator, medium effort`: 2 finished, median $0.55, from $0.54 to $0.57
 - small feature, return uncollected parcels, `lean, medium effort`: 1 finished, median $2.31, from $2.31 to $2.31
@@ -44,6 +45,8 @@ Costs measured on our own runs, on small sandbox projects. They depend on the re
 | 2026-12-26 | large feature, part A of three | lean, lighter Orchestrator | finished | $1.15 | 1.3M | claude-sonnet-5-6 |
 | 2026-12-26 | large feature, part B of three | lean, lighter Orchestrator | finished | $1.60 | 3.1M | claude-sonnet-5-6 |
 | 2026-12-26 | large feature, part C of three | lean, lighter Orchestrator | finished | $1.32 | 2.4M | claude-sonnet-5-6 |
+| 2026-12-27 | review of a small branch, proof up to date | lean, Reviewer alone | finished | $0.18 | 0.1M | claude-sonnet-5-6 |
+| 2026-12-27 | review of a small branch, stale proof | lean, Reviewer alone | stopped | $0.16 | 0.1M | claude-sonnet-5-6 |
 <!-- rows: add one with tools/record-run-cost.py -->
 
 ## Compared with a short instruction
