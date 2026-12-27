@@ -25,12 +25,12 @@ If a merge request for this branch is already open, this pass follows it. Say in
 
 If none is open, read the review report before you open anything:
 
-1. Look in `.reviews/` for the files named exactly `<branch>-<YYYY-MM-DD>.md` or `<branch>-<YYYY-MM-DD>-<n>.md`, `<n>` an iteration counter, with each `/` of the branch written `-`. A longer name is another branch's report: `foo-bar-2026-01-05.md` is not a report on `foo`. `<branch>-<YYYY-MM-DD>-proof.md` is a verdict on a diagnosis, never on the diff. A path the user names wins, and it still has to carry a `GO`.
+1. Look in `.reviews/`, in the checkout the session started from when the branch has its own worktree, for the files named exactly `<branch>-<YYYY-MM-DD>.md` or `<branch>-<YYYY-MM-DD>-<n>.md`, `<n>` an iteration counter, with each `/` of the branch written `-`. A longer name is another branch's report: `foo-bar-2026-01-05.md` is not a report on `foo`. `<branch>-<YYYY-MM-DD>-proof.md` is a verdict on a diagnosis, never on the diff. A path the user names wins, and it still has to carry a `GO`.
 2. Take the latest: the highest iteration counter in the name, then the latest date in the name, then the newest file.
 3. A `GO` is a front-matter line `verdict: GO`, or a line `**Verdict: GO**` as `premerge-review` writes it. `NO-GO`, a missing verdict, or no report at all is not a `GO`.
 4. The `GO` holds for the commit it was given on: the second commit of the `<base>..<head>` range in the report's header, whatever language the labels are in. Check both, and quote what git answers:
    - `git merge-base --is-ancestor <head> HEAD` succeeds. It fails after a rebase.
-   - `git diff --name-only <head> HEAD` lists nothing outside `.plans/`, `.metrics/`, `.reviews/`, `.gitignore`, `MERGE_REQUEST.md` and `docs/business/decisions.md`: the record of the run, committed after a `GO`.
+   - `git diff --name-only <head> HEAD` lists nothing outside `.plans/`, `.metrics/`, `.reviews/`, `.proofs/`, `.gitignore`, `MERGE_REQUEST.md` and `docs/business/decisions.md`: the record of the run, committed after a `GO`.
    - When it lists `docs/business/decisions.md`, `git diff --numstat <head> HEAD -- docs/business/decisions.md` removes no line (its second number is `0`): a decision log only grows. A rewritten entry was never reviewed.
 
 A `GO` that fails one of these checks, or a report that names no commit, is stale: the commits added since were never reviewed. Stop, list the files that changed, and point at `premerge-review`. A person who wants to open anyway says so, and the description then says which commits were not reviewed.
@@ -49,7 +49,7 @@ Push the change's branch when it is ahead of its remote. The commits you push ar
 
 When no merge request is open, open one against the base branch. Its description says what the change does, links the request (the ticket, or the prompt quoted), and names the plan, the qa report and the review. Name each of those that exists, and say when the plan or the qa report is absent. A draft only when the brief, or the user, asks for one.
 
-A reader of the merge request sees only what is committed. Link to a file, or give its path, only when `git cat-file -e HEAD:<path>` finds it on the branch. The review report is usually git-ignored: write its verdict, the `<base>..<head>` it was given on and how many findings of each severity it holds, and give no path to it. The same goes for any plan or proof that is not committed: say in words what it holds.
+A reader of the merge request sees only what is committed. Link to a file, or give its path, only when `git cat-file -e HEAD:<path>` finds it on the branch. The review report usually stays out of the branch: write its verdict, the `<base>..<head>` it was given on and how many findings of each severity it holds, and give no path to it. The same goes for any plan or proof that is not committed: say in words what it holds.
 
 When the merge request is already open and this pass changes what the description should say (a decision superseded, a behavior added, another report), rewrite the description so it describes the change as it now stands.
 

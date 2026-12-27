@@ -53,7 +53,7 @@ class MergeFollowThroughTest(unittest.TestCase):
         # What the cap leaves out as the record of the run is committed after the
         # review: the text of the merge request holds the verdict itself.
         line = next(l for l in self.skill.splitlines() if "git diff --name-only <head> HEAD" in l)
-        for path in (".plans/", ".metrics/", ".reviews/", "docs/business/decisions.md", "MERGE_REQUEST.md"):
+        for path in (".plans/", ".metrics/", ".reviews/", ".proofs/", "docs/business/decisions.md", "MERGE_REQUEST.md"):
             with self.subTest(path=path):
                 self.assertIn(f"`{path}`", line)
 

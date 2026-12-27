@@ -20,7 +20,7 @@ SKILLS = (
 SENTENCES = (
     "aim 200, cap 400",
     "400 is inside the cap; 401 is over it.",
-    "Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `.reviews/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.",
+    "Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `.reviews/`, `.proofs/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.",
 )
 SENTENCE_FILES = (
     *SKILLS,
@@ -79,8 +79,8 @@ def reviewed_lines(numstat, generated=()):
 
     ``generated`` holds exact paths and directory marks (a path ending in ``/``).
     A lockfile the skills name, a pure rename, a marked generated path, a
-    binary row (``-``), a path under ``.plans/``, ``.metrics/`` or ``.reviews/``, the
-    decision log and the merge-request text contribute nothing. Any other basename, including a lockfile the text
+    binary row (``-``), a path under ``.plans/``, ``.metrics/``, ``.reviews/`` or
+    ``.proofs/``, the decision log and the merge-request text contribute nothing. Any other basename, including a lockfile the text
     calls "the same kind under another name", counts: that drop is a
     judgment, and the named list is the part a machine can apply.
     """
@@ -107,9 +107,9 @@ def reviewed_lines(numstat, generated=()):
 
 
 def _record(path):
-    """The run record: ``.plans``, ``.metrics``, ``.reviews``, the decision log or the merge-request text."""
+    """The run record: ``.plans``, ``.metrics``, ``.reviews``, ``.proofs``, the decision log or the merge-request text."""
     parts = path.split("/")
-    return (any(folder in parts for folder in (".plans", ".metrics", ".reviews"))
+    return (any(folder in parts for folder in (".plans", ".metrics", ".reviews", ".proofs"))
             or parts[-3:] == ["docs", "business", "decisions.md"]
             or parts[-1] == "MERGE_REQUEST.md")
 
@@ -201,6 +201,13 @@ class MergeRequestCapTest(unittest.TestCase):
         for path in SKILLS:
             rows = _fences((ROOT / path).read_text())[0]
             self.assertTrue(any("\t.reviews/" in row and row.endswith("\t0") for row in rows), path)
+
+    def test_the_proofs_do_not_count(self):
+        self.assertEqual(reviewed_lines("90\t0\t.proofs/add-export-2026-01-05/REPORT.md\n395\t0\tsrc/app.py"), 395)
+        self.assertEqual(reviewed_lines("5\t0\tsrc/proofs.py"), 5)
+        for path in SKILLS:
+            rows = _fences((ROOT / path).read_text())[0]
+            self.assertTrue(any("\t.proofs/" in row and row.endswith("\t0") for row in rows), path)
 
     def test_the_decision_log_does_not_count(self):
         # A real run: 245 lines of code, and a log of 186 that put it over the cap.

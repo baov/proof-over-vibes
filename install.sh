@@ -466,7 +466,8 @@ if [ "$LEAN" = "yes" ]; then
 fi
 
 echo
-echo "The skills may not start on their own. Add this line to the project's AGENTS.md:"
+echo "The skills may not start on their own: name the one you want. To send every feature and bug fix"
+echo "through them instead, add this line to the project's AGENTS.md:"
 echo
 echo '  A feature or a bug fix in this project goes through the `plan-driven-dev` skill, then through the skills it names. A role that is running follows its own instructions instead.'
 echo
