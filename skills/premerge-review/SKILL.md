@@ -220,6 +220,7 @@ Write the report to `.reviews/<branch>-<YYYY-MM-DD>.md` (create the folder if ne
 # Pre-merge review — <branch>
 **Verdict: GO | NO-GO**
 **Date**: … · **Base**: <base sha>..<head sha> · **Scope**: N files, ±N lines
+**Reviewed by**: the session that wrote the code | a separate session
 **Reviewed lines**: N (cap 400; excluded: <paths and why, or none>)
 **Criticality**: critical | standard | low — <signal that triggered it>
 **Reading**: line by line — <zones, or "none"> · skim — <zones, or "none">
@@ -254,6 +255,8 @@ Missing reference material (ADRs, invariants, business test-cases, an acceptance
 ## Positive notes
 1-3 notable points — an honest review also names what is well done.
 ```
+
+**Reviewed by** reads "the session that wrote the code" when this session wrote or edited any of the code under review, and "a separate session" otherwise. It tells whoever merges how independent the verdict is, and it never changes the verdict or a severity.
 
 Every finding cites the exact spot (`file:line`) and offers an actionable recommendation. A finding with neither a location nor a recommendation helps nobody.
 

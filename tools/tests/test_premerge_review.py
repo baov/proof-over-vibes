@@ -27,6 +27,14 @@ class PremergeReviewDoctrineTest(unittest.TestCase):
         self.assertIn("acceptance proof", description)
         self.assertIn("irreversible", description)
 
+    def test_the_report_says_whether_the_author_reviewed(self):
+        report = self.skill.split("### Report structure", 1)[1]
+        template = report.split("```markdown", 1)[1].split("```", 1)[0]
+        self.assertIn(
+            "**Reviewed by**: the session that wrote the code | a separate session", template
+        )
+        self.assertIn("never changes the verdict", self.skill)
+
     def test_irreversible_changes_are_read_at_maximum_depth(self):
         self.assertIn("maximum review depth", self.skill)
         self.assertIn("introduces or changes", self.skill)

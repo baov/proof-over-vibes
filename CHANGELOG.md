@@ -4,6 +4,10 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+
+- **A review report says who reviewed:** its header reads whether the session that wrote the code reviewed it, or a separate one. The verdict rule does not change. No run has tried it yet.
+
 ### Fixed
 
 - **A missing test-cases folder fails the test-case bridge:** the starter printed that the folder was not found and exited 0, so deleting the test-cases turned the check off with a green job. It now exits 1. A project that already holds a copy of the script keeps the old behavior until the copy is updated.
