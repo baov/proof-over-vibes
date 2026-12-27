@@ -4,6 +4,10 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+
+- **The harness is tested through its entry point:** `codebase-harness` now proposes one negative test in the target project, which plants a violation and expects `run_all.sh` to fail on it. Calling a `check_*` script directly left the wiring untested. No run has tried the rule yet.
+
 ## [0.8.3] — 2026-12-27
 
 A test-case check that no longer passes when there is nothing to check, and a review report that says who reviewed. Both come from a field test on a small project. The tests cover the fix and the wording of the new line; no run has tried the line yet.
