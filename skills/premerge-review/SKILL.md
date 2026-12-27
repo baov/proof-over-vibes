@@ -30,8 +30,10 @@ Before any analysis, pin down exactly what is under review:
    BASE=$(git merge-base HEAD origin/main)
    git diff --stat $BASE..HEAD
    git log --oneline $BASE..HEAD
+   git status --short
    ```
-3. Count the reviewed lines and announce them, with the files and the commits. The cap is the one the plan was written against: **aim 200, cap 400**. 400 is inside the cap; 401 is over it. Reviewed lines are the insertions plus the deletions a person has to read. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `.reviews/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.
+   The review covers commits. When the last command lists a change to the code, a test or a document, that change is not in the diff: have it committed on the branch before you go on.
+3. Count the reviewed lines and announce them, with the files and the commits. The cap is the one the plan was written against: **aim 200, cap 400**. 400 is inside the cap; 401 is over it. Reviewed lines are the insertions plus the deletions a person has to read. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `.reviews/`, `.proofs/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.
 
    Sum the two counts on each row of `git diff --numstat -M "$BASE"..HEAD`. Drop a row when:
 
@@ -39,8 +41,8 @@ Before any analysis, pin down exactly what is under review:
    - It is a mechanical rename: both counts are `0` and the path contains `=>`. Lines edited in a renamed file count. A rewrite is not a rename.
    - It is generated, and you can point at the mark. The mark is a line of the project's instruction file that names that path, or a directory it lies under, as generated (a directory mark is that directory's path with a trailing `/`), or a line of the file that says it is generated and names the generator. Name the mark next to the count. With no mark, the lines count. Either path of a rename is enough to drop the row.
    - The counts are `-` (a binary). It has no lines to read.
-   - A path component is `.plans`, `.metrics` or `.reviews`. Those folders are the record of the run, and ship in the merge request when the project commits them. Counting them would put a later review over the cap with nothing left to slice. Either path of a rename is enough to drop the row. A source file whose name merely contains `plans` still counts.
-   - It is the decision log, `docs/business/decisions.md`: the record of the decisions of the run, which ships with it. Any other documentation counts.
+   - A path component is `.plans`, `.metrics`, `.reviews` or `.proofs`. Those folders are the record of the run, and ship in the merge request when the project commits them. Counting them would put a later review over the cap with nothing left to slice. Either path of a rename is enough to drop the row. A source file whose name merely contains `plans` still counts.
+   - It is the decision log, `docs/business/decisions.md`, or the text of the merge request, `MERGE_REQUEST.md`: both belong to the record of the run. Any other documentation counts.
 
    The same rows, and what they count as. The last column is a generated mark for that row only; empty means no mark:
 
@@ -57,10 +59,11 @@ Before any analysis, pin down exactly what is under review:
    40	0	.plans/done/add-export/plan.md	0
    18	0	.metrics/add-export.md	0
    71	0	.reviews/add-export-2026-01-05.md	0
+   90	0	.proofs/add-export-2026-01-05/REPORT.md	0
    12	0	examples/shop/.plans/done/cart/plan.md	0
    5	0	src/plans.py	5
    186	0	docs/business/decisions.md	0
-44	0	MERGE_REQUEST.md	0
+   44	0	MERGE_REQUEST.md	0
    5	0	docs/business/rules.md	5
    -	-	assets/logo.png	0
    ```
@@ -211,7 +214,7 @@ Apply the rule mechanically — judgment is exercised in the classification (pha
 
 ### Report structure
 
-Write the report to `.reviews/<branch>-<YYYY-MM-DD>.md` (create the folder if needed), then present its summary in conversation. **The report and the findings are written in the language of the target project**, not necessarily English: a project documented in French gets a review in French. The template below fixes the structure, not the wording. ALWAYS follow this structure:
+Write the report to `.reviews/<branch>-<YYYY-MM-DD>.md` (create the folder if needed), in the checkout the session started from when the branch has its own worktree: a file left there would block the cleanup, or go with it. The report is not part of the change, so leave it out of the branch unless the project commits its reviews. Then present its summary in conversation. **The report and the findings are written in the language of the target project**, not necessarily English: a project documented in French gets a review in French. The template below fixes the structure, not the wording. ALWAYS follow this structure:
 
 ```markdown
 # Pre-merge review — <branch>
@@ -257,11 +260,11 @@ Every finding cites the exact spot (`file:line`) and offers an actionable recomm
 ### After the verdict
 
 - **NO-GO on the cap**: offer to slice the merge request through `plan-driven-dev`, then review the first slice from phase 0. The previous diff is not the one that will merge.
-- **NO-GO on the gauntlet**: offer to move straight on to the fix through `plan-driven-dev`, then **restart the review from phase 3** — the diff having changed, the previous review no longer holds.
-- **NO-GO on findings**: offer to move straight on to fixing the blocking and major findings through `plan-driven-dev`, with the report as input.
+- **NO-GO on the gauntlet**: offer to move straight on to the fix through step 5 of `plan-driven-dev`, on the same branch, then **restart the review from phase 3** — the diff having changed, the previous review no longer holds.
+- **NO-GO on findings**: offer to move straight on to fixing the blocking and major findings through step 5 of `plan-driven-dev`, on the same branch, with the report as input.
 - **GO**: recall the remaining major findings, if any, so that they get tracked (ticket, `.plans/FEEDBACK.md`, or backlog depending on the project's practices).
 - **Code changed after a GO**, a fix of one of its findings included: the verdict holds only for the commit it was given on. Before the merge, review the fix:
   - Count the reviewed lines of the whole branch again (phase 0) and run the gauntlet on the new commit (phase 3). Then read only what changed, `git diff <reviewed head>..HEAD`, with the code that depends on it.
   - Write a second report, `.reviews/<branch>-<YYYY-MM-DD>-2.md`, and keep the first. Its **Base** names the whole range, `<base>..<new head>`, and its **Scope** the commits read this time. It lists every finding still open, from both readings, and the verdict rule applies to that list.
-  - When only the record of the run changed (`.plans/`, `.metrics/`, `.reviews/`, `.gitignore`, `MERGE_REQUEST.md`, new entries of `docs/business/decisions.md`), the GO still holds.
+  - When only the record of the run changed (`.plans/`, `.metrics/`, `.reviews/`, `.proofs/`, `.gitignore`, `MERGE_REQUEST.md`, new entries of `docs/business/decisions.md`), the GO still holds.
   - The user may merge without this second reading. The merge request then names the commits nobody reviewed.

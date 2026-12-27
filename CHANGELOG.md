@@ -7,6 +7,19 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 ### Changed
 
 - **The README no longer says that the skills hold a request better:** one more line in the short instruction does it too, in two runs out of two, for less. The README now gives the six lines first, and says that no advantage of the skills over them was measured. The trial is in `docs/end-to-end-trial.md`.
+- **The line for `AGENTS.md` is a choice:** the README and `install.sh` asked everyone to send every feature and bug fix through the skills, against what the README says of their value. Naming a skill is now the default.
+
+### Fixed
+
+Rules that said different things from one file to another. The wording is checked by tests; no run has tried them yet.
+
+- **A fix replays the whole proof:** the Orchestrator proved again only what the fix touched, while `acceptance-proof` asked for everything and the Reviewer refused a proof of another commit. Committing the proof itself no longer makes it stale.
+- **The change is committed before it is proven and reviewed:** `plan-driven-dev` never said so, and `premerge-review` reads commits only.
+- **A fix after a `NO-GO` stays on its branch and its plan:** without a role, `plan-driven-dev` started a new task, in a worktree without the feature.
+- **Each report has one place:** a review report left in the worktree blocked its cleanup. It goes to the checkout the session started from, and the proof is committed on the branch.
+- **The proofs no longer count in the merge-request cap, nor make a `GO` stale.** Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `.reviews/`, `.proofs/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.
+- **The Reviewer no longer escalates every risky change:** it was started on sensitive zones only, and had to escalate on each of them. It names the zone, and a person merges.
+- **When a role runs `plan-driven-dev`, the role says who validates:** the skill asked for five validations, the Orchestrator for a single round.
 
 ## [0.8.1] — 2026-12-27
 

@@ -71,14 +71,16 @@ Give each criterion its proof mark from its log lines, then the verdict from pri
 
 Write the report from `references/report-template.md` in the target project's language:
 - into the run's work folder when there is one;
-- otherwise into `.proofs/<slug>-<YYYY-MM-DD>/REPORT.md`, with the evidence in a `screenshots/` folder beside it (create the folders if needed).
+- otherwise into `.proofs/<slug>-<YYYY-MM-DD>/REPORT.md`, with the evidence in a `screenshots/` folder beside it (create the folders if needed). Commit that folder on the branch, after the commit it proves: a reader of the merge request opens only what is committed.
+
+The report names the commit it proves.
 
 The report opens with the verdict and a TL;DR, and ends with the steps to replay the run. A script that automates those steps, if one was used, is saved in the same folder as the report, so the folder alone is enough to replay it.
 
 Then hand off:
 - **GO**: `premerge-review` can read the report as evidence of the acceptance criteria.
 - **NO-GO**: each DISPROVEN criterion goes to `systematic-debugging` with its evidence as the symptom; each UNPROVEN criterion says what is needed to reach the state. Ask the user which to pursue.
-- **After a fix**, replay the whole plan, not only the failed criteria: a fix can break a criterion that held. Write a new report with a new date, keep the old one, and say which evidence was retaken.
+- **After a fix**, replay the whole plan, not only the failed criteria: a fix can break a criterion that held. Write a new report beside the old one (`-2` after the date when it is the same day), keep the old one, and say which evidence was retaken.
 
 ## Inside a run of roles
 

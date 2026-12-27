@@ -129,7 +129,7 @@ Section 5 says where the solution goes. Every step names the files or symbols it
 
 ### Reviewed lines
 
-A merge request is one sitting of reading. The size is **aim 200, cap 400**. 400 is inside the cap; 401 is over it. Reviewed lines are the insertions plus the deletions a person has to read. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `.reviews/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.
+A merge request is one sitting of reading. The size is **aim 200, cap 400**. 400 is inside the cap; 401 is over it. Reviewed lines are the insertions plus the deletions a person has to read. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `.reviews/`, `.proofs/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.
 
 Count a diff from the merge base of the branch it targets (`main` unless the project says otherwise):
 
@@ -144,8 +144,8 @@ Sum the two counts on each row. Drop a row when:
 - It is a mechanical rename: both counts are `0` and the path contains `=>`. Lines edited in a renamed file count. A rewrite is not a rename.
 - It is generated, and you can point at the mark. The mark is a line of the project's instruction file that names that path, or a directory it lies under, as generated (a directory mark is that directory's path with a trailing `/`), or a line of the file that says it is generated and names the generator. Name the mark next to the count. With no mark, the lines count. Either path of a rename is enough to drop the row.
 - The counts are `-` (a binary). It has no lines to read.
-- A path component is `.plans`, `.metrics` or `.reviews`. Those folders are the record of the run, and ship in the merge request when the project commits them. Counting them would put a later review over the cap with nothing left to slice. Either path of a rename is enough to drop the row. A source file whose name merely contains `plans` still counts.
-- It is the decision log, `docs/business/decisions.md`: the record of the decisions of the run, which ships with it. Any other documentation counts.
+- A path component is `.plans`, `.metrics`, `.reviews` or `.proofs`. Those folders are the record of the run, and ship in the merge request when the project commits them. Counting them would put a later review over the cap with nothing left to slice. Either path of a rename is enough to drop the row. A source file whose name merely contains `plans` still counts.
+- It is the decision log, `docs/business/decisions.md`, or the text of the merge request, `MERGE_REQUEST.md`: both belong to the record of the run. Any other documentation counts.
 
 The same rows, and what they count as. The last column is a generated mark for that row only; empty means no mark:
 
@@ -162,6 +162,7 @@ reviewed-lines
 40	0	.plans/done/add-export/plan.md	0
 18	0	.metrics/add-export.md	0
 71	0	.reviews/add-export-2026-01-05.md	0
+90	0	.proofs/add-export-2026-01-05/REPORT.md	0
 12	0	examples/shop/.plans/done/cart/plan.md	0
 5	0	src/plans.py	5
 186	0	docs/business/decisions.md	0
@@ -244,6 +245,8 @@ A **behavior-driven TDD** approach (tests exercise what the code does, not how �
 
 **Before any of that, apply `isolated-worktree`.** This announcement covers it. From the project root, run its `scripts/baseline.sh prepare --branch <slug>` (`<slug>` is the plan's, or the brief's when there is no plan). A plan that ships in several merge requests needs one branch for each: `<slug>` for the first, then `<slug>-2`, `<slug>-3`. The same name would reuse the branch that is already merged. The script creates a dedicated branch in a worktree only when no tracked file is modified, the tests exit 0 or no test command is recognized, and the gauntlet passes or is absent (a warn exit of 2 still creates the worktree). Untracked files do not block it. The same branch prepared again reuses that worktree. The TDD loop runs in the worktree it prints. Read the plan from `.plans/in-progress/<slug>/plan.md` in the checkout you started from. A non-zero exit stops this step: do not write the test in the checkout you started from, and do not create the worktree by hand. No git repository is a stop too. No test command is degraded mode: say that the start is not verified, and go on. Do not remove the worktree in this step. Cleanup runs after the merge.
 
+**A fix sent back by a proof, a review or a merge request is not a new task: same branch and same plan.** Skip steps 1 to 4. Run `prepare` again with the name of that branch: it reuses the worktree, where a new name would start one without the feature. Each finding to fix is a behavior, and its report is the source. A finding that leaves two readings open is still a question. Then close as in step 6; an archived plan stays where it is.
+
 **Before writing the first test, read the `behavior-driven-testing` skill and apply its doctrine** (test boundary, naming, assertions, use of mocks). The test boundaries are already fixed per behavior in section 4 of the plan — write each test at the stated boundary, not class by class.
 
 The behaviors are the ones the current slice implements, from section 4 of the plan. When there is no plan, they are the acceptance criteria of the brief, or the diagnostician's proof for a bug. Take them from the simplest case toward the ones that generalize it, whatever order the list was written in. The order of the steps in section 5 is not the order of the tests. An example marked `proposed` is not a behavior to implement.
@@ -310,6 +313,7 @@ Do not remove the worktree in this closing: the branch is not merged yet. `isola
    This is exactly what `premerge-review` will replay in phase 3. Passing it here means no review will be stopped by a check the task could have resolved itself.
 
 3. **Measure the slice, then read the diff**
+   - Commit the slice on its branch. The count, the proof and the review read commits, not the working tree. If the user does not want you to commit, say that the proof and the review wait for their commit.
    - Count the reviewed lines of this slice the way step 3 states, from the merge base to `HEAD`. Write the measured number in section 9. 400 is inside the cap; 401 is over it. Over the cap, stop: the slice is not done, even when the suite is green. Split it and leave the extra steps unticked.
    - At or under the cap, run a `git diff` (or equivalent) and read it actively
    - Run the tests you added through the "Signs of a wrong turn" section of the `behavior-driven-testing` skill (tests mirroring the implementation, mocks everywhere, a test with no clear behavior to protect...) — rewrite or delete the tests concerned before going further
@@ -340,7 +344,7 @@ Do not remove the worktree in this closing: the branch is not merged yet. `isola
    - Update the status in section 1: `done` when this was the last slice, or leave it `in-progress` when a later slice remains.
    - A later slice does not start in this diff. This slice is its own merge request. The next one starts once this one is merged, from that result.
    - Once the user gives final validation:
-     - If the task was carried through, and this was the last slice → move the work folder to `.plans/done/<slug>/` in the worktree, with no copy left in the checkout you started from, and commit it there if this session commits
+     - If the task was carried through, and this was the last slice → move the work folder to `.plans/done/<slug>/` in the worktree, with no copy left in the checkout you started from, and commit it there
      - If it was abandoned → move it to `.plans/aborted/<slug>/`
      - If another role already archived the folder (the Orchestrator does at the end of a run), leave it where it is. A later slice keeps using that folder.
    - Confirm to the user: *"Plan archived in `.plans/done/<slug>/`."* when it moved, or which slice is ready to merge when a later one remains.
@@ -357,6 +361,8 @@ Do not remove the worktree in this closing: the branch is not merged yet. `isola
 ---
 
 ## Validation checkpoints at a glance
+
+**When a role runs this skill**, its own instructions say who validates and when, and they replace the explicit validations of steps 0, 2, 3, 4 and 6. The stops of this table still hold: a red start, the cap, a broken invariant, an open question, a deviation. Where the role allows it, a deviation no consumer of the feature would see is noted in section 8 and does not stop the work.
 
 | # | Moment | Type |
 |---|--------|------|
@@ -381,7 +387,7 @@ Do not remove the worktree in this closing: the branch is not merged yet. `isola
 ## Notes on using this skill well
 
 - **The plan is sacred**: it is the anchor that prevents drift. If you move away from the plan, either you update it with validation, or you do not do it. The one exception is a reorder of the TDD loop, noted in section 8, which does not ask for validation.
-- **The cap is measured.** Aim 200, cap 400. 400 is inside the cap; 401 is over it. A plan over the cap is sliced before it is validated, and a slice over the cap is split before it is called done. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `.reviews/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count. The estimate is a promise; the measured count is the check.
+- **The cap is measured.** Aim 200, cap 400. 400 is inside the cap; 401 is over it. A plan over the cap is sliced before it is validated, and a slice over the cap is split before it is called done. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `.reviews/`, `.proofs/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count. The estimate is a promise; the measured count is the check.
 - **The plan is the bridge between models**: it is designed so that a planning session on a strong model can be picked up by an execution session on a lighter one. Step 4.5 is the guardrail that blocks that switch when the plan is not explicit enough.
 - **The harness constrains the design, not just the result**: invariants are loaded at step 1 and checked inside the TDD loop, not discovered at closing. A plan written while ignoring an applicable invariant is a plan to redo.
 - **An acknowledged dependency**: this skill relies on `behavior-driven-testing` for its test doctrine (steps 5 and 6), on `isolated-worktree` before the first test of step 5, and on `clarify-with-choices` when a business rule is not settled. When an example map exists, section 4 points at it instead of copying it. The test boundaries recorded in section 4 do, however, let an execution session test in the right place even when `behavior-driven-testing` is not loaded. The baseline command in step 5 is enough to create the worktree when `isolated-worktree` itself is not open.
