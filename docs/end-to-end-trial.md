@@ -1,6 +1,6 @@
 # From the request to the merge request: two trials
 
-**In short.** A small feature, then a large one in three parts, were given to the same model with a five-line instruction, with the skills, and with the roles. What each setup delivered came with a proof of each result that could be proven. The five-line instruction did as well as the skills and the roles, for less. On the large feature, no setup kept the whole request from one session to the next. `plan-driven-dev` was corrected, and [three more runs](#the-large-feature-again-with-the-corrected-skills) of the skills never needed it again, where the five lines needed it at each new part. These are one to three runs per setup: an indication, not a proof.
+**In short.** A small feature, then a large one in three parts, were given to the same model with a five-line instruction, with the skills, and with the roles. What each setup delivered came with a proof of each result that could be proven. The five-line instruction did as well as the skills and the roles, for less. On the large feature, no setup kept the whole request from one session to the next. `plan-driven-dev` was corrected, and [three more runs](#the-large-feature-again-with-the-corrected-skills) of the skills never needed it again, where the five lines needed it at each new part. [One more line](#a-sixth-line) was then enough for the short instruction to hold the request too, without any skill. These are one to three runs per setup: an indication, not a proof.
 
 ## The five lines
 
@@ -80,7 +80,27 @@ The same feature, the same model. The short instruction ran a second time. The s
 - **The skills held the request.** They still asked questions that it settles in two runs out of three (5 and 1), against 3 and 11 with the short instruction.
 - **The skills cost more:** see [run-costs.md](run-costs.md#compared-with-a-short-instruction).
 
-### What these trials taught us
+## A sixth line
+
+The five lines never asked to keep the request, and the skills do: the comparison above was not fair on that point. The short instruction ran twice more on the same large feature, same model, with one more line and no skill:
+
+> - Copy into the repository, word for word, what the request leaves for later, and write down what I decide: the next session has only the repository.
+
+The rule was written before the runs: the line is enough when the request is never given again in either run, and the rest is as good as with the five lines.
+
+| Criterion | Five lines, 2 runs | Six lines, 2 runs | Corrected skills, 3 runs |
+|---|---|---|---|
+| Parts delivered | 3 of 3, each time | 3 of 3, each time | 3 of 3, each time |
+| Results with a proof a reader can check | 11 of 11, each time | 11 of 11, each time | 11 of 11, each time |
+| Hidden checks passed | all, each time | all, each time | all, each time |
+| Times the request had to be given again | 2 in each run | 0 and 0 | 0, 0 and 0 |
+| Times it stopped for a person before a merge request | 5 and 5 | 3 and 3 | 5, 7 and 5 |
+
+- **The line is enough.** Holding the request comes from that line, not from the rest of the skills. Both runs copied the whole request into a file, and the answers into another.
+- **One proof was counted by hand.** The model that reads the proofs found 10 of 11 in the first run: our test program had cut a long document before giving it. The eleventh is in the part it did not get.
+- **On defects, nothing can be said.** Of the 11 more checks described below, the six lines failed 7 in one run and 3 in the other.
+
+## What these trials taught us
 
 **A proof must stop where the application stops.** In one run, the skills called a refund proven when only the message sent to the bank had been checked. We corrected the rule in `acceptance-proof`: what happens outside the application is now reported as not proven. The run made since did so.
 
@@ -96,7 +116,9 @@ The same feature, the same model. The short instruction ran a second time. The s
 - The sandbox refused git worktrees, so `isolated-worktree` was not tested.
 - A model played the person, from answers written beforehand. A model also read the proofs, and its answers were read again by hand.
 - The features and the skills were prepared with the same assistant.
-- Not measured: what the skills may bring by saving those five lines each time, or by giving a whole team the same method.
+- The sixth line was written knowing what the five lines had missed.
+- Not measured: a request that lives in a ticket, where the next session can read it again.
+- Not measured: what the skills may bring by saving those lines each time, or by giving a whole team the same method.
 
 ## The lighter Orchestrator
 

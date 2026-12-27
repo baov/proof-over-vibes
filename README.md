@@ -12,12 +12,20 @@ Conformant to the [Agent Skills specification](https://agentskills.io/specificat
 
 ## Is it worth it?
 
-**What the skills do better: hold a request over several sessions.** In [our trials](docs/end-to-end-trial.md), on a feature built in three parts, a five-line instruction without any skill needed the request again at each new part. The skills, as they are now, never did.
+**Start with six lines, not with the skills.** In [our trials](docs/end-to-end-trial.md), this instruction, given after the request, took a feature in three parts to the merge request, one session per part. It left a plan, proofs and a review each time, and never needed the request again:
 
-- **Use them** for work spread over several sessions, or when you want a plan, proofs and a review with every change.
-- **Do without them** for a small change: [the five lines](docs/end-to-end-trial.md#the-five-lines) are enough.
+> Take this from the request to a change that is ready to merge:
+>
+> - First write a short plan in the repository, and ask me what is unclear before you code.
+> - Write the tests first.
+> - Then run the real program and prove each expected result: keep in the repository what you ran, what was expected and what you saw. Say what you could not prove.
+> - Review your own change as a colleague would, and end with GO or NO-GO.
+> - Leave everything committed on a branch.
+> - Copy into the repository, word for word, what the request leaves for later, and write down what I decide: the next session has only the repository.
 
-**What they do not bring: fewer bugs, or a lower cost.** The five lines delivered the same features and passed the same checks, [for less](docs/run-costs.md#compared-with-a-short-instruction).
+**We measured no advantage of the skills over these six lines.** The skills delivered the same parts and passed the same checks, [for more](docs/run-costs.md#compared-with-a-short-instruction), with more stops for a person. They do not bring fewer bugs either.
+
+**Use the skills when you want what the six lines do not ask for:** a plan you approve before any code, your project's own rules checked at each step, a cap on the size of a merge request, and the same form of report every time. We have not measured what that is worth.
 
 We only made a few trials, on small projects and with a single AI model. Your results may differ.
 
