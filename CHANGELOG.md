@@ -4,6 +4,10 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Fixed
+
+- **A missing test-cases folder fails the test-case bridge:** the starter printed that the folder was not found and exited 0, so deleting the test-cases turned the check off with a green job. It now exits 1. A project that already holds a copy of the script keeps the old behavior until the copy is updated.
+
 ## [0.8.2] — 2026-12-27
 
 Repairs, and a README that says what our last trial showed. The repairs come from a reading of the repository: the wording is checked by tests, and no run has tried the new rules yet.
