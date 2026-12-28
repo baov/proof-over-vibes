@@ -99,7 +99,7 @@ Create the file `.plans/in-progress/<slug>/plan.md` (slug = short kebab-case ide
 <the behaviors the TDD loop implements, simplest case first>
 <an example map exists: the confirmed business-rule ids, in loop order, and the test boundary of each. Do not copy the map>
 <no example map: one behavior per business rule, numbered `AC<n>` after the brief's acceptance criteria>
-- <id>: given <context>, when <action>, then <observable outcome> — **test boundary**: <use case / port / module API> — **source**: <brief, acceptance criterion, decision id, `answered`, or `answered-by-delegate`>
+- <id>: given <context>, when <action>, then <observable outcome> — **test boundary**: <use case / port / module API> — **source**: <brief, acceptance criterion, decision id, `answered`, or `answered-by-delegate`> — **enforcement**: <`ci`, or `one-shot` and why>
 
 ## 5. Steps
 <the direction of the solution. Each step names the files or symbols it touches and a concrete verb. No function body, no assertion, no test>
@@ -131,6 +131,12 @@ Section 4 names behaviors in business language (given / when / then), each with 
 A behavior with no source is a question. Ask it as a multiple-choice question before the plan is validated (shape, cap of three per round, degraded mode: `clarify-with-choices`). It enters section 4 only once confirmed, and the source cites that confirmation: `answered` when the user stated the reading, `answered-by-delegate` when the user delegated it. Silence is not a confirmation. Do not create an example map here; that file belongs to `acceptance-proof`. When `example-map.md` is already in the work folder, it is the list of behaviors: section 4 points at each confirmed business rule by its id, in loop order, and states the test boundary. It does not copy the examples. An example marked `proposed` stays in the map and is not implemented. Do not ask again about a question the map already asks.
 
 A behavior whose outcome is a measure (a win rate, a latency, a score) states in section 4 the threshold to reach and the attempts allowed before the stop rule of step 5, three unless the user sets another number. Both are fixed before the first attempt. A threshold no source states is a question.
+
+Each behavior states its **enforcement**, once for the list when they share one:
+- `ci`: a check that runs on every merge request, or in the project's default test command when it has no CI. A check that an environment variable, a build tag or a short mode skips by default is `ci` only when the plan names the job that turns it on.
+- `one-shot`: proved once, with evidence in the proof report and nothing to catch a later regression. It carries its reason (cost, duration, external dependency) and, when one is possible, a cheaper check that does run in CI.
+
+A proof expected to run longer than about thirty minutes (a tournament, a load test, a soak test) is a **long proof**: say so on its behavior, with the estimated duration. It runs after the review of the code (`acceptance-proof`).
 
 Section 5 says where the solution goes. Every step names the files or symbols it touches and uses a concrete verb; step 4.5 checks both. A step holds no function body, no assertion, and no test. The symbol to create is named. Its body is not written. The order of the steps is the order of the work. The TDD loop follows the behaviors, not the steps.
 
@@ -222,6 +228,7 @@ Run section 5 (Steps) and section 4 (Expected behaviors) through these determini
 - [ ] Every step has a concrete action verb ("create", "rename", "add field X"), not a vague one ("handle", "process", "depending")
 - [ ] Every expected behavior has an observable acceptance criterion in business language (enough to write a test from: the words in section 4, or the example-map id it cites; not the test itself, and not "it should work fine")
 - [ ] Every expected behavior states its test boundary (once for the list when they share one — use case, port, module API — not "to be decided", and not an internal class by default)
+- [ ] Every expected behavior states its enforcement, and every `one-shot` its reason
 - [ ] No step contains a TODO, "to be defined", "to be decided", "case by case"
 - [ ] Dependencies between steps are clear (explicit ordering, no "in parallel or not, we will see")
 - [ ] Every slice estimates at or under the cap of 400 reviewed lines. A plan over the cap is more than one slice, and each slice says how it stands alone
@@ -324,7 +331,7 @@ Options: <two or three>
 
 ## Step 6 — Closing
 
-Once every step of the current slice is ticked (every step of section 5, when the plan is one slice), close it as below. Then the chain goes on: `acceptance-proof` when the feature has a behavior someone can observe, `premerge-review`, and `merge-follow-through` when the verdict is GO. A role that runs this skill stops at its own hand-off instead.
+Once every step of the current slice is ticked (every step of section 5, when the plan is one slice), close it as below. Then the chain goes on: `acceptance-proof` when the feature has a behavior someone can observe, `premerge-review`, and `merge-follow-through` when the verdict is GO. A long proof runs between that GO and the merge request. A role that runs this skill stops at its own hand-off instead.
 
 Do not remove the worktree in this closing: the branch is not merged yet. `isolated-worktree` removes it after the merge.
 
@@ -336,6 +343,7 @@ Do not remove the worktree in this closing: the branch is not merged yet. `isola
    - Linter (`eslint`, `ruff`, etc.)
    - Typecheck (`tsc --noEmit`, `mypy`, etc.)
    - If the project has a harness: **all** the invariants (`bash tools/harness/run_all.sh`), not just the ones the task touched — a change can break a rule on a file everyone thought was out of scope — then the test-case bridge (`check_test_coverage.*`)
+   - Every check section 4 marks `ci` really runs: find it in the CI workflow, or in the default test command when there is no CI, and see it run rather than be skipped
    - Everything must pass. On failure → go back and fix.
 
    This is exactly what `premerge-review` will replay in phase 3. Passing it here means no review will be stopped by a check the task could have resolved itself.

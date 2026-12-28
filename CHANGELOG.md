@@ -4,6 +4,11 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+
+- **A long proof runs after the review:** a proof expected to take longer than about thirty minutes waits for a GO on the code, then runs on the reviewed commit. A short sample runs first. In a field test, a review sent the code back after a tournament of about three hours, which had to run again.
+- **Each criterion says what keeps it true:** the plan marks it `ci`, or `one-shot` with a reason. `premerge-review` reports as major an acceptance test that is skipped by default and that no CI job runs.
+
 ## [0.8.5] — 2026-12-28
 
 A run now stops when a criterion does not give way, instead of iterating on it. The rule comes from a field test on a small project. No run has tried it yet.
