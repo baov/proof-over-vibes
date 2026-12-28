@@ -13,7 +13,7 @@ Both live in private repositories, and no solution code is copied here. The agen
 | Merged pull requests | 3 | 11 |
 | Reviewed lines per pull request | 730 to 2,809: all over the cap of 400 | 60 to 400: all within the cap |
 | Review by a separate session | GO on all 3, the size recorded as a major finding | GO on all 11, on the merged commit |
-| Result on CodinGame, as reported | all 5 hidden validators passed | Wood 3 to Wood 1 cleared; first in Bronze, Silver and Gold, the 2v2 league; promotion to Legend announced, not yet observed |
+| Result on CodinGame, as reported | all 5 hidden validators passed | Wood 3 to Wood 1 cleared; first in Bronze, Silver and Gold, the 2v2 league; reached Legend, ranked 1,465th of 2,863 on entry |
 
 Pull request sizes and review verdicts were checked in the two repositories. The CodinGame results come from the author and are not recorded there.
 
