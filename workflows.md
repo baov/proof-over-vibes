@@ -55,6 +55,7 @@ premerge-review
   phase 3   gauntlet — green by construction if step 6 was done
   phase 4   acceptance proof and tests first, then line-by-line on the critical zones
   phase 6   GO/NO-GO verdict
+            a proof longer than about thirty minutes runs here, after the GO, on the reviewed commit
        ↓
 merge-follow-through     only when the verdict is GO
   one pass  checks, conflicts, comments

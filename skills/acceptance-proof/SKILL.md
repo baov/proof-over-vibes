@@ -54,6 +54,13 @@ For each criterion, write:
 - the **expected observation**, as a precise assertion;
 - the **evidence** planned (see `references/evidence-by-surface.md`).
 
+**A long proof runs last.** A proof expected to take longer than about thirty minutes (a tournament, a load test, a soak test) is worth nothing once a review changes the code. The order is:
+1. Run every other criterion, and a short sample of the long proof to show that it works and measures the right thing.
+2. Mark the long criterion UNPROVEN, reason "long proof, waits for the review", and hand off to the review of the code. This is the one NO-GO that goes to the review instead of a fix, and only when nothing else is DISPROVEN or UNPROVEN.
+3. After the GO, run the long proof on the commit that GO names, then complete the marks and the verdict in a new report. If the code changed since the GO, that change is reviewed first.
+
+A user who wants the long proof before the review gets it: say what a NO-GO would cost.
+
 Validate the plan with the user through a multiple-choice question: go as written, adjust a criterion, or drop one. Do not run before the plan is validated.
 
 ### Phase 2 - Run
@@ -75,14 +82,15 @@ Write the report from `references/report-template.md` in the target project's la
 - into the run's work folder when there is one;
 - otherwise into `.proofs/<slug>-<YYYY-MM-DD>/REPORT.md`, with the evidence in a `screenshots/` folder beside it (create the folders if needed). Commit that folder on the branch, after the commit it proves: a reader of the merge request opens only what is committed.
 
-The report names the commit it proves.
+The report names the commit it proves, and the commit of each long proof on its own line.
 
 The report opens with the verdict and a TL;DR, and ends with the steps to replay the run. A script that automates those steps, if one was used, is saved in the same folder as the report, so the folder alone is enough to replay it.
 
 Then hand off:
+- **Only a long proof is left**: `premerge-review` reads the code first, then the long proof runs (Phase 1).
 - **GO**: `premerge-review` can read the report as evidence of the acceptance criteria.
 - **NO-GO**: each DISPROVEN criterion goes to `systematic-debugging` with its evidence as the symptom; each UNPROVEN criterion says what is needed to reach the state. Ask the user which to pursue.
-- **After a fix**, replay the whole plan, not only the failed criteria: a fix can break a criterion that held. Write a new report beside the old one (`-2` after the date when it is the same day), keep the old one, and say which evidence was retaken.
+- **After a fix**, replay the whole plan, not only the failed criteria: a fix can break a criterion that held. A long proof is replayed too, once the fix is reviewed. Write a new report beside the old one (`-2` after the date when it is the same day), keep the old one, and say which evidence was retaken.
 - **Stop after three attempts**: an attempt is a fix followed by a check that still fails the criterion. Three on the same criterion, or the number the plan states, end the fixing: they are counted per criterion, across reports and with those the plan records, whatever the hypothesis. So does a measurement that shows the constraint lies outside what the request allows to change. Add the "Blocked" section of the template to the report, then ask a multiple-choice question when someone can answer, and hand off as blocked when no one can. Post nothing to the tracker unless the request allows it.
 
 ## Inside a run of roles

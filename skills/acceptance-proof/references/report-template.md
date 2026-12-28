@@ -11,6 +11,7 @@ The structure stays as below; headings and content go in the target project's la
 
 ## Environment
 - Application: <address or command> | version or commit: <id>
+- Long proofs: <criterion> ran on <commit>, <duration> (or: none)
 - Surface: <web | mobile | desktop | CLI | API>
 - Test data: <what was created for the run>
 - Criteria source: <brief | test cases | stated by the user>

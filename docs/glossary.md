@@ -75,6 +75,8 @@ used once, in one file, does not need an entry.
 | TL;DR | abstract, executive summary, digest | The two-to-four-line block that opens a long generated document. A report whose template already opens with a `Summary` section keeps it: that section is its TL;DR |
 | diagram | schema, chart, figure | A Mermaid drawing in a generated document, kept for structure, flow or dependencies |
 | attempt | try, retry | One change made to meet an acceptance criterion, followed by a check that still fails it. Counted per criterion. Not an iteration, which is a Developer round |
+| long proof | expensive gate, slow test | A proof expected to run longer than about thirty minutes. It runs after the review of the code, on the reviewed commit |
+| one-shot | manual check, one-time test | The enforcement of a criterion proved once, with its reason, that no CI job checks again. Its opposite is `ci` |
 | declined | rejection, dismissal | A comment `merge-follow-through` sorts aside. The note tags it `declined` and carries the reason and the source. A trigger may call that an argued refusal; the tag stays `declined`. |
 
 ## Front-matter contract

@@ -20,7 +20,7 @@ flowchart LR
 ```
 
 1. **Plan and build** with `plan-driven-dev` and `behavior-driven-testing`, on a branch of its own. The open questions about the product and the approval of the plan come in one round, before the code. The merge-request cap is the plan's: aim 200, cap 400 reviewed lines. 400 is inside the cap; 401 is over it. Generated files, lockfiles, mechanical renames, `.plans/`, `.metrics/`, `.reviews/`, `.proofs/`, `docs/business/decisions.md` and `MERGE_REQUEST.md` do not count.
-2. **Prove** each acceptance criterion with `acceptance-proof`, on the committed code. What could not be tried for real is written as not proven.
+2. **Prove** each acceptance criterion with `acceptance-proof`, on the committed code. What could not be tried for real is written as not proven. A proof that takes longer than about thirty minutes runs after the review, on the reviewed commit.
 3. **Fresh eyes.** `reviewer`, on a risky change: a sensitive zone (security, data and migration when the project declares none), or an effect that cannot be undone. A second review when the code changed since the verdict: after a `GO`, it reads only the fix. There is no third one; after a second `NO-GO`, the human is asked. `diagnostician` on a bug whose first reproduction does not explain the cause.
 4. **Hand over** with the text of the merge request: what changed, what was proven, what was not, and the review.
 
