@@ -4,11 +4,15 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.8.4] — 2026-12-28
+
+A secondary mode that only a format check covers no longer counts as proven, and two things that fail late are checked early: the wiring of the harness, and the runtime the code ships to. They come from two field tests on small projects. No run has tried these rules yet.
+
 ### Added
 
-- **The harness is tested through its entry point:** `codebase-harness` now proposes one negative test in the target project, which plants a violation and expects `run_all.sh` to fail on it. Calling a `check_*` script directly left the wiring untested. No run has tried the rule yet.
-- **A format check no longer proves a secondary mode:** `acceptance-proof` asks for the outcome of every fallback production can reach, and `premerge-review` reports one that only a format or exit-code check covers. No run has tried these rules.
-- **Code that ships to an external runtime is checked against it:** `plan-driven-dev` records the target's version and verifies the input and output format before coding, and `behavior-driven-testing` asks for one real two-way exchange when the I/O is interactive. No run has tried these rules.
+- **The harness is tested through its entry point:** `codebase-harness` now proposes one negative test in the target project, which plants a violation and expects `run_all.sh` to fail on it. Calling a `check_*` script directly left the wiring untested.
+- **A format check no longer proves a secondary mode:** `acceptance-proof` asks for the outcome of every fallback production can reach, and `premerge-review` reports one that only a format or exit-code check covers.
+- **Code that ships to an external runtime is checked against it:** `plan-driven-dev` records the target's version and verifies the input and output format before coding, and `behavior-driven-testing` asks for one real two-way exchange when the I/O is interactive.
 
 ## [0.8.3] — 2026-12-27
 
@@ -308,6 +312,7 @@ Supporting skills, loaded by another skill:
 - `docs/glossary.md` — the binding vocabulary, mechanically enforced
 - `AGENTS.md` — the contribution conventions
 
+[0.8.4]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.4
 [0.8.3]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.3
 [0.8.2]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.2
 [0.8.1]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.1
