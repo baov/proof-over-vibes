@@ -30,6 +30,7 @@ The structure stays as below; headings and content go in the target project's la
 ## Checks not performed
 - <criterion or surface left out, and why> (or: none)
 - Not proven: <result that happens outside the app>; observed only: <what the app handed over>
+- Not proven: <secondary mode or fallback production can reach>; observed only: <format, exit code>
 
 ## Other observations
 - <something seen while running that no criterion covers (a broken area, a stray warning), stated as seen and not diagnosed> (or: none)

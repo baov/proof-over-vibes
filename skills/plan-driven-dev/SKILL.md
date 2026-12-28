@@ -50,6 +50,11 @@ Always in this order:
 
    If the project has no harness, skip this — without mentioning it, it is not the subject of the task at hand.
 
+5. **External runtime, when the code ships to one the project does not control** (a hosted judge, a device, a customer's server)
+   - Record its runtime or compiler version in section 3 of the plan, and plan in section 5 a check that builds and tests with that version
+   - Read the input and output format from a live sample or the target's own specification, and quote it in section 3, before any code
+   - A version or a format you cannot verify is a question at step 3, never an assumption
+
 **In parallel with all of the above**: read `.plans/FEEDBACK.md` if it exists. That file holds the lessons accumulated from previous tasks (project conventions, traps already hit, durable principles). **Apply those lessons** in everything that follows.
 
 If `.plans/` does not exist yet, create the folder now (along with its `in-progress/`, `done/` and `aborted/` subfolders). Do not edit `.gitignore` in this checkout yet: `isolated-worktree` refuses `prepare` when a tracked file is modified. After the worktree exists, add `.plans/in-progress/` to `.gitignore` in that worktree if it is not there. Work in progress stays out of the repository, while `done/` and `FEEDBACK.md` are versioned. `aborted/` stays local until the user decides to commit it. The plan file stays in this checkout: the worktree is a clean branch and does not contain git-ignored files.
