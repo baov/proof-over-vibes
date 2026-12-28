@@ -7,6 +7,8 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 ### Added
 
 - **The harness is tested through its entry point:** `codebase-harness` now proposes one negative test in the target project, which plants a violation and expects `run_all.sh` to fail on it. Calling a `check_*` script directly left the wiring untested. No run has tried the rule yet.
+- **A format check no longer proves a secondary mode:** `acceptance-proof` asks for the outcome of every fallback production can reach, and `premerge-review` reports one that only a format or exit-code check covers. No run has tried these rules.
+- **Code that ships to an external runtime is checked against it:** `plan-driven-dev` records the target's version and verifies the input and output format before coding, and `behavior-driven-testing` asks for one real two-way exchange when the I/O is interactive. No run has tried these rules.
 
 ## [0.8.3] — 2026-12-27
 
