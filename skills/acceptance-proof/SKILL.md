@@ -83,6 +83,7 @@ Then hand off:
 - **GO**: `premerge-review` can read the report as evidence of the acceptance criteria.
 - **NO-GO**: each DISPROVEN criterion goes to `systematic-debugging` with its evidence as the symptom; each UNPROVEN criterion says what is needed to reach the state. Ask the user which to pursue.
 - **After a fix**, replay the whole plan, not only the failed criteria: a fix can break a criterion that held. Write a new report beside the old one (`-2` after the date when it is the same day), keep the old one, and say which evidence was retaken.
+- **Stop after three attempts**: an attempt is a fix followed by a check that still fails the criterion. Three on the same criterion, or the number the plan states, end the fixing: they are counted per criterion, across reports and with those the plan records, whatever the hypothesis. So does a measurement that shows the constraint lies outside what the request allows to change. Add the "Blocked" section of the template to the report, then ask a multiple-choice question when someone can answer, and hand off as blocked when no one can. Post nothing to the tracker unless the request allows it.
 
 ## Inside a run of roles
 

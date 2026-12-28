@@ -130,6 +130,8 @@ Section 4 names behaviors in business language (given / when / then), each with 
 
 A behavior with no source is a question. Ask it as a multiple-choice question before the plan is validated (shape, cap of three per round, degraded mode: `clarify-with-choices`). It enters section 4 only once confirmed, and the source cites that confirmation: `answered` when the user stated the reading, `answered-by-delegate` when the user delegated it. Silence is not a confirmation. Do not create an example map here; that file belongs to `acceptance-proof`. When `example-map.md` is already in the work folder, it is the list of behaviors: section 4 points at each confirmed business rule by its id, in loop order, and states the test boundary. It does not copy the examples. An example marked `proposed` stays in the map and is not implemented. Do not ask again about a question the map already asks.
 
+A behavior whose outcome is a measure (a win rate, a latency, a score) states in section 4 the threshold to reach and the attempts allowed before the stop rule of step 5, three unless the user sets another number. Both are fixed before the first attempt. A threshold no source states is a question.
+
 Section 5 says where the solution goes. Every step names the files or symbols it touches and uses a concrete verb; step 4.5 checks both. A step holds no function body, no assertion, and no test. The symbol to create is named. Its body is not written. The order of the steps is the order of the work. The TDD loop follows the behaviors, not the steps.
 
 ### Reviewed lines
@@ -297,6 +299,27 @@ For each deviation except a reorder of the loop:
 3. Update the plan if needed (sections 4, 5, 6, or others). A confirmed behavior enters section 4 with its source; the loop then writes its test.
 4. Do not resume until validated
 
+### ⚠️ Stop rule — a criterion that does not give way
+
+An **attempt** is one change made to meet an acceptance criterion, followed by a check of that criterion that still fails it. The red of step 2 is not an attempt, and neither is a check that a broken environment made fail. Note each attempt in section 8 with what was measured, so that a later session reads the count.
+
+Stop on the first of these:
+- **The attempts are spent**: three, or the number section 4 states. They are counted per criterion, never per hypothesis: a new idea, a reworded one or a new session does not reset the count. Progress short of the threshold does not extend it.
+- **The constraint is out of scope**: a measurement shows that what holds the criterion back is something the request forbids changing, contradicts or does not control. Do not spend the attempts left.
+
+More attempts, a lower threshold or a wider scope is the user's decision. Once stopped:
+- **Someone can answer**: ask a multiple-choice question (`clarify-with-choices`) with the report below and two or three options, for example widen the scope, revise the criterion, or split or drop it. Post nothing to the tracker.
+- **No one can answer** (an unattended run, or a role): write the report in section 8, repeat it in the final answer and stop; a role returns `status: blocked`. Do not push the unproven change, do not open a merge request, and post nothing to the tracker unless the request allows it.
+
+```
+BLOCKED: <criterion id> — expected <threshold>
+1. <change> -> <measured>
+2. <change> -> <measured>
+3. <change> -> <measured>
+Bottleneck: <what holds it back and the measurement that shows it, or "not identified">
+Options: <two or three>
+```
+
 ---
 
 ## Step 6 — Closing
@@ -384,6 +407,7 @@ Do not remove the worktree in this closing: the branch is not merged yet. `isola
 | 5 | Reorder of the TDD loop | **Noted** in section 8, no validation stop |
 | 5 | Missing test, or two readings of a business rule | **Immediate stop**: propose or ask; the test waits |
 | 5 | Deviation detected | **Immediate stop + validation** |
+| 5-6 | Attempts on a criterion spent, or its constraint out of scope | **Stop**: ask, or report `BLOCKED` |
 | 6 | Measured reviewed lines over the cap | **Stop**: split the slice before calling it done |
 | 6 | Closing (review, follow-up, lessons, archiving) | Final **explicit** validation |
 

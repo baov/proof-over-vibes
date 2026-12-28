@@ -39,6 +39,13 @@ The structure stays as below; headings and content go in the target project's la
 - DISPROVEN: <criterion> -> `systematic-debugging`, symptom = the raw log line above
 - UNPROVEN: <criterion> -> what is needed to reach the state
 
+## Blocked
+<only when the attempts on a criterion are spent, or its constraint is out of scope; otherwise drop the section>
+- Criterion: <id> — expected <threshold>
+- Attempts: <change> -> <measured>, one line each
+- Bottleneck: <what holds it back and the measurement that shows it, or "not identified">
+- Options: <two or three>
+
 ## Replay
 1. <how to start the app and load the test data>
 2. <steps of C1>

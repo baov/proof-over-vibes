@@ -4,6 +4,10 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+
+- **A criterion that does not give way stops the run:** `plan-driven-dev` and `acceptance-proof` stop after three attempts on the same criterion, or sooner when a measurement shows the constraint is out of scope, and report `BLOCKED` with what was measured. The plan fixes the threshold and the number before the first attempt. No run has tried this rule yet.
+
 ## [0.8.4] — 2026-12-28
 
 A secondary mode that only a format check covers no longer counts as proven, and two things that fail late are checked early: the wiring of the harness, and the runtime the code ships to. They come from two field tests on small projects. No run has tried these rules yet.
