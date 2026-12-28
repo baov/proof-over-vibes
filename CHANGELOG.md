@@ -4,9 +4,13 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.8.5] — 2026-12-28
+
+A run now stops when a criterion does not give way, instead of iterating on it. The rule comes from a field test on a small project. No run has tried it yet.
+
 ### Added
 
-- **A criterion that does not give way stops the run:** `plan-driven-dev` and `acceptance-proof` stop after three attempts on the same criterion, or sooner when a measurement shows the constraint is out of scope, and report `BLOCKED` with what was measured. The plan fixes the threshold and the number before the first attempt. No run has tried this rule yet.
+- **A criterion that does not give way stops the run:** `plan-driven-dev` and `acceptance-proof` stop after three attempts on the same criterion, or sooner when a measurement shows the constraint is out of scope, and report `BLOCKED` with what was measured. The plan fixes the threshold and the number before the first attempt.
 
 ## [0.8.4] — 2026-12-28
 
@@ -316,6 +320,7 @@ Supporting skills, loaded by another skill:
 - `docs/glossary.md` — the binding vocabulary, mechanically enforced
 - `AGENTS.md` — the contribution conventions
 
+[0.8.5]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.5
 [0.8.4]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.4
 [0.8.3]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.3
 [0.8.2]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.2
