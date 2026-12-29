@@ -4,6 +4,10 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.8.6] — 2026-12-29
+
+A long proof waits for the review of the code, each criterion says what keeps it true, and a test no longer counts when it copies the rule it checks. The three rules come from one run of a field test. No run has tried them from the skills yet.
+
 ### Added
 
 - **A long proof runs after the review:** a proof expected to take longer than about thirty minutes waits for a GO on the code, then runs on the reviewed commit. A short sample runs first. In a field test, a review sent the code back after a tournament of about three hours, which had to run again.
@@ -326,6 +330,7 @@ Supporting skills, loaded by another skill:
 - `docs/glossary.md` — the binding vocabulary, mechanically enforced
 - `AGENTS.md` — the contribution conventions
 
+[0.8.6]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.6
 [0.8.5]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.5
 [0.8.4]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.4
 [0.8.3]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.3
