@@ -4,6 +4,10 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+
+- **A fix is compared with the version before it:** `acceptance-proof` reports a measured criterion beside its last value, and a clear drop (confidence intervals that no longer overlap) goes to the user even when the threshold holds. `premerge-review` reports as major a drop nobody accepted. In a field test, a fix took a win rate from 90% to 72% and every check stayed green, because the threshold was 50%.
+
 ## [0.8.6] — 2026-12-29
 
 A long proof waits for the review of the code, each criterion says what keeps it true, and a test no longer counts when it copies the rule it checks. The three rules come from one run of a field test. No run has tried them from the skills yet.
