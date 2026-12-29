@@ -23,6 +23,12 @@ The structure stays as below; headings and content go in the target project's la
 | C2 | <Given / When / Then> | DISPROVEN | `screenshots/02-c2-after-remove.png` |
 | C3 | <Given / When / Then> | UNPROVEN - <reason> | - |
 
+## Measures
+<only when a criterion is a measure; otherwise drop the section>
+| Criterion | Threshold | Previous (commit) | This run (commit) | Same conditions |
+|---|---|---|---|---|
+| <id> | <value> | <value> [<interval>] (<commit>), or "first measure" | <value> [<interval>] (<commit>) | <yes, or what differs> |
+
 ## Raw log
 - C1 step 1: expected <X> | observed <Y> | `01-c1-start.png`
 - C1 step 2: expected <X> | observed <Y> | `02-c1-after-add.png`
