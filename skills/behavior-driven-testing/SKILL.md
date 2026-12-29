@@ -53,6 +53,8 @@ The runtime cost is real — a run takes tens of minutes. In practice, restrict 
 
 4. **Assert on the observable result**, not on implementation details. Over-checking internal calls (mocking everything) makes tests brittle. A good behavior test survives refactoring as long as the behavior does not change.
 
+   **The expected value comes from the need, never from a copy of the code's rule.** A test that computes its expectation with the same formula, condition or helper as the production code passes whatever that rule is worth: it checks that the code agrees with itself. Take the expectation from the source of the behavior: a worked example, a stated result, a property the outcome must have (the blocker ends up in the opponent's way). When no source gives one, ask.
+
 5. **Exchange interactive I/O for real.** For a turn-by-turn or streaming protocol (standard input and output, a socket), at least one test drives the program through a two-way pipe or a subprocess, and sends the next message only after reading the answer. A transcript fed whole from a buffer cannot deadlock, so it cannot show that the program does.
 
 ## How many tests
@@ -77,6 +79,7 @@ If the project follows a layered / hexagonal / DDD architecture, the natural tes
 
 - A test file created "because the class exists", with no clear behavior to validate.
 - A mock for every dependency, to the point where the test mirrors the implementation line by line.
+- An expected value computed with the rule the code uses, instead of taken from the need.
 - A test that breaks on every rename or method extraction, with no change of behavior.
 - A goal stated as a coverage percentage rather than as use cases covered.
 - Several tests that differ only by their inputs, or one rule tested again for each use case.
