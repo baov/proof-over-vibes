@@ -4,6 +4,10 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.8.7] — 2026-12-29
+
+A measure that drops is now seen, even when its threshold still holds. The rule comes from a field test. No run has tried it from the skills yet.
+
 ### Added
 
 - **A fix is compared with the version before it:** `acceptance-proof` reports a measured criterion beside its last value, and a clear drop (confidence intervals that no longer overlap) goes to the user even when the threshold holds. `premerge-review` reports as major a drop nobody accepted. In a field test, a fix took a win rate from 90% to 72% and every check stayed green, because the threshold was 50%.
@@ -334,6 +338,7 @@ Supporting skills, loaded by another skill:
 - `docs/glossary.md` — the binding vocabulary, mechanically enforced
 - `AGENTS.md` — the contribution conventions
 
+[0.8.7]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.7
 [0.8.6]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.6
 [0.8.5]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.5
 [0.8.4]: https://github.com/baov/proof-over-vibes/releases/tag/v0.8.4
