@@ -8,6 +8,7 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 - **A long proof runs after the review:** a proof expected to take longer than about thirty minutes waits for a GO on the code, then runs on the reviewed commit. A short sample runs first. In a field test, a review sent the code back after a tournament of about three hours, which had to run again.
 - **Each criterion says what keeps it true:** the plan marks it `ci`, or `one-shot` with a reason. `premerge-review` reports as major an acceptance test that is skipped by default and that no CI job runs.
+- **A test does not copy the rule it checks:** `behavior-driven-testing` takes the expected value from the need, and `premerge-review` reports as major a behavior whose only test recomputes it the way the code does. In the same field test, such a test passed on a defect.
 
 ## [0.8.5] — 2026-12-28
 
