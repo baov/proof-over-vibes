@@ -4,6 +4,14 @@ Notable changes to this repository. Format based on [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+
+- **A security policy:** `SECURITY.md` says how to report a vulnerability privately, what is in scope, and what the prompt rules do not guarantee.
+
+### Security
+
+- **`examples/professional-network`:** `vite`, `cross-spawn`, `fast-uri` and `semver` move to patched versions. `qs` and `minimatch`, pulled in by the mutation testing tool, have no compatible fix yet.
+
 ## [0.8.7] — 2026-12-29
 
 A measure that drops is now seen, even when its threshold still holds. The rule comes from a field test. No run has tried it from the skills yet.
